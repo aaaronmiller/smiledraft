@@ -1,0 +1,948 @@
+<!doctype html>
+<!--
+  SmileDraft interactive mockup v1.3.0 (2026-10-12)
+  Reference for layout, design tokens, dial behaviour and copy tone.
+  The smile is an SVG illustration standing in for the user's photo. Shade swatches are illustrative only.
+-->
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SmileDraft Mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0F1E26;
+  --bg-glow: #163240;
+  --surface: #162A34;
+  --raised: #1F3844;
+  --line: #2C4755;
+  --text: #EDE7DA;
+  --text-2: #B8B2A5;
+  --accent: #E58C9B;
+  --accent-ink: #2A0F16;
+  --ok: #8FD3C1;
+  --knob-hi: #FBF7EE;
+  --knob-lo: #CBC2AE;
+  --knob-rim: #0B161C;
+  --knob-ink: #1C2B33;
+  --track: #2C4755;
+  --stage-bg: #0B171D;
+  --scrim: rgba(6, 14, 18, .72);
+  --fs: 1;
+  --radius-panel: 14px;
+  --radius-btn: 10px;
+  --radius-stage: 18px;
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --bg: #EEF2F0;
+  --bg-glow: #FFFFFF;
+  --surface: #FFFFFF;
+  --raised: #E3E9E6;
+  --line: #C3CEC9;
+  --text: #14242C;
+  --text-2: #45565D;
+  --accent: #B03F58;
+  --accent-ink: #FFFFFF;
+  --ok: #1F7A66;
+  --knob-rim: #8E9A95;
+  --track: #C3CEC9;
+  --stage-bg: #DCE3E0;
+  --scrim: rgba(238, 242, 240, .8);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { font-size: calc(17px * var(--fs)); }
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, sans-serif;
+  color: var(--text);
+  background: radial-gradient(1200px 700px at 30% -10%, var(--bg-glow), var(--bg) 60%) fixed, var(--bg);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Top bar */
+.top {
+  position: sticky; top: 10px; z-index: 20;
+  margin: 10px 14px 0; padding: 10px 14px;
+  display: flex; align-items: center; gap: 16px;
+  background: color-mix(in oklab, var(--surface) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--line); border-radius: var(--radius-panel);
+}
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.1rem; letter-spacing: -.01em; }
+.brand svg { width: 28px; height: 28px; }
+.steps { display: flex; gap: 6px; margin: 0 auto; padding: 0; list-style: none; }
+.steps button {
+  display: flex; align-items: center; gap: 8px; min-height: 44px;
+  padding: 6px 14px; border-radius: 999px; border: 1px solid transparent; background: none;
+  color: var(--text-2); font-weight: 500;
+}
+.steps button .n {
+  display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+  border: 1.5px solid currentColor; font-size: .8rem; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.steps button[aria-current="step"] { color: var(--text); border-color: var(--line); background: var(--raised); }
+.steps button[aria-current="step"] .n { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.steps button:hover { color: var(--text); }
+.tools { display: flex; gap: 6px; }
+.icon-btn {
+  display: grid; place-items: center; min-width: 44px; height: 44px; padding: 0 10px;
+  border-radius: var(--radius-btn); border: 1px solid var(--line); background: var(--surface);
+  transition: background-color .15s ease, border-color .15s ease;
+}
+.icon-btn:hover { background: var(--raised); }
+.icon-btn svg { width: 20px; height: 20px; }
+
+/* Layout */
+.app {
+  display: grid; gap: 14px; padding: 14px;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  grid-template-areas: "stage rail" "bar bar";
+  max-width: 1440px; margin: 0 auto;
+}
+.stage-wrap { grid-area: stage; position: relative; }
+.stage {
+  position: relative; overflow: hidden; border-radius: var(--radius-stage);
+  background: var(--stage-bg); border: 1px solid var(--line);
+  aspect-ratio: 16 / 10; display: grid; place-items: center;
+  touch-action: none; user-select: none;
+}
+.stage svg.photo { width: 100%; height: 100%; display: block; }
+.badge {
+  position: absolute; top: 14px; left: 14px; padding: 6px 12px; border-radius: 999px;
+  background: var(--scrim); border: 1px solid var(--line); font-weight: 700; font-size: .9rem;
+  opacity: 0; transition: opacity .15s ease; pointer-events: none;
+}
+.badge.on { opacity: 1; }
+.status {
+  position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%);
+  padding: 8px 16px; border-radius: 999px; background: var(--scrim); border: 1px solid var(--line);
+  font-weight: 500; white-space: nowrap;
+}
+.status .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--ok); margin-right: 8px; vertical-align: middle; }
+.stage-actions { position: absolute; right: 14px; top: 14px; display: flex; gap: 6px; }
+.chip-btn {
+  min-height: 40px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--scrim); font-weight: 500; transition: background-color .15s ease;
+}
+.chip-btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.chip-btn:hover { border-color: var(--text-2); }
+
+/* Rail */
+.rail {
+  grid-area: rail; display: flex; flex-direction: column; gap: 14px;
+}
+.panel {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-panel); padding: 16px;
+}
+.dials { display: grid; gap: 6px; }
+.dial-row { display: grid; grid-template-columns: 132px 1fr; align-items: center; gap: 14px; padding: 6px 4px; }
+.dial-row + .dial-row { border-top: 1px solid var(--line); }
+.dial-meta h3 { margin: 0; font-size: 1.1rem; font-weight: 700; }
+.dial-meta .val { font-size: 1.05rem; color: var(--text); font-variant-numeric: tabular-nums; }
+.dial-meta .val b { color: var(--accent); font-weight: 700; }
+.dial-meta p { margin: 2px 0 0; color: var(--text-2); font-size: .88rem; }
+.dial { width: 132px; height: 132px; display: block; cursor: grab; touch-action: none; border-radius: 50%; }
+.dial:active { cursor: grabbing; }
+.dial .knob-shadow { fill: var(--knob-rim); }
+.dial .track { stroke: var(--track); }
+.dial .value-arc { stroke: var(--accent); }
+.dial .tick { stroke: var(--text-2); }
+.dial .pointer { stroke: var(--knob-ink); }
+
+.disclose {
+  width: 100%; display: flex; align-items: center; justify-content: space-between; min-height: 44px;
+  padding: 8px 4px; background: none; border: none; font-weight: 700; font-size: 1rem;
+}
+.disclose svg { width: 20px; height: 20px; transition: transform .18s ease; }
+.disclose[aria-expanded="true"] svg { transform: rotate(180deg); }
+.adv { display: none; padding-top: 6px; }
+.adv.open { display: grid; gap: 14px; }
+.adv h4 { margin: 6px 0 0; font-size: .95rem; color: var(--text-2); font-weight: 700; }
+.slider { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; }
+.slider label { font-weight: 500; }
+.slider output { font-variant-numeric: tabular-nums; color: var(--text-2); }
+.slider input { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); height: 28px; }
+.presets, .swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+.preset {
+  min-height: 40px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--raised); font-weight: 500;
+}
+.preset[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.swatch {
+  display: grid; justify-items: center; gap: 2px; min-width: 44px; padding: 4px 2px 2px;
+  border: 1px solid var(--line); border-radius: 8px; background: none; font-size: .78rem; font-weight: 700;
+}
+.swatch i { display: block; width: 26px; height: 32px; border-radius: 6px 6px 10px 10px; border: 1px solid rgba(0,0,0,.25); }
+.swatch[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.accuracy { font-size: .88rem; color: var(--text-2); margin: 0; }
+.accuracy b { color: var(--text); }
+
+/* Bottom bar */
+.bar {
+  grid-area: bar; display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  padding: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-panel);
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 10px 18px;
+  border-radius: var(--radius-btn); border: 1px solid var(--line); background: var(--raised); font-weight: 700;
+  transition: background-color .15s ease, border-color .15s ease, opacity .15s ease;
+}
+.btn:hover { border-color: var(--text-2); }
+.btn svg { width: 20px; height: 20px; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.primary:hover { opacity: .92; }
+.btn[disabled] { opacity: .45; cursor: not-allowed; }
+.spacer { flex: 1; }
+.hold { user-select: none; touch-action: none; }
+.label-short { display: none; }
+.variants { display: flex; gap: 8px; align-items: center; }
+.variant {
+  width: 64px; height: 44px; border-radius: 8px; border: 1px solid var(--line); overflow: hidden; padding: 0; background: var(--stage-bg);
+}
+.variant svg { width: 100%; height: 100%; }
+
+/* Start overlay */
+.overlay {
+  position: absolute; inset: 0; display: grid; place-items: center; padding: 20px;
+  background: var(--scrim); backdrop-filter: blur(6px); z-index: 5;
+}
+.overlay[hidden] { display: none; }
+.start {
+  width: min(560px, 100%); background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius-panel); padding: 28px;
+}
+.start h1 { margin: 0 0 8px; font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.2rem); line-height: 1.15; letter-spacing: -.015em; font-weight: 800; }
+.start p { margin: 0 0 14px; color: var(--text-2); max-width: 60ch; }
+.start .privacy { display: flex; gap: 10px; align-items: flex-start; color: var(--text); }
+.start .privacy svg { flex: none; width: 20px; height: 20px; margin-top: 3px; color: var(--ok); }
+.start .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0; }
+.start .actions .btn { flex: 1 1 200px; justify-content: center; min-height: 56px; font-size: 1.05rem; }
+.tips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.tips li { padding: 10px; border-radius: 10px; background: var(--raised); font-size: .9rem; }
+.tips li strong { display: block; }
+
+/* Dentist card dialog */
+dialog {
+  width: min(860px, calc(100% - 24px)); padding: 0; border-radius: var(--radius-panel);
+  border: 1px solid var(--line); background: var(--surface); color: var(--text);
+}
+dialog::backdrop { background: var(--scrim); }
+.card-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+.card-head h2 { margin: 0; font-size: 1.3rem; }
+.card-body { padding: 20px; display: grid; gap: 16px; }
+.paper {
+  background: #FFFFFF; color: #14242C; border-radius: 8px; padding: 22px; display: grid; gap: 14px;
+  box-shadow: 0 1px 0 #C3CEC9;
+}
+.paper h3 { margin: 0; font-size: 1.15rem; }
+.paper .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.paper figure { margin: 0; }
+.paper figure svg { width: 100%; border-radius: 6px; display: block; background: #1A2A31; }
+.paper figcaption { font-weight: 700; margin-top: 4px; }
+.paper dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0; }
+.paper dt { color: #45565D; }
+.paper dd { margin: 0; font-weight: 700; }
+.paper .note { font-size: .85rem; color: #45565D; border-top: 1px solid #C3CEC9; padding-top: 10px; }
+.card-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
+
+.toast {
+  position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); opacity: 0;
+  padding: 12px 18px; border-radius: 12px; background: var(--text); color: var(--bg); font-weight: 700;
+  transition: opacity .18s ease, transform .18s ease; pointer-events: none; z-index: 50;
+}
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+/* Detection reveal */
+.trace { fill: none; stroke: var(--ok); stroke-width: 2.5; stroke-dasharray: 6 5; }
+.lmk { fill: var(--ok); }
+.reveal .trace-anim { stroke-dasharray: 1400; stroke-dashoffset: 1400; animation: draw 1.1s ease-out forwards; }
+.reveal .lmk { opacity: 0; animation: pop .25s ease-out forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes pop { to { opacity: 1; } }
+
+@media (max-width: 1023px) {
+  .app { grid-template-columns: 1fr; grid-template-areas: "stage" "rail" "bar"; }
+  .steps .label { display: none; }
+}
+@media (max-width: 640px) {
+  .top { margin: 8px 8px 0; padding: 8px 10px; gap: 8px; }
+  .brand span { display: none; }
+  .app { padding: 8px; gap: 8px; }
+  .stage { aspect-ratio: 4 / 3.4; }
+  .dials { grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .dial-row { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 4px; padding: 0; }
+  .dial-row + .dial-row { border-top: none; }
+  .dial { width: 96px; height: 96px; }
+  .dial-meta h3 { font-size: .98rem; }
+  .dial-meta p { display: none; }
+  .tips { grid-template-columns: 1fr; }
+  .bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 8px; }
+  .bar #redo, .bar #reset, .bar .spacer, .bar .variants { display: none; }
+  .bar .btn { justify-content: center; padding: 8px 6px; font-size: .9rem; min-height: 52px; text-align: center; }
+  .bar .label-optional { display: none; }
+  .bar .label-short { display: inline; }
+  .dial-meta .val { font-size: .9rem; }
+  .dial-meta .val b { display: block; }
+  .chip-btn { min-height: 36px; padding: 4px 10px; font-size: .85rem; }
+  .status { font-size: .88rem; }
+  .paper .pair { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+}
+@media print {
+  .top, .rail, .bar, .stage-actions, .status { display: none; }
+  body { background: #fff; }
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M5 13c3 8 19 8 22 0" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>
+      <path d="M9 14.5h3v3.2a1.5 1.5 0 0 1-3 0zM14.5 15h3v3.6a1.5 1.5 0 0 1-3 0zM20 14.5h3v3.2a1.5 1.5 0 0 1-3 0z" fill="var(--text)"/>
+    </svg>
+    <span>SmileDraft</span>
+  </div>
+  <nav aria-label="Steps">
+    <ol class="steps">
+      <li><button data-step="photo"><span class="n">1</span><span class="label">Photo</span></button></li>
+      <li><button data-step="adjust" aria-current="step"><span class="n">2</span><span class="label">Adjust</span></button></li>
+      <li><button data-step="save"><span class="n">3</span><span class="label">Save</span></button></li>
+    </ol>
+  </nav>
+  <div class="tools">
+    <button class="icon-btn" id="textSize" aria-label="Text size: normal. Press for larger text." title="Text size">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18 8 6l5 12M4.8 14h6.4M15 18l3-7 3 7M15.9 16h4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button class="icon-btn" id="themeToggle" aria-label="Switch to light theme" title="Theme">
+      <svg viewBox="0 0 24 24" aria-hidden="true" id="themeIcon"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+    </button>
+    <button class="icon-btn" id="helpBtn" aria-label="Help" title="Help">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.5v.5M12 17h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="app">
+  <section class="stage-wrap" aria-label="Your photo">
+    <div class="stage" id="stage">
+      <svg class="photo" id="photo" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Your smile with the current settings"></svg>
+      <div class="badge" id="badge">Original</div>
+      <div class="stage-actions">
+        <button class="chip-btn" id="detectToggle" aria-pressed="false">Show detection</button>
+        <button class="chip-btn" id="fixBtn" aria-pressed="false">Fix outline</button>
+      </div>
+      <p class="status" id="status" role="status"><span class="dot" aria-hidden="true"></span>Found your teeth. Turn a dial.</p>
+      <div class="overlay" id="startOverlay" hidden>
+        <div class="start">
+          <h1>See your new smile before it is made</h1>
+          <p>Choose a smiling photo of yourself, then turn three dials to try whiter, larger or more evenly spaced teeth. Save a picture to show your dentist.</p>
+          <p class="privacy">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>Your photo stays on this device. Nothing is uploaded.</span>
+          </p>
+          <div class="actions">
+            <button class="btn primary" id="choosePhoto">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="10" r="1.8" fill="currentColor"/><path d="m4 17 5-5 4 4 3-3 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+              Choose a photo
+            </button>
+            <button class="btn" id="useCamera">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+              Use camera
+            </button>
+          </div>
+          <ul class="tips" aria-label="What makes a good photo">
+            <li><strong>Face the camera</strong>Look straight ahead, head level.</li>
+            <li><strong>Show your teeth</strong>A natural, open smile works best.</li>
+            <li><strong>Use soft daylight</strong>Avoid strong shadows and flash.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <aside class="rail" aria-label="Adjustments">
+    <section class="panel dials" aria-label="Main dials">
+      <div class="dial-row">
+        <div data-dial="whiteness"></div>
+        <div class="dial-meta">
+          <h3 id="lbl-whiteness">Whiteness</h3>
+          <div class="val" id="val-whiteness"><b>Original</b> 0</div>
+          <p>Warmer to brighter. Shading and shine stay natural.</p>
+        </div>
+      </div>
+      <div class="dial-row">
+        <div data-dial="size"></div>
+        <div class="dial-meta">
+          <h3 id="lbl-size">Size</h3>
+          <div class="val" id="val-size"><b>Original</b> 0</div>
+          <p>Grows from the gum line. Your lips stay in front.</p>
+        </div>
+      </div>
+      <div class="dial-row">
+        <div data-dial="spacing"></div>
+        <div class="dial-meta">
+          <h3 id="lbl-spacing">Spacing</h3>
+          <div class="val" id="val-spacing"><b>Original</b> 0</div>
+          <p>Close gaps or add small, even ones.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <button class="disclose" id="advToggle" aria-expanded="false" aria-controls="adv">
+        More controls
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="adv" id="adv">
+        <h4>Looks</h4>
+        <div class="presets" role="group" aria-label="Looks">
+          <button class="preset" data-preset="natural" aria-pressed="false">Natural</button>
+          <button class="preset" data-preset="bright" aria-pressed="false">Bright natural</button>
+          <button class="preset" data-preset="hollywood" aria-pressed="false">Hollywood</button>
+        </div>
+        <h4>Shade guide</h4>
+        <div class="swatches" id="swatches" role="group" aria-label="Shade guide tabs, lightest first"></div>
+        <p class="accuracy" id="accuracy">Nearest shade: <b id="nearest">A2</b>. Approximate, because the photo has no colour reference.</p>
+        <h4>Colour</h4>
+        <div class="slider"><label for="s-hue">Hue</label><output for="s-hue" id="o-hue">0</output><input type="range" id="s-hue" min="-20" max="20" step="1" value="0"></div>
+        <div class="slider"><label for="s-sat">Saturation</label><output for="s-sat" id="o-sat">0</output><input type="range" id="s-sat" min="-100" max="100" step="1" value="0"></div>
+        <div class="slider"><label for="s-tra">Translucent edges</label><output for="s-tra" id="o-tra">30</output><input type="range" id="s-tra" min="0" max="100" step="1" value="30"></div>
+        <div class="slider"><label for="s-gum">Gum colour</label><output for="s-gum" id="o-gum">0</output><input type="range" id="s-gum" min="-100" max="100" step="1" value="0"></div>
+        <h4>Shape</h4>
+        <div class="slider"><label for="s-len">Length</label><output for="s-len" id="o-len">0</output><input type="range" id="s-len" min="-100" max="100" step="1" value="0"></div>
+        <div class="slider"><label for="s-wid">Width</label><output for="s-wid" id="o-wid">0</output><input type="range" id="s-wid" min="-100" max="100" step="1" value="0"></div>
+      </div>
+    </section>
+  </aside>
+
+  <section class="bar" aria-label="Actions">
+    <button class="btn" id="undo" aria-label="Undo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7 4 12l5 5M4 12h11a5 5 0 0 1 0 10h-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="label-optional">Undo</span></button>
+    <button class="btn" id="redo" aria-label="Redo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 7 5 5-5 5m5-5H9a5 5 0 0 0 0 10h2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="label-optional">Redo</span></button>
+    <button class="btn" id="reset">Reset dials</button>
+    <button class="btn hold" id="hold"><span class="label-optional">Hold to compare</span><span class="label-short">Compare</span><span class="sr"> with the original</span></button>
+    <div class="spacer"></div>
+    <div class="variants" id="variants" aria-label="Kept versions"></div>
+    <button class="btn" id="keep"><span class="label-optional">Keep this version</span><span class="label-short">Keep</span></button>
+    <button class="btn primary" id="saveOpen"><span class="label-optional">Save picture</span><span class="label-short">Save</span></button>
+  </section>
+</main>
+
+<dialog id="cardDialog" aria-labelledby="cardTitle">
+  <div class="card-head">
+    <h2 id="cardTitle">Save for your dentist</h2>
+    <button class="icon-btn" id="cardClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  </div>
+  <div class="card-body">
+    <div class="paper" id="paper">
+      <h3>My smile preference</h3>
+      <div class="pair">
+        <figure><svg id="cardBefore" viewBox="180 150 440 230" aria-label="Before"></svg><figcaption>Now</figcaption></figure>
+        <figure><svg id="cardAfter" viewBox="180 150 440 230" aria-label="After"></svg><figcaption>What I would like</figcaption></figure>
+      </div>
+      <dl id="cardFacts"></dl>
+      <p class="note">This picture shows a visual preference made with SmileDraft. It is not a clinical shade measurement or a promise of results. Colour on screens and in photos varies.</p>
+    </div>
+    <div class="card-actions">
+      <button class="btn" data-toast="Picture saved">Save picture</button>
+      <button class="btn" data-toast="Dentist card saved">Save dentist card</button>
+      <button class="btn primary" data-toast="Share sheet opened">Share</button>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  const NS = 'http://www.w3.org/2000/svg';
+  const $ = (s, r = document) => r.querySelector(s);
+  const el = (tag, attrs = {}, parent) => {
+    const n = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    if (parent) parent.appendChild(n);
+    return n;
+  };
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch { /* storage unavailable */ } }
+  };
+
+  // ---------- State ----------
+  const neutral = () => ({ whiteness: 0, size: 0, spacing: 0, hue: 0, sat: 0, tra: 30, gum: 0, len: 0, wid: 0, shade: null, preset: null });
+  let S = neutral();
+  const history = [];
+  const future = [];
+  let comparing = false;
+  let showDetect = false;
+
+  // ---------- Colour helpers ----------
+  const hex = (h) => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const toHex = (rgb) => '#' + rgb.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+  const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+  function rgb2hsl([r, g, b]) {
+    r /= 255; g /= 255; b /= 255;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b); let h = 0, s = 0; const l = (mx + mn) / 2;
+    if (mx !== mn) {
+      const d = mx - mn; s = l > .5 ? d / (2 - mx - mn) : d / (mx + mn);
+      h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h /= 6;
+    }
+    return [h * 360, s, l];
+  }
+  function hsl2rgb([h, s, l]) {
+    h = ((h % 360) + 360) % 360 / 360;
+    if (s === 0) return [l * 255, l * 255, l * 255];
+    const q = l < .5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
+    const f = t => { t = (t + 1) % 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < .5 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; };
+    return [f(h + 1 / 3) * 255, f(h) * 255, f(h - 1 / 3) * 255];
+  }
+  const ORIGINAL = hex('#E0CFA6');
+  const WHITE = hex('#F5F4EE');
+  const DARK = hex('#C4AE7E');
+  const GUM = hex('#C8687A');
+
+  // Illustrative swatches only (not measured values). Value order, lightest first.
+  const SHADES = [
+    ['BL2', '#F4F3EC', .95], ['B1', '#EEE8D6', .72], ['A1', '#ECE2CB', .6], ['B2', '#E8DBBA', .42],
+    ['D2', '#E2D6BE', .34], ['A2', '#E2D0A8', .1], ['C1', '#DCD0B4', .02], ['A3', '#D9C294', -.25],
+    ['B3', '#D8BE88', -.4], ['A3.5', '#D2B583', -.55], ['C3', '#C9B791', -.7], ['A4', '#C3A574', -.9]
+  ];
+
+  function toothColour(s, depth) {
+    let base = s.whiteness >= 0 ? mix(ORIGINAL, WHITE, s.whiteness) : mix(ORIGINAL, DARK, -s.whiteness);
+    if (s.shade) base = hex(SHADES.find(x => x[0] === s.shade)[1]);
+    let [h, sat, l] = rgb2hsl(base);
+    h += s.hue; sat = Math.max(0, Math.min(1, sat * (1 + s.sat / 100)));
+    base = hsl2rgb([h, sat, l]);
+    return toHex(mix(base, [128, 98, 74], depth * .8));
+  }
+  function gumColour(s) {
+    let [h, sat, l] = rgb2hsl(GUM);
+    l = Math.max(.25, Math.min(.75, l + s.gum / 400)); sat = Math.max(0, Math.min(1, sat + s.gum / 300));
+    return toHex(hsl2rgb([h, sat, l]));
+  }
+
+  // ---------- Smile illustration ----------
+  // Upper arch: apparent widths from the midline outward (central, lateral, canine, premolar, premolar)
+  const UPPER = [1, .78, .68, .58, .5];
+  const UPPER_H = [104, 92, 98, 82, 74];
+  const LOWER = [.62, .62, .6, .55];
+  const LOWER_H = [54, 54, 58, 50];
+  const CX = 400;
+  const outerLip = 'M190 252 C 240 175, 330 160, 400 172 C 470 160, 560 175, 610 252 C 560 352, 470 392, 400 392 C 330 392, 240 352, 190 252 Z';
+  const innerLip = 'M214 252 C 262 206, 340 196, 400 200 C 460 196, 538 206, 586 252 C 540 322, 466 354, 400 354 C 334 354, 260 322, 214 252 Z';
+
+  function teethLayout(s) {
+    const scaleW = 1 + .12 * s.size + .2 * s.wid / 100;
+    const scaleL = 1 + .12 * s.size + .2 * s.len / 100;
+    const gapNatural = 3;
+    const gap = s.spacing <= 0 ? gapNatural * (1 + s.spacing) : gapNatural + 9 * s.spacing;
+    const unit = 62 * scaleW;
+    const upper = [], lower = [];
+    for (const side of [-1, 1]) {
+      let x = CX + side * gap / 2;
+      UPPER.forEach((w, i) => {
+        const wd = unit * w;
+        const x0 = side < 0 ? x - wd : x;
+        const centre = x0 + wd / 2;
+        const curve = Math.pow((centre - CX) / 190, 2);
+        const top = 204 + 34 * curve;
+        upper.push({ x: x0, w: wd, top, h: UPPER_H[i] * scaleL * (1 - .25 * curve), depth: Math.min(.55, i * .1 + curve * .35), i });
+        x += side * (wd + gap);
+      });
+      x = CX + side * gap / 2;
+      LOWER.forEach((w, i) => {
+        const wd = unit * w * .92;
+        const x0 = side < 0 ? x - wd : x;
+        const centre = x0 + wd / 2;
+        const curve = Math.pow((centre - CX) / 170, 2);
+        const bottom = 350 - 30 * curve;
+        const h = LOWER_H[i] * scaleL;
+        lower.push({ x: x0, w: wd, top: bottom - h, h, depth: Math.min(.6, .12 + i * .1 + curve * .35), i });
+        x += side * (wd + gap * .8);
+      });
+    }
+    return { upper, lower };
+  }
+
+  function toothPath(t, up) {
+    const r = Math.min(10, t.w * .28);
+    const { x, w, top, h } = t;
+    if (up) {
+      const b = top + h;
+      return `M${x} ${top} L${x + w} ${top} L${x + w} ${b - r} Q${x + w} ${b} ${x + w - r} ${b} L${x + r} ${b} Q${x} ${b} ${x} ${b - r} Z`;
+    }
+    const b = top + h;
+    return `M${x + r} ${top} L${x + w - r} ${top} Q${x + w} ${top} ${x + w} ${top + r} L${x + w} ${b} L${x} ${b} L${x} ${top + r} Q${x} ${top} ${x + r} ${top} Z`;
+  }
+
+  let uid = 0;
+  function drawSmile(svg, s, opts = {}) {
+    svg.replaceChildren();
+    const id = 'm' + (++uid);
+    const defs = el('defs', {}, svg);
+    const skin = el('radialGradient', { id: id + 'skin', cx: '50%', cy: '45%', r: '70%' }, defs);
+    el('stop', { offset: '0', 'stop-color': '#C99A7E' }, skin);
+    el('stop', { offset: '1', 'stop-color': '#8E6450' }, skin);
+    const cav = el('radialGradient', { id: id + 'cav', cx: '50%', cy: '55%', r: '60%' }, defs);
+    el('stop', { offset: '0', 'stop-color': '#2A0E12' }, cav);
+    el('stop', { offset: '1', 'stop-color': '#4A1A22' }, cav);
+    const lip = el('linearGradient', { id: id + 'lip', x1: '0', y1: '0', x2: '0', y2: '1' }, defs);
+    el('stop', { offset: '0', 'stop-color': '#A9545E' }, lip);
+    el('stop', { offset: '1', 'stop-color': '#8C3F4A' }, lip);
+    const edge = el('linearGradient', { id: id + 'edge', x1: '0', y1: '0', x2: '0', y2: '1' }, defs);
+    el('stop', { offset: '.72', 'stop-color': '#9FB3C4', 'stop-opacity': 0 }, edge);
+    el('stop', { offset: '1', 'stop-color': '#9FB3C4', 'stop-opacity': (s.tra / 100) * .55 }, edge);
+    const clip = el('clipPath', { id: id + 'clip' }, defs);
+    el('path', { d: innerLip }, clip);
+
+    el('rect', { x: 0, y: 0, width: 800, height: 500, fill: `url(#${id}skin)` }, svg);
+    el('path', { d: 'M300 120 C 340 100, 460 100, 500 120', stroke: '#7A5242', 'stroke-width': 3, fill: 'none', opacity: .5 }, svg);
+    el('path', { d: outerLip, fill: `url(#${id}lip)` }, svg);
+
+    const mouth = el('g', { 'clip-path': `url(#${id}clip)` }, svg);
+    el('path', { d: innerLip, fill: `url(#${id}cav)` }, mouth);
+    el('path', { d: 'M200 180 L600 180 L600 238 C 520 218, 470 214, 400 214 C 330 214, 280 218, 200 238 Z', fill: gumColour(s) }, mouth);
+    el('path', { d: 'M200 400 L600 400 L600 330 C 520 352, 470 356, 400 356 C 330 356, 280 352, 200 330 Z', fill: gumColour(s), opacity: .9 }, mouth);
+
+    const L = teethLayout(s);
+    const teethGroup = el('g', {}, mouth);
+    for (const t of L.lower) {
+      el('path', { d: toothPath(t, false), fill: toothColour(s, t.depth) }, teethGroup);
+    }
+    for (const t of L.upper) {
+      const d = toothPath(t, true);
+      el('path', { d, fill: toothColour(s, t.depth) }, teethGroup);
+      el('path', { d, fill: `url(#${id}edge)` }, teethGroup);
+      el('rect', { x: t.x + t.w * .22, y: t.top + 14, width: Math.max(2, t.w * .14), height: t.h * .42, rx: 3, fill: '#FFFFFF', opacity: .22 - t.depth * .25 }, teethGroup);
+    }
+    el('path', { d: innerLip, fill: 'none', stroke: '#6E2F38', 'stroke-width': 3, opacity: .7 }, svg);
+    el('path', { d: 'M222 248 C 280 214, 350 207, 400 209 C 450 207, 520 214, 578 248', fill: 'none', stroke: '#000', 'stroke-width': 10, opacity: .12, 'clip-path': `url(#${id}clip)` }, svg);
+
+    if (opts.detect) {
+      const ov = el('g', { class: opts.reveal ? 'reveal' : '' }, svg);
+      el('path', { d: innerLip, class: 'trace trace-anim' }, ov);
+      const tg = el('g', { 'clip-path': `url(#${id}clip)` }, ov);
+      for (const t of [...L.upper, ...L.lower]) el('path', { d: toothPath(t, L.upper.includes(t)), class: 'trace', style: opts.reveal ? 'opacity:0;animation:pop .3s ease-out .9s forwards' : '' }, tg);
+      const probe = el('path', { d: outerLip, fill: 'none' }, ov);
+      const len = probe.getTotalLength();
+      for (let k = 0; k < 20; k++) {
+        const p = probe.getPointAtLength((k / 20) * len);
+        el('circle', { cx: p.x, cy: p.y, r: 3.2, class: 'lmk', style: opts.reveal ? `animation-delay:${k * 30}ms` : '' }, ov);
+      }
+      const probe2 = el('path', { d: innerLip, fill: 'none' }, ov);
+      const len2 = probe2.getTotalLength();
+      for (let k = 0; k < 20; k++) {
+        const p = probe2.getPointAtLength((k / 20) * len2);
+        el('circle', { cx: p.x, cy: p.y, r: 2.6, class: 'lmk', style: opts.reveal ? `animation-delay:${300 + k * 30}ms` : '' }, ov);
+      }
+      el('line', { x1: CX, y1: 140, x2: CX, y2: 410, stroke: 'var(--ok)', 'stroke-width': 1.5, 'stroke-dasharray': '3 6', opacity: .8 }, ov);
+    }
+  }
+
+  // ---------- Dials ----------
+  const DIALS = {
+    whiteness: { labels: [[-1, 'Darker'], [-.6, 'Warmer'], [-.15, 'Original'], [.15, 'Bright'], [.5, 'Very bright'], [.85, 'Brilliant']], kind: 'gradient' },
+    size: { labels: [[-1, 'Smaller'], [-.6, 'Slightly smaller'], [-.15, 'Original'], [.15, 'Slightly larger'], [.6, 'Larger']], kind: 'grow' },
+    spacing: { labels: [[-1, 'Closed'], [-.8, 'Tighter'], [-.15, 'Original'], [.15, 'Small gaps'], [.6, 'Gapped']], kind: 'gaps' }
+  };
+  const SWEEP = 135;
+  const labelFor = (name, v) => { let out = DIALS[name].labels[0][1]; for (const [t, l] of DIALS[name].labels) if (v >= t - 1e-9) out = l; return out; };
+  const polar = (cx, cy, r, deg) => { const a = (deg - 90) * Math.PI / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; };
+  const arc = (cx, cy, r, a0, a1) => {
+    const [x0, y0] = polar(cx, cy, r, a0), [x1, y1] = polar(cx, cy, r, a1);
+    const large = Math.abs(a1 - a0) > 180 ? 1 : 0, sweep = a1 > a0 ? 1 : 0;
+    return `M${x0} ${y0} A${r} ${r} 0 ${large} ${sweep} ${x1} ${y1}`;
+  };
+  const dialEls = {};
+
+  function buildDial(name) {
+    const host = $(`[data-dial="${name}"]`);
+    const svg = el('svg', { class: 'dial', viewBox: '0 0 140 140', role: 'slider', tabindex: 0,
+      'aria-labelledby': `lbl-${name}`, 'aria-valuemin': -100, 'aria-valuemax': 100 }, host);
+    const defs = el('defs', {}, svg);
+    const face = el('radialGradient', { id: `knob-${name}`, cx: '38%', cy: '32%', r: '75%' }, defs);
+    el('stop', { offset: '0', 'stop-color': 'var(--knob-hi)' }, face);
+    el('stop', { offset: '1', 'stop-color': 'var(--knob-lo)' }, face);
+    if (DIALS[name].kind === 'gradient') {
+      const g = el('linearGradient', { id: `trk-${name}`, x1: '0', y1: '0', x2: '1', y2: '0' }, defs);
+      el('stop', { offset: '0', 'stop-color': '#B89A62' }, g);
+      el('stop', { offset: '.5', 'stop-color': '#E0CFA6' }, g);
+      el('stop', { offset: '1', 'stop-color': '#FFFFFF' }, g);
+    }
+    el('path', { d: arc(70, 70, 60, -SWEEP, SWEEP), class: 'track', fill: 'none', 'stroke-width': 7, 'stroke-linecap': 'round',
+      ...(DIALS[name].kind === 'gradient' ? { stroke: `url(#trk-${name})`, opacity: .9, class: '' } : {}) }, svg);
+    for (let k = 0; k <= 10; k++) {
+      const a = -SWEEP + (2 * SWEEP * k) / 10;
+      let inner = 48, w = 1.5;
+      if (DIALS[name].kind === 'grow') { inner = 51 - k * .7; w = 1 + k * .22; }
+      if (k === 5) { inner = 44; w = 2.2; }
+      const [x0, y0] = polar(70, 70, inner, a), [x1, y1] = polar(70, 70, 52.5, a);
+      if (DIALS[name].kind === 'gaps' && k !== 5) {
+        const off = .8 + Math.abs(k - 5) * .55;
+        for (const d of [-off, off]) {
+          const [a0, b0] = polar(70, 70, 48, a + d), [a1, b1] = polar(70, 70, 52.5, a + d);
+          el('line', { x1: a0, y1: b0, x2: a1, y2: b1, class: 'tick', 'stroke-width': 1.3, opacity: .8 }, svg);
+        }
+      } else {
+        el('line', { x1: x0, y1: y0, x2: x1, y2: y1, class: 'tick', 'stroke-width': w, opacity: .8 }, svg);
+      }
+    }
+    const valueArc = el('path', { class: 'value-arc', fill: 'none', 'stroke-width': 7, 'stroke-linecap': 'round' }, svg);
+    el('circle', { cx: 70, cy: 72, r: 36, class: 'knob-shadow', opacity: .55 }, svg);
+    el('circle', { cx: 70, cy: 70, r: 35, fill: `url(#knob-${name})` }, svg);
+    el('circle', { cx: 70, cy: 70, r: 35, fill: 'none', stroke: '#000', 'stroke-opacity': .18 }, svg);
+    for (let k = 0; k < 24; k++) {
+      const [x0, y0] = polar(70, 70, 31, k * 15), [x1, y1] = polar(70, 70, 34, k * 15);
+      el('line', { x1: x0, y1: y0, x2: x1, y2: y1, stroke: '#000', 'stroke-opacity': .12, 'stroke-width': 1 }, svg);
+    }
+    const pointer = el('line', { x1: 70, y1: 70, x2: 70, y2: 44, class: 'pointer', 'stroke-width': 4, 'stroke-linecap': 'round' }, svg);
+    dialEls[name] = { svg, valueArc, pointer };
+
+    let drag = null;
+    const angleOf = (e) => { const r = svg.getBoundingClientRect(); return Math.atan2(e.clientX - (r.left + r.width / 2), -(e.clientY - (r.top + r.height / 2))) * 180 / Math.PI; };
+    svg.addEventListener('pointerdown', (e) => {
+      svg.setPointerCapture(e.pointerId); drag = { a: angleOf(e), v: S[name], fine: e.shiftKey }; svg.focus({ preventScroll: true });
+      commitBefore();
+    });
+    svg.addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      let a = angleOf(e); let d = a - drag.a;
+      if (d > 180) d -= 360; if (d < -180) d += 360;
+      drag.a = a;
+      const nv = drag.v + (d / SWEEP) * (drag.fine || e.shiftKey ? .25 : 1);
+      drag.v = Math.max(-1, Math.min(1, nv));
+      let snapped = Math.abs(drag.v) < .03 ? 0 : drag.v;
+      if (snapped === 0 && S[name] !== 0 && navigator.vibrate) { try { navigator.vibrate(5); } catch {} }
+      setValue(name, snapped, false);
+    });
+    const end = () => { drag = null; };
+    svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+    svg.addEventListener('wheel', (e) => { e.preventDefault(); commitBefore(); setValue(name, S[name] - Math.sign(e.deltaY) * .05, false); }, { passive: false });
+    svg.addEventListener('keydown', (e) => {
+      const step = { ArrowRight: .01, ArrowUp: .01, ArrowLeft: -.01, ArrowDown: -.01, PageUp: .1, PageDown: -.1 }[e.key];
+      if (step !== undefined) { e.preventDefault(); commitBefore(); setValue(name, S[name] + step * (e.shiftKey ? 5 : 1), false); }
+      else if (e.key === 'Home') { e.preventDefault(); commitBefore(); setValue(name, 0, false); }
+      else if (e.key === 'End') { e.preventDefault(); commitBefore(); setValue(name, 1, false); }
+    });
+  }
+
+  function paintDial(name) {
+    const { svg, valueArc, pointer } = dialEls[name];
+    const v = S[name];
+    const a = v * SWEEP;
+    valueArc.setAttribute('d', Math.abs(a) < .5 ? '' : arc(70, 70, 60, Math.min(0, a), Math.max(0, a)));
+    pointer.setAttribute('transform', `rotate(${a} 70 70)`);
+    const n = Math.round(v * 100);
+    const label = labelFor(name, v);
+    svg.setAttribute('aria-valuenow', n);
+    svg.setAttribute('aria-valuetext', `${label}, ${n > 0 ? '+' : ''}${n}`);
+    $(`#val-${name}`).innerHTML = `<b>${label}</b> ${n > 0 ? '+' : ''}${n}`;
+  }
+
+  // ---------- History ----------
+  let pendingBefore = null;
+  function commitBefore() { pendingBefore = JSON.stringify(S); }
+  function pushHistory() {
+    if (pendingBefore && pendingBefore !== JSON.stringify(S)) { history.push(pendingBefore); future.length = 0; }
+    pendingBefore = null; syncHistoryButtons();
+  }
+  function syncHistoryButtons() { $('#undo').disabled = !history.length; $('#redo').disabled = !future.length; }
+  let historyTimer;
+  function setValue(name, v, push = true) {
+    S[name] = typeof v === 'number' ? Math.max(name in DIALS ? -1 : -Infinity, Math.min(name in DIALS ? 1 : Infinity, v)) : v;
+    if (name === 'whiteness') S.shade = null;
+    if (name in DIALS) S.preset = null;
+    render();
+    clearTimeout(historyTimer);
+    historyTimer = setTimeout(pushHistory, push ? 0 : 350);
+  }
+
+  // ---------- Render ----------
+  const photo = $('#photo');
+  function render(reveal = false) {
+    drawSmile(photo, comparing ? neutral() : S, { detect: showDetect && !comparing, reveal });
+    for (const n of Object.keys(DIALS)) paintDial(n);
+    for (const [k, out] of [['hue', 'o-hue'], ['sat', 'o-sat'], ['tra', 'o-tra'], ['gum', 'o-gum'], ['len', 'o-len'], ['wid', 'o-wid']]) {
+      $('#s-' + k).value = S[k]; $('#' + out).textContent = S[k];
+    }
+    document.querySelectorAll('.preset').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.preset === S.preset)));
+    document.querySelectorAll('.swatch').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tab === S.shade)));
+    const est = S.shade || nearestShade(S.whiteness);
+    $('#nearest').textContent = est;
+    $('#badge').classList.toggle('on', comparing);
+  }
+  function nearestShade(w) {
+    let best = SHADES[0], bd = Infinity;
+    for (const s of SHADES) { const d = Math.abs(s[2] - (w * .9 + .1)); if (d < bd) { bd = d; best = s; } }
+    return best[0];
+  }
+
+  // ---------- Wiring ----------
+  Object.keys(DIALS).forEach(buildDial);
+  for (const [k] of [['hue'], ['sat'], ['tra'], ['gum'], ['len'], ['wid']]) {
+    const input = $('#s-' + k);
+    input.addEventListener('pointerdown', commitBefore);
+    input.addEventListener('keydown', commitBefore);
+    input.addEventListener('input', () => { if (!pendingBefore) commitBefore(); setValue(k, Number(input.value), false); });
+  }
+  const swatches = $('#swatches');
+  for (const [name, col] of SHADES) {
+    const b = document.createElement('button');
+    b.className = 'swatch'; b.dataset.tab = name; b.setAttribute('aria-pressed', 'false');
+    b.innerHTML = `<i style="background:${col}"></i>${name}`;
+    b.addEventListener('click', () => { commitBefore(); S.shade = S.shade === name ? null : name; render(); pushHistory(); });
+    swatches.appendChild(b);
+  }
+  const PRESETS = {
+    natural: { whiteness: .2, size: 0, spacing: -.2, tra: 40, sat: -10 },
+    bright: { whiteness: .55, size: .1, spacing: -.5, tra: 30, sat: -25 },
+    hollywood: { whiteness: .95, size: .35, spacing: -1, tra: 10, sat: -60 }
+  };
+  document.querySelectorAll('.preset').forEach(b => b.addEventListener('click', () => {
+    commitBefore(); Object.assign(S, PRESETS[b.dataset.preset], { preset: b.dataset.preset, shade: null }); render(); pushHistory();
+  }));
+
+  $('#undo').addEventListener('click', () => { if (!history.length) return; future.push(JSON.stringify(S)); S = JSON.parse(history.pop()); render(); syncHistoryButtons(); });
+  $('#redo').addEventListener('click', () => { if (!future.length) return; history.push(JSON.stringify(S)); S = JSON.parse(future.pop()); render(); syncHistoryButtons(); });
+  $('#reset').addEventListener('click', () => { commitBefore(); const keep = S; S = neutral(); S.tra = 30; void keep; render(); pushHistory(); toast('Dials reset'); });
+  document.addEventListener('keydown', (e) => {
+    const mod = e.metaKey || e.ctrlKey;
+    if (mod && e.key.toLowerCase() === 'z') { e.preventDefault(); (e.shiftKey ? $('#redo') : $('#undo')).click(); }
+    if (e.code === 'Space' && !['INPUT', 'BUTTON'].includes(document.activeElement.tagName) && document.activeElement.getAttribute('role') !== 'slider') {
+      e.preventDefault(); if (!comparing) { comparing = true; render(); }
+    }
+  });
+  document.addEventListener('keyup', (e) => { if (e.code === 'Space' && comparing) { comparing = false; render(); } });
+
+  const hold = $('#hold');
+  const startCmp = (e) => { e.preventDefault(); comparing = true; render(); };
+  const endCmp = () => { if (comparing) { comparing = false; render(); } };
+  hold.addEventListener('pointerdown', startCmp);
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => hold.addEventListener(t, endCmp));
+  hold.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') startCmp(e); });
+  hold.addEventListener('keyup', endCmp);
+
+  $('#detectToggle').addEventListener('click', (e) => {
+    showDetect = !showDetect; e.currentTarget.setAttribute('aria-pressed', String(showDetect)); render(showDetect);
+  });
+  $('#fixBtn').addEventListener('click', (e) => {
+    const on = e.currentTarget.getAttribute('aria-pressed') !== 'true';
+    e.currentTarget.setAttribute('aria-pressed', String(on));
+    setStatus(on ? 'Tap a tooth to add it, or tap lip or gum to remove it.' : 'Found your teeth. Turn a dial.');
+    if (on && !showDetect) $('#detectToggle').click();
+  });
+
+  const adv = $('#advToggle');
+  adv.addEventListener('click', () => { const open = adv.getAttribute('aria-expanded') !== 'true'; adv.setAttribute('aria-expanded', String(open)); $('#adv').classList.toggle('open', open); });
+
+  // Variants
+  const variants = [];
+  $('#keep').addEventListener('click', () => {
+    if (variants.length >= 4) { toast('You can keep up to four versions here'); return; }
+    variants.push(JSON.parse(JSON.stringify(S)));
+    const b = document.createElement('button');
+    b.className = 'variant'; b.setAttribute('aria-label', `Version ${variants.length}`);
+    const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '180 150 440 230');
+    b.appendChild(svg); drawSmile(svg, variants[variants.length - 1]);
+    const idx = variants.length - 1;
+    b.addEventListener('click', () => { commitBefore(); S = JSON.parse(JSON.stringify(variants[idx])); render(); pushHistory(); toast(`Version ${idx + 1} restored`); });
+    $('#variants').appendChild(b);
+    toast(`Version ${variants.length} kept`);
+  });
+
+  // Steps
+  const overlay = $('#startOverlay');
+  const dialog = $('#cardDialog');
+  function goStep(step) {
+    document.querySelectorAll('.steps button').forEach(b => {
+      if (b.dataset.step === step) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+    });
+    overlay.hidden = step !== 'photo';
+    if (step === 'save') openCard(); else if (dialog.open) dialog.close();
+  }
+  document.querySelectorAll('.steps button').forEach(b => b.addEventListener('click', () => goStep(b.dataset.step)));
+
+  function simulateDetection() {
+    goStep('adjust');
+    setStatus('Finding your face');
+    setTimeout(() => setStatus('Finding your teeth'), 600);
+    setTimeout(() => {
+      showDetect = true; $('#detectToggle').setAttribute('aria-pressed', 'true'); render(true);
+      setStatus('Found your teeth. Turn a dial.');
+      setTimeout(() => { showDetect = false; $('#detectToggle').setAttribute('aria-pressed', 'false'); render(); dialEls.whiteness.svg.focus(); }, 2000);
+    }, 1200);
+  }
+  $('#choosePhoto').addEventListener('click', simulateDetection);
+  $('#useCamera').addEventListener('click', () => { toast('Camera view opens here'); simulateDetection(); });
+
+  function plainSettings(s) {
+    const pct = v => `${v > 0 ? '+' : ''}${Math.round(v * 100)}`;
+    return [
+      ['Whiteness', `${labelFor('whiteness', s.whiteness)} (${pct(s.whiteness)})`],
+      ['Size', `${labelFor('size', s.size)} (${pct(s.size)})`],
+      ['Spacing', `${labelFor('spacing', s.spacing)} (${pct(s.spacing)})`],
+      ['Nearest shade', `${s.shade || nearestShade(s.whiteness)} (approximate, no colour reference)`],
+      ['Date', new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })]
+    ];
+  }
+  function openCard() {
+    drawSmile($('#cardBefore'), neutral());
+    drawSmile($('#cardAfter'), S);
+    $('#cardFacts').innerHTML = plainSettings(S).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+    if (!dialog.open) dialog.showModal();
+  }
+  $('#saveOpen').addEventListener('click', () => goStep('save'));
+  $('#cardClose').addEventListener('click', () => goStep('adjust'));
+  dialog.addEventListener('close', () => { document.querySelectorAll('.steps button').forEach(b => b.dataset.step === 'adjust' ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')); });
+  dialog.querySelectorAll('[data-toast]').forEach(b => b.addEventListener('click', () => toast(b.dataset.toast)));
+
+  // Theme and text size
+  const themeBtn = $('#themeToggle');
+  const moon = '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>';
+  const sun = '<circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>';
+  function applyTheme(t) {
+    document.documentElement.dataset.theme = t;
+    $('#themeIcon').innerHTML = t === 'dark' ? moon : sun;
+    themeBtn.setAttribute('aria-label', t === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+    store.set('smiledraft-theme', t);
+  }
+  applyTheme(store.get('smiledraft-theme') || 'dark');
+  themeBtn.addEventListener('click', () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
+  const sizes = [1, 1.2, 1.4], sizeNames = ['normal', 'large', 'largest'];
+  let si = Number(store.get('smiledraft-text') || 0) || 0;
+  function applySize() {
+    document.documentElement.style.setProperty('--fs', sizes[si]);
+    $('#textSize').setAttribute('aria-label', `Text size: ${sizeNames[si]}. Press to change.`);
+    store.set('smiledraft-text', String(si));
+  }
+  applySize();
+  $('#textSize').addEventListener('click', () => { si = (si + 1) % sizes.length; applySize(); toast(`Text size ${sizeNames[si]}`); });
+  $('#helpBtn').addEventListener('click', () => toast('Help: good photos, fixing the outline, shade labels, the dentist card'));
+
+  // Status and toast
+  function setStatus(t) { $('#status').innerHTML = `<span class="dot" aria-hidden="true"></span>${t}`; }
+  let tt;
+  function toast(t) { const n = $('#toast'); n.textContent = t; n.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => n.classList.remove('on'), 1800); }
+
+  // Start on the photo step so the first-run screen is visible
+  render();
+  goStep(location.hash === '#adjust' ? 'adjust' : location.hash === '#save' ? 'save' : 'photo');
+})();
+</script>
+</body>
+</html>
