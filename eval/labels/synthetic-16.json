@@ -1,0 +1,140 @@
+{
+  "image": "synthetic-16.jpg",
+  "width": 1600,
+  "height": 1600,
+  "synthetic": true,
+  "labelledBy": "agent (Muse subagent): traced by eye from coordinate-grid mouth crops via the labelling helper",
+  "teeth": [
+    {
+      "arch": "upper",
+      "points": [
+        [
+          649,
+          988
+        ],
+        [
+          684,
+          978
+        ],
+        [
+          724,
+          973
+        ],
+        [
+          764,
+          971
+        ],
+        [
+          804,
+          972
+        ],
+        [
+          844,
+          976
+        ],
+        [
+          884,
+          982
+        ],
+        [
+          924,
+          992
+        ],
+        [
+          952,
+          1005
+        ],
+        [
+          944,
+          1023
+        ],
+        [
+          914,
+          1036
+        ],
+        [
+          874,
+          1044
+        ],
+        [
+          834,
+          1048
+        ],
+        [
+          794,
+          1048
+        ],
+        [
+          754,
+          1044
+        ],
+        [
+          714,
+          1036
+        ],
+        [
+          679,
+          1024
+        ],
+        [
+          654,
+          1010
+        ]
+      ]
+    },
+    {
+      "arch": "lower",
+      "points": [
+        [
+          699,
+          1058
+        ],
+        [
+          739,
+          1055
+        ],
+        [
+          779,
+          1054
+        ],
+        [
+          819,
+          1056
+        ],
+        [
+          859,
+          1061
+        ],
+        [
+          896,
+          1069
+        ],
+        [
+          889,
+          1080
+        ],
+        [
+          852,
+          1086
+        ],
+        [
+          812,
+          1088
+        ],
+        [
+          772,
+          1087
+        ],
+        [
+          734,
+          1083
+        ],
+        [
+          704,
+          1073
+        ]
+      ]
+    }
+  ],
+  "notes": "Synthetic faces; agent-produced labels = self-consistency signal only, NOT a real accuracy claim."
+}

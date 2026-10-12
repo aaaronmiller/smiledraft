@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmileDraft WP-00 Labelling Helper</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #0F1E26; color: #EDE7DA; margin: 0; padding: 16px; }
+  h1 { font-size: 20px; }
+  .tabs button { background: #1F3844; color: #EDE7DA; border: 1px solid #2C4755; border-radius: 8px; padding: 8px 14px; margin-right: 8px; cursor: pointer; }
+  .tabs button.active { background: #E58C9B; color: #14242C; }
+  .panel { background: #162A34; border: 1px solid #2C4755; border-radius: 10px; padding: 12px; margin-top: 12px; }
+  canvas { max-width: 100%; border-radius: 8px; background: #0B171D; cursor: crosshair; }
+  button.action { background: #E58C9B; color: #14242C; border: none; border-radius: 8px; padding: 8px 14px; margin: 4px; cursor: pointer; font-size: 14px; }
+  select { font-size: 14px; padding: 6px; }
+  .pairgrid { display: flex; gap: 12px; flex-wrap: wrap; }
+  .pairgrid figure { margin: 0; text-align: center; }
+  .pairgrid img { max-width: 420px; border-radius: 8px; }
+  .ratebtns button { font-size: 16px; padding: 10px 20px; margin: 6px; }
+  #status { margin: 8px 0; min-height: 20px; }
+</style>
+</head>
+<body>
+<h1>Labelling helper (WP-00)</h1>
+<div class="tabs">
+  <button id="tabOutline" class="active">Outline</button>
+  <button id="tabRate">Rate pairs</button>
+</div>
+
+<div id="viewOutline" class="panel">
+  <select id="imgSelect"></select>
+  <select id="archSelect"><option value="upper">upper arch</option><option value="lower">lower arch</option></select>
+  <button class="action" id="undoPt">Undo point</button>
+  <button class="action" id="clearPoly">Clear</button>
+  <button class="action" id="saveLabel">Save label</button>
+  <span id="ptCount"></span>
+  <div><canvas id="labelCanvas"></canvas></div>
+  <div id="status"></div>
+  <div><small>Click to add polygon points around the teeth. Double-click (or press Enter) to close the polygon for the selected arch. Polygons are saved in original image pixels.</small></div>
+</div>
+
+<div id="viewRate" class="panel" style="display:none">
+  <select id="pairSelect"></select>
+  <div class="pairgrid" id="pairGrid"></div>
+  <div class="ratebtns" id="rateBtns"></div>
+  <div id="rateStatus"></div>
+</div>
+
+<script type="module" src="/src/label.ts"></script>
+</body>
+</html>

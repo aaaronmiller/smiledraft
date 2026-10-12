@@ -1,0 +1,10 @@
+# SmileDraft gitignore — privacy: real photos and model binaries never enter git
+eval/images/
+eval/models/
+tests/fixtures/private/
+node_modules/
+spike/node_modules/
+spike/dist/
+dist/
+.DS_Store
+*.log

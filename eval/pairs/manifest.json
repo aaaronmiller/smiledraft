@@ -1,0 +1,302 @@
+[
+  {
+    "image": "synthetic-01.jpg",
+    "variants": [
+      {
+        "key": "original",
+        "label": "Original",
+        "file": "synthetic-01_original.png"
+      },
+      {
+        "key": "size-plus",
+        "label": "Size +1",
+        "file": "synthetic-01_size-plus.png"
+      },
+      {
+        "key": "size-minus",
+        "label": "Size -1",
+        "file": "synthetic-01_size-minus.png"
+      },
+      {
+        "key": "spacing-open",
+        "label": "Spacing +1 (open)",
+        "file": "synthetic-01_spacing-open.png"
+      },
+      {
+        "key": "spacing-close",
+        "label": "Spacing -1 (close)",
+        "file": "synthetic-01_spacing-close.png"
+      }
+    ]
+  },
+  {
+    "image": "synthetic-02.jpg",
+    "variants": [
+      {
+        "key": "original",
+        "label": "Original",
+        "file": "synthetic-02_original.png"
+      },
+      {
+        "key": "size-plus",
+        "label": "Size +1",
+        "file": "synthetic-02_size-plus.png"
+      },
+      {
+        "key": "size-minus",
+        "label": "Size -1",
+        "file": "synthetic-02_size-minus.png"
+      },
+      {
+        "key": "spacing-open",
+        "label": "Spacing +1 (open)",
+        "file": "synthetic-02_spacing-open.png"
+      },
+      {
+        "key": "spacing-close",
+        "label": "Spacing -1 (close)",
+        "file": "synthetic-02_spacing-close.png"
+      }
+    ]
+  },
+  {
+    "image": "synthetic-03.jpg",
+    "variants": [
+      {
+        "key": "original",
+        "label": "Original",
+        "file": "synthetic-03_original.png"
+      },
+      {
+        "key": "size-plus",
+        "label": "Size +1",
+        "file": "synthetic-03_size-plus.png"
+      },
+      {
+        "key": "size-minus",
+        "label": "Size -1",
+        "file": "synthetic-03_size-minus.png"
+      },
+      {
+        "key": "spacing-open",
+        "label": "Spacing +1 (open)",
+        "file": "synthetic-03_spacing-open.png"
+      },
+      {
+        "key": "spacing-close",
+        "label": "Spacing -1 (close)",
+        "file": "synthetic-03_spacing-close.png"
+      }
+    ]
+  },
+  {
+    "image": "synthetic-04.jpg",
+    "variants": [
+      {
+        "key": "original",
+        "label": "Original",
+        "file": "synthetic-04_original.png"
+      },
+      {
+        "key": "size-plus",
+        "label": "Size +1",
+        "file": "synthetic-04_size-plus.png"
+      },
+      {
+        "key": "size-minus",
+        "label": "Size -1",
+        "file": "synthetic-04_size-minus.png"
+      },
+      {
+        "key": "spacing-open",
+        "label": "Spacing +1 (open)",
+        "file": "synthetic-04_spacing-open.png"
+      },
+      {
+        "key": "spacing-close",
+        "label": "Spacing -1 (close)",
+        "file": "synthetic-04_spacing-close.png"
+      }
+    ]
+  },
+  {
+    "image": "synthetic-05.jpg",
+    "variants": [
+      {
+        "key": "original",
+        "label": "Original",
+        "file": "synthetic-05_original.png"
+      },
+      {
+        "key": "size-plus",
+        "label": "Size +1",
+        "file": "synthetic-05_size-plus.png"
+      },
+      {
+        "key": "size-minus",
+        "label": "Size -1",
+        "file": "synthetic-05_size-minus.png"
+      },
+      {
+        "key": "spacing-open",
+        "label": "Spacing +1 (open)",
+        "file": "synthetic-05_spacing-open.png"
+      },
+      {
+        "key": "spacing-close",
+        "label": "Spacing -1 (close)",
+        "file": "synthetic-05_spacing-close.png"
+      }
+    ]
+  },
+  {
+    "image": "synthetic-06.jpg",
+    "variants": [
+      {
+        "key": "original",
+        "label": "Original",
+        "file": "synthetic-06_original.png"
+      },
+      {
+        "key": "size-plus",
+        "label": "Size +1",
+        "file": "synthetic-06_size-plus.png"
+      },
+      {
+        "key": "size-minus",
+        "label": "Size -1",
+        "file": "synthetic-06_size-minus.png"
+      },
+      {
+        "key": "spacing-open",
+        "label": "Spacing +1 (open)",
+        "file": "synthetic-06_spacing-open.png"
+      },
+      {
+        "key": "spacing-close",
+        "label": "Spacing -1 (close)",
+        "file": "synthetic-06_spacing-close.png"
+      }
+    ]
+  },
+  {
+    "image": "synthetic-07.jpg",
+    "variants": [
+      {
+        "key": "original",
+        "label": "Original",
+        "file": "synthetic-07_original.png"
+      },
+      {
+        "key": "size-plus",
+        "label": "Size +1",
+        "file": "synthetic-07_size-plus.png"
+      },
+      {
+        "key": "size-minus",
+        "label": "Size -1",
+        "file": "synthetic-07_size-minus.png"
+      },
+      {
+        "key": "spacing-open",
+        "label": "Spacing +1 (open)",
+        "file": "synthetic-07_spacing-open.png"
+      },
+      {
+        "key": "spacing-close",
+        "label": "Spacing -1 (close)",
+        "file": "synthetic-07_spacing-close.png"
+      }
+    ]
+  },
+  {
+    "image": "synthetic-08.jpg",
+    "variants": [
+      {
+        "key": "original",
+        "label": "Original",
+        "file": "synthetic-08_original.png"
+      },
+      {
+        "key": "size-plus",
+        "label": "Size +1",
+        "file": "synthetic-08_size-plus.png"
+      },
+      {
+        "key": "size-minus",
+        "label": "Size -1",
+        "file": "synthetic-08_size-minus.png"
+      },
+      {
+        "key": "spacing-open",
+        "label": "Spacing +1 (open)",
+        "file": "synthetic-08_spacing-open.png"
+      },
+      {
+        "key": "spacing-close",
+        "label": "Spacing -1 (close)",
+        "file": "synthetic-08_spacing-close.png"
+      }
+    ]
+  },
+  {
+    "image": "synthetic-09.jpg",
+    "variants": [
+      {
+        "key": "original",
+        "label": "Original",
+        "file": "synthetic-09_original.png"
+      },
+      {
+        "key": "size-plus",
+        "label": "Size +1",
+        "file": "synthetic-09_size-plus.png"
+      },
+      {
+        "key": "size-minus",
+        "label": "Size -1",
+        "file": "synthetic-09_size-minus.png"
+      },
+      {
+        "key": "spacing-open",
+        "label": "Spacing +1 (open)",
+        "file": "synthetic-09_spacing-open.png"
+      },
+      {
+        "key": "spacing-close",
+        "label": "Spacing -1 (close)",
+        "file": "synthetic-09_spacing-close.png"
+      }
+    ]
+  },
+  {
+    "image": "synthetic-10.jpg",
+    "variants": [
+      {
+        "key": "original",
+        "label": "Original",
+        "file": "synthetic-10_original.png"
+      },
+      {
+        "key": "size-plus",
+        "label": "Size +1",
+        "file": "synthetic-10_size-plus.png"
+      },
+      {
+        "key": "size-minus",
+        "label": "Size -1",
+        "file": "synthetic-10_size-minus.png"
+      },
+      {
+        "key": "spacing-open",
+        "label": "Spacing +1 (open)",
+        "file": "synthetic-10_spacing-open.png"
+      },
+      {
+        "key": "spacing-close",
+        "label": "Spacing -1 (close)",
+        "file": "synthetic-10_spacing-close.png"
+      }
+    ]
+  }
+]

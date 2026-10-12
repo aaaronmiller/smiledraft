@@ -1,0 +1,67 @@
+{
+  "ratedBy": "agent (Muse subagent, by-eye via helper)",
+  "synthetic": true,
+  "note": "Ratings of synthetic-face variants = plausibility signal only. Systematic warp bugs: spacing warp renders black division lines / collapses teeth; size-minus introduces color artifacts.",
+  "ratings": {
+    "synthetic-01.jpg": {
+      "size-plus": "acceptable",
+      "size-minus": "unacceptable",
+      "spacing-open": "unacceptable",
+      "spacing-close": "unacceptable"
+    },
+    "synthetic-02.jpg": {
+      "size-plus": "unacceptable",
+      "size-minus": "unacceptable",
+      "spacing-open": "unacceptable",
+      "spacing-close": "unacceptable"
+    },
+    "synthetic-03.jpg": {
+      "size-plus": "acceptable",
+      "size-minus": "unacceptable",
+      "spacing-open": "unacceptable",
+      "spacing-close": "unacceptable"
+    },
+    "synthetic-04.jpg": {
+      "size-plus": "acceptable",
+      "size-minus": "unacceptable",
+      "spacing-open": "unacceptable",
+      "spacing-close": "unacceptable"
+    },
+    "synthetic-05.jpg": {
+      "size-plus": "unacceptable",
+      "size-minus": "unacceptable",
+      "spacing-open": "unacceptable",
+      "spacing-close": "unacceptable"
+    },
+    "synthetic-06.jpg": {
+      "size-plus": "acceptable",
+      "size-minus": "unacceptable",
+      "spacing-open": "unacceptable",
+      "spacing-close": "unacceptable"
+    },
+    "synthetic-07.jpg": {
+      "size-plus": "acceptable",
+      "size-minus": "unacceptable",
+      "spacing-open": "unacceptable",
+      "spacing-close": "unacceptable"
+    },
+    "synthetic-08.jpg": {
+      "size-plus": "unacceptable",
+      "size-minus": "unacceptable",
+      "spacing-open": "unacceptable",
+      "spacing-close": "unacceptable"
+    },
+    "synthetic-09.jpg": {
+      "size-plus": "acceptable",
+      "size-minus": "unacceptable",
+      "spacing-open": "unacceptable",
+      "spacing-close": "unacceptable"
+    },
+    "synthetic-10.jpg": {
+      "size-plus": "acceptable",
+      "size-minus": "unacceptable",
+      "spacing-open": "unacceptable",
+      "spacing-close": "unacceptable"
+    }
+  }
+}

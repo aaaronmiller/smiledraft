@@ -1,0 +1,120 @@
+{
+  "image": "synthetic-02.jpg",
+  "width": 1600,
+  "height": 1600,
+  "synthetic": true,
+  "labelledBy": "agent (Muse subagent): traced by eye from coordinate-grid mouth crops via the labelling helper",
+  "teeth": [
+    {
+      "arch": "upper",
+      "points": [
+        [
+          659,
+          970
+        ],
+        [
+          684,
+          952
+        ],
+        [
+          714,
+          946
+        ],
+        [
+          764,
+          942
+        ],
+        [
+          814,
+          942
+        ],
+        [
+          864,
+          948
+        ],
+        [
+          894,
+          960
+        ],
+        [
+          904,
+          975
+        ],
+        [
+          894,
+          995
+        ],
+        [
+          864,
+          1008
+        ],
+        [
+          824,
+          1015
+        ],
+        [
+          774,
+          1018
+        ],
+        [
+          724,
+          1016
+        ],
+        [
+          684,
+          1008
+        ],
+        [
+          664,
+          992
+        ]
+      ]
+    },
+    {
+      "arch": "lower",
+      "points": [
+        [
+          734,
+          1022
+        ],
+        [
+          764,
+          1020
+        ],
+        [
+          804,
+          1020
+        ],
+        [
+          834,
+          1023
+        ],
+        [
+          854,
+          1028
+        ],
+        [
+          849,
+          1040
+        ],
+        [
+          819,
+          1045
+        ],
+        [
+          779,
+          1046
+        ],
+        [
+          749,
+          1044
+        ],
+        [
+          736,
+          1035
+        ]
+      ]
+    }
+  ],
+  "notes": "Synthetic faces; agent-produced labels = self-consistency signal only, NOT a real accuracy claim."
+}
