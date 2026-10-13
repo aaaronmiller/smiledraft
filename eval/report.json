@@ -1,440 +1,203 @@
 {
-  "generatedAt": "2026-10-13T01:37:45.019Z",
-  "spike": "wp-00b",
+  "generatedAt": "2026-10-13T05:44:52.000Z",
+  "spike": "wp-00c",
   "note": "Synthetic faces + agent-produced labels: IoU is a self-consistency signal, NOT a real accuracy claim. The 0.88-on-30-real-photos gate must be re-run by the owner with real fixtures.",
-  "environment": "Chromium 152 headless via file:// (localhost HTTP blocked by Local Network Access checks in this build); SAM 2.1 tiny via onnxruntime-node (CPU) in the eval harness — browser onnxruntime-web blocked by missing SharedArrayBuffer over file://; no GPU.",
-  "sam": {
-    "model": "SharpAI/sam2-hiera-tiny-onnx (community export, verified by loading + running)",
-    "prompts": "imaging-pipeline.md §5: box (M_open bbox dilated) + k-means medoids (t>0.8, per arch) + negatives (gum above upper teeth, cavity, 2 lip corners); multimask select 0.5*IoU+0.5*pred_iou; fusion tiers 0.8/0.6"
+  "environment": "onnxruntime 1.31.0 CPU (Python) on 2-vCPU VM, no GPU. EasyPortrait run fully in Node/Python \u2014 no browser needed (face parsing is whole-image).",
+  "easyportrait": {
+    "model": "sadzip/EasyPortrait-ONNX fpn_resnet50_fp_512.onnx (community ONNX export of hukenovs/easyportrait FPN+ResNet50 face parsing, verified by loading + running)",
+    "classes": [
+      "background",
+      "skin",
+      "left brow",
+      "right brow",
+      "left eye",
+      "right eye",
+      "lips",
+      "teeth"
+    ],
+    "teethClass": 7,
+    "preprocess": "PIL BILINEAR resize to 512x512 (square), RGB, (x-mean)/std with EasyPortrait means/stds, NCHW float32; argmax over 8 classes; teeth mask resized to full res with NEAREST",
+    "license": "CC BY-SA 4.0 variant (upstream easyportrait) \u2014 private experiment use"
   },
   "nPhotos": 16,
-  "meanIou": 0.4146801390295481,
+  "meanIou": 0.615218609286079,
   "perPhoto": [
     {
       "image": "synthetic-01.jpg",
       "ok": true,
-      "iou": 0.5487847696328951,
-      "confidence": 0.6,
-      "gates": [],
+      "iou": 0.636325296970549,
+      "teethPx": 20010,
       "timings": {
-        "samEncMs": 3834.6620030000004,
-        "samDecMs": 165.10886199999914,
-        "samTotalMs": 4354.888730000001
-      },
-      "samTier": "union",
-      "samAgreement": 0.6259747890182673
+        "preMs": 124.45592880249023,
+        "inferMs": 615.455150604248,
+        "postMs": 23.324012756347656
+      }
     },
     {
       "image": "synthetic-02.jpg",
       "ok": true,
-      "iou": 0.22265423980787924,
-      "confidence": 0.4,
-      "gates": [],
+      "iou": 0.5585680190930787,
+      "teethPx": 14896,
       "timings": {
-        "samEncMs": 3112.190332000002,
-        "samDecMs": 196.1469990000005,
-        "samTotalMs": 3444.9456119999995
-      },
-      "samTier": "seed",
-      "samAgreement": 0.46075839482302805
+        "preMs": 72.90816307067871,
+        "inferMs": 678.8666248321533,
+        "postMs": 18.00847053527832
+      }
     },
     {
       "image": "synthetic-03.jpg",
       "ok": true,
-      "iou": 0.33464334839850657,
-      "confidence": 0.4,
-      "gates": [],
+      "iou": 0.5959235952553322,
+      "teethPx": 25296,
       "timings": {
-        "samEncMs": 2821.1064579999984,
-        "samDecMs": 182.48482499999955,
-        "samTotalMs": 3194.3705410000002
-      },
-      "samTier": "seed",
-      "samAgreement": 0.48049206440593395
+        "preMs": 119.44293975830078,
+        "inferMs": 1693.4690475463867,
+        "postMs": 144.81186866760254
+      }
     },
     {
       "image": "synthetic-04.jpg",
       "ok": true,
-      "iou": 0.5823223570190641,
-      "confidence": 0.6,
-      "gates": [],
+      "iou": 0.6961337513061651,
+      "teethPx": 11967,
       "timings": {
-        "samEncMs": 2817.795422000003,
-        "samDecMs": 189.50537700000132,
-        "samTotalMs": 3095.643200999999
-      },
-      "samTier": "union",
-      "samAgreement": 0.6172332672171226
+        "preMs": 115.18573760986328,
+        "inferMs": 1118.2746887207031,
+        "postMs": 15.818595886230469
+      }
     },
     {
       "image": "synthetic-05.jpg",
       "ok": true,
-      "iou": 0.3237108858527986,
-      "confidence": 0.4,
-      "gates": [],
+      "iou": 0.6642058637418267,
+      "teethPx": 23201,
       "timings": {
-        "samEncMs": 3094.2593350000025,
-        "samDecMs": 142.949142999998,
-        "samTotalMs": 3395.360574999999
-      },
-      "samTier": "seed",
-      "samAgreement": 0.37012906684260444
+        "preMs": 80.00802993774414,
+        "inferMs": 900.5427360534668,
+        "postMs": 32.83858299255371
+      }
     },
     {
       "image": "synthetic-06.jpg",
       "ok": true,
-      "iou": 0.1946438967591694,
-      "confidence": 0.4,
-      "gates": [],
+      "iou": 0.6837308301042405,
+      "teethPx": 14043,
       "timings": {
-        "samEncMs": 2795.768350999999,
-        "samDecMs": 183.50581699999748,
-        "samTotalMs": 3031.9599270000035
-      },
-      "samTier": "seed",
-      "samAgreement": 0.31129827444535746
+        "preMs": 128.5700798034668,
+        "inferMs": 726.9830703735352,
+        "postMs": 17.018795013427734
+      }
     },
     {
       "image": "synthetic-07.jpg",
       "ok": true,
-      "iou": 0.43171148100725565,
-      "confidence": 0.6,
-      "gates": [],
+      "iou": 0.6442216758085871,
+      "teethPx": 28283,
       "timings": {
-        "samEncMs": 2767.164775999998,
-        "samDecMs": 288.47352800000226,
-        "samTotalMs": 3258.8083470000056
-      },
-      "samTier": "union",
-      "samAgreement": 0.6218109297857334
+        "preMs": 45.97663879394531,
+        "inferMs": 838.5376930236816,
+        "postMs": 34.19971466064453
+      }
     },
     {
       "image": "synthetic-08.jpg",
       "ok": true,
-      "iou": 0.4564553093964859,
-      "confidence": 0.4,
-      "gates": [],
+      "iou": 0.5592397095631056,
+      "teethPx": 30427,
       "timings": {
-        "samEncMs": 3276.452262999999,
-        "samDecMs": 149.37150599999586,
-        "samTotalMs": 3518.242607
-      },
-      "samTier": "seed",
-      "samAgreement": 0.42783818464239887
+        "preMs": 109.90071296691895,
+        "inferMs": 691.7526721954346,
+        "postMs": 39.66832160949707
+      }
     },
     {
       "image": "synthetic-09.jpg",
       "ok": true,
-      "iou": 0.4251574657280474,
-      "confidence": 0.6,
-      "gates": [],
+      "iou": 0.6567320894919635,
+      "teethPx": 8879,
       "timings": {
-        "samEncMs": 2781.701409999994,
-        "samDecMs": 171.69588199999998,
-        "samTotalMs": 2995.604813999991
-      },
-      "samTier": "union",
-      "samAgreement": 0.7619581989058773
+        "preMs": 77.73303985595703,
+        "inferMs": 904.0980339050293,
+        "postMs": 43.85042190551758
+      }
     },
     {
       "image": "synthetic-10.jpg",
       "ok": true,
-      "iou": 0.40483604164639486,
-      "confidence": 0.4,
-      "gates": [],
+      "iou": 0.6289161727349704,
+      "teethPx": 17100,
       "timings": {
-        "samEncMs": 2822.749893,
-        "samDecMs": 122.86621800001012,
-        "samTotalMs": 3066.973595999996
-      },
-      "samTier": "seed",
-      "samAgreement": 0.5568847995866537
+        "preMs": 57.19137191772461,
+        "inferMs": 881.8726539611816,
+        "postMs": 54.72922325134277
+      }
     },
     {
       "image": "synthetic-11.jpg",
       "ok": true,
-      "iou": 0.2634161300214658,
-      "confidence": 0.4,
-      "gates": [],
+      "iou": 0.38229056203605516,
+      "teethPx": 3419,
       "timings": {
-        "samEncMs": 2988.038864999995,
-        "samDecMs": 164.69255700000213,
-        "samTotalMs": 3217.1496789999946
-      },
-      "samTier": "seed",
-      "samAgreement": 0.5531058089197624
+        "preMs": 61.43474578857422,
+        "inferMs": 887.4900341033936,
+        "postMs": 19.678354263305664
+      }
     },
     {
       "image": "synthetic-12.jpg",
       "ok": true,
-      "iou": 0.47121588089330024,
-      "confidence": 0.4,
-      "gates": [],
+      "iou": 0.653870761356366,
+      "teethPx": 26796,
       "timings": {
-        "samEncMs": 2947.1737580000045,
-        "samDecMs": 167.92033900000388,
-        "samTotalMs": 3244.621207000004
-      },
-      "samTier": "seed",
-      "samAgreement": 0.5139802497347589
+        "preMs": 156.599760055542,
+        "inferMs": 1125.779628753662,
+        "postMs": 23.331880569458008
+      }
     },
     {
       "image": "synthetic-13.jpg",
       "ok": true,
-      "iou": 0.4401149792398595,
-      "confidence": 0.4,
-      "gates": [],
+      "iou": 0.6656952098346757,
+      "teethPx": 15059,
       "timings": {
-        "samEncMs": 2865.884004000007,
-        "samDecMs": 164.5849659999949,
-        "samTotalMs": 3072.083111
-      },
-      "samTier": "seed",
-      "samAgreement": 0.538712661189401
+        "preMs": 63.07816505432129,
+        "inferMs": 629.3208599090576,
+        "postMs": 52.72841453552246
+      }
     },
     {
       "image": "synthetic-14.jpg",
       "ok": true,
-      "iou": 0.41057551526072755,
-      "confidence": 0.6,
-      "gates": [],
+      "iou": 0.5812096029547553,
+      "teethPx": 16896,
       "timings": {
-        "samEncMs": 2832.1669589999947,
-        "samDecMs": 147.001030000014,
-        "samTotalMs": 3054.3377029999974
-      },
-      "samTier": "union",
-      "samAgreement": 0.7511065554675488
+        "preMs": 56.980133056640625,
+        "inferMs": 1135.185718536377,
+        "postMs": 56.890249252319336
+      }
     },
     {
       "image": "synthetic-15.jpg",
       "ok": true,
-      "iou": 0.5963700752545374,
-      "confidence": 0.6,
-      "gates": [],
+      "iou": 0.5975903614457831,
+      "teethPx": 11442,
       "timings": {
-        "samEncMs": 3114.9874770000024,
-        "samDecMs": 128.25362000000314,
-        "samTotalMs": 3326.068916999997
-      },
-      "samTier": "union",
-      "samAgreement": 0.663733357650921
+        "preMs": 63.16661834716797,
+        "inferMs": 637.0303630828857,
+        "postMs": 37.548065185546875
+      }
     },
     {
       "image": "synthetic-16.jpg",
       "ok": true,
-      "iou": 0.5282698485543827,
-      "confidence": 0.4,
-      "gates": [],
+      "iou": 0.6388442468798086,
+      "teethPx": 25273,
       "timings": {
-        "samEncMs": 2848.439256999991,
-        "samDecMs": 143.80991399999766,
-        "samTotalMs": 3110.2040320000087
-      },
-      "samTier": "seed",
-      "samAgreement": 0.5245971853966959
+        "preMs": 95.54481506347656,
+        "inferMs": 753.3173561096191,
+        "postMs": 20.898818969726562
+      }
     }
   ],
-  "pairs": [
-    {
-      "image": "synthetic-01.jpg",
-      "variant": "size-plus",
-      "file": "synthetic-01_size-plus.png"
-    },
-    {
-      "image": "synthetic-01.jpg",
-      "variant": "size-minus",
-      "file": "synthetic-01_size-minus.png"
-    },
-    {
-      "image": "synthetic-01.jpg",
-      "variant": "spacing-open",
-      "file": "synthetic-01_spacing-open.png"
-    },
-    {
-      "image": "synthetic-01.jpg",
-      "variant": "spacing-close",
-      "file": "synthetic-01_spacing-close.png"
-    },
-    {
-      "image": "synthetic-02.jpg",
-      "variant": "size-plus",
-      "file": "synthetic-02_size-plus.png"
-    },
-    {
-      "image": "synthetic-02.jpg",
-      "variant": "size-minus",
-      "file": "synthetic-02_size-minus.png"
-    },
-    {
-      "image": "synthetic-02.jpg",
-      "variant": "spacing-open",
-      "file": "synthetic-02_spacing-open.png"
-    },
-    {
-      "image": "synthetic-02.jpg",
-      "variant": "spacing-close",
-      "file": "synthetic-02_spacing-close.png"
-    },
-    {
-      "image": "synthetic-03.jpg",
-      "variant": "size-plus",
-      "file": "synthetic-03_size-plus.png"
-    },
-    {
-      "image": "synthetic-03.jpg",
-      "variant": "size-minus",
-      "file": "synthetic-03_size-minus.png"
-    },
-    {
-      "image": "synthetic-03.jpg",
-      "variant": "spacing-open",
-      "file": "synthetic-03_spacing-open.png"
-    },
-    {
-      "image": "synthetic-03.jpg",
-      "variant": "spacing-close",
-      "file": "synthetic-03_spacing-close.png"
-    },
-    {
-      "image": "synthetic-04.jpg",
-      "variant": "size-plus",
-      "file": "synthetic-04_size-plus.png"
-    },
-    {
-      "image": "synthetic-04.jpg",
-      "variant": "size-minus",
-      "file": "synthetic-04_size-minus.png"
-    },
-    {
-      "image": "synthetic-04.jpg",
-      "variant": "spacing-open",
-      "file": "synthetic-04_spacing-open.png"
-    },
-    {
-      "image": "synthetic-04.jpg",
-      "variant": "spacing-close",
-      "file": "synthetic-04_spacing-close.png"
-    },
-    {
-      "image": "synthetic-05.jpg",
-      "variant": "size-plus",
-      "file": "synthetic-05_size-plus.png"
-    },
-    {
-      "image": "synthetic-05.jpg",
-      "variant": "size-minus",
-      "file": "synthetic-05_size-minus.png"
-    },
-    {
-      "image": "synthetic-05.jpg",
-      "variant": "spacing-open",
-      "file": "synthetic-05_spacing-open.png"
-    },
-    {
-      "image": "synthetic-05.jpg",
-      "variant": "spacing-close",
-      "file": "synthetic-05_spacing-close.png"
-    },
-    {
-      "image": "synthetic-06.jpg",
-      "variant": "size-plus",
-      "file": "synthetic-06_size-plus.png"
-    },
-    {
-      "image": "synthetic-06.jpg",
-      "variant": "size-minus",
-      "file": "synthetic-06_size-minus.png"
-    },
-    {
-      "image": "synthetic-06.jpg",
-      "variant": "spacing-open",
-      "file": "synthetic-06_spacing-open.png"
-    },
-    {
-      "image": "synthetic-06.jpg",
-      "variant": "spacing-close",
-      "file": "synthetic-06_spacing-close.png"
-    },
-    {
-      "image": "synthetic-07.jpg",
-      "variant": "size-plus",
-      "file": "synthetic-07_size-plus.png"
-    },
-    {
-      "image": "synthetic-07.jpg",
-      "variant": "size-minus",
-      "file": "synthetic-07_size-minus.png"
-    },
-    {
-      "image": "synthetic-07.jpg",
-      "variant": "spacing-open",
-      "file": "synthetic-07_spacing-open.png"
-    },
-    {
-      "image": "synthetic-07.jpg",
-      "variant": "spacing-close",
-      "file": "synthetic-07_spacing-close.png"
-    },
-    {
-      "image": "synthetic-08.jpg",
-      "variant": "size-plus",
-      "file": "synthetic-08_size-plus.png"
-    },
-    {
-      "image": "synthetic-08.jpg",
-      "variant": "size-minus",
-      "file": "synthetic-08_size-minus.png"
-    },
-    {
-      "image": "synthetic-08.jpg",
-      "variant": "spacing-open",
-      "file": "synthetic-08_spacing-open.png"
-    },
-    {
-      "image": "synthetic-08.jpg",
-      "variant": "spacing-close",
-      "file": "synthetic-08_spacing-close.png"
-    },
-    {
-      "image": "synthetic-09.jpg",
-      "variant": "size-plus",
-      "file": "synthetic-09_size-plus.png"
-    },
-    {
-      "image": "synthetic-09.jpg",
-      "variant": "size-minus",
-      "file": "synthetic-09_size-minus.png"
-    },
-    {
-      "image": "synthetic-09.jpg",
-      "variant": "spacing-open",
-      "file": "synthetic-09_spacing-open.png"
-    },
-    {
-      "image": "synthetic-09.jpg",
-      "variant": "spacing-close",
-      "file": "synthetic-09_spacing-close.png"
-    },
-    {
-      "image": "synthetic-10.jpg",
-      "variant": "size-plus",
-      "file": "synthetic-10_size-plus.png"
-    },
-    {
-      "image": "synthetic-10.jpg",
-      "variant": "size-minus",
-      "file": "synthetic-10_size-minus.png"
-    },
-    {
-      "image": "synthetic-10.jpg",
-      "variant": "spacing-open",
-      "file": "synthetic-10_spacing-open.png"
-    },
-    {
-      "image": "synthetic-10.jpg",
-      "variant": "spacing-close",
-      "file": "synthetic-10_spacing-close.png"
-    }
-  ]
+  "pairs": []
 }
