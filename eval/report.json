@@ -1,0 +1,52 @@
+{
+	"date": "2026-10-13T14:30:32.231Z",
+	"wp": "WP-01",
+	"clauses": [
+		{
+			"clause": "SPEC-090",
+			"status": "pass",
+			"evidence": "all mockup :root tokens present in src/app.css; theme.ts defaults dark, persists, sets data-theme"
+		},
+		{
+			"clause": "SPEC-093",
+			"status": "pass",
+			"evidence": "textsize.ts persists choice and sets data-textsize; html font-size scales via --fs"
+		},
+		{
+			"clause": "SPEC-100",
+			"status": "pass",
+			"evidence": "copy module clean"
+		},
+		{
+			"clause": "SPEC-210",
+			"status": "pass",
+			"evidence": "every state has an exit; all reachable from start"
+		},
+		{
+			"clause": "SPEC-102",
+			"status": "pass",
+			"evidence": "good-photo example rendered on the start screen (StartScreen.svelte .tips)"
+		},
+		{
+			"clause": "SPEC-231",
+			"status": "held-out",
+			"evidence": "measured by tests/e2e/layout.spec.ts and visual.spec.ts in CI"
+		},
+		{
+			"clause": "SPEC-240",
+			"status": "held-out",
+			"evidence": "measured by tests/e2e/a11y.spec.ts axe run in CI"
+		},
+		{
+			"clause": "SPEC-242",
+			"status": "held-out",
+			"evidence": "measured by tests/e2e/a11y.spec.ts in CI"
+		},
+		{
+			"clause": "SPEC-243",
+			"status": "held-out",
+			"evidence": "measured by tests/e2e/a11y.spec.ts in CI; also see @media (prefers-reduced-motion) in app.css"
+		}
+	],
+	"note": "Held-out EVAL lines run only by the evaluator with the evaluator store; CI measures the remainder."
+}

@@ -1,4 +1,13 @@
 node_modules/
+.svelte-kit/
+build/
 dist/
+.env
+.env.*
 *.local
 .DS_Store
+eval/images/
+eval/models/
+tests/fixtures/private/
+test-results/
+playwright-report/

@@ -1,0 +1,13 @@
+pre-commit:
+  parallel: true
+  commands:
+    format:
+      glob: '*.{js,ts,svelte,css,md,json,yml,yaml}'
+      run: bun x prettier --write {staged_files}
+      stage_fixed: true
+    svelte-check:
+      glob: '*.{svelte,ts}'
+      run: bun x svelte-check --tsconfig ./tsconfig.json
+    copy-check:
+      glob: 'src/lib/copy/**'
+      run: bun scripts/copy-check.ts

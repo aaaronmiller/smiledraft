@@ -1,1 +1,14 @@
-{"compilerOptions":{"declaration":true,"exactOptionalPropertyTypes":true,"lib":["ES2022","DOM"],"module":"ESNext","moduleResolution":"bundler","noFallthroughCasesInSwitch":true,"noImplicitReturns":true,"noUncheckedIndexedAccess":true,"noUnusedLocals":true,"noUnusedParameters":true,"outDir":"dist","rootDir":".","skipLibCheck":true,"sourceMap":false,"strict":true,"target":"ES2022","types":["vitest/globals","node","bun"]},"include":["src/**/*","scripts/**/*","vitest.config.ts"]}
+{
+	"compilerOptions": {
+		"allowJs": true,
+		"checkJs": true,
+		"esModuleInterop": true,
+		"forceConsistentCasingInFileNames": true,
+		"noUncheckedIndexedAccess": true,
+		"resolveJsonModule": true,
+		"skipLibCheck": true,
+		"sourceMap": true,
+		"strict": true
+	},
+	"extends": "./.svelte-kit/tsconfig.json"
+}
