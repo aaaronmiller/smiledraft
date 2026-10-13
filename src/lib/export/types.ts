@@ -9,11 +9,18 @@
  * SPEC-050, SPEC-051, SPEC-052, SPEC-053, SPEC-054, SPEC-101.
  */
 
+import type { ShadeShift } from '$lib/shade/types';
+
 /** Dial values, each in [-1, 1]; 0 is neutral (SPEC-030). */
 export interface ExportParams {
 	w: number;
 	s: number;
 	g: number;
+	/**
+	 * WP-13 (SPEC-071): shade-target shift so the export matches the
+	 * preview. Optional: absent means no shade target.
+	 */
+	shade?: ShadeShift;
 }
 
 export type ExportFormat = 'jpeg' | 'png';

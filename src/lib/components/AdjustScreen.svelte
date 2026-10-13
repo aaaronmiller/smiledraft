@@ -5,6 +5,7 @@
 	import type { VisionResult } from '$lib/vision/types';
 	import Dial from './Dial.svelte';
 	import AdvancedPanel from './AdvancedPanel.svelte';
+	import ShadePanel from './ShadePanel.svelte';
 	import SplitDivider from './compare/SplitDivider.svelte';
 	import ZoomToggle from './compare/ZoomToggle.svelte';
 	import VariantsTray from './compare/VariantsTray.svelte';
@@ -41,6 +42,7 @@
 	import { fixStartInEdgeMode, outlineDivisions } from '$lib/stores/outline';
 	import { appState } from '$lib/stores/appState';
 	import { adjustScreen, advancedPanel, compareScreen } from '$lib/copy/strings';
+	import { shadeShift, teethStats } from '$lib/stores/shade';
 
 	/**
 	 * Adjust screen (WP-07, WP-12, WP-09): the three primary dials over
@@ -112,6 +114,14 @@
 		return unsub;
 	});
 
+	// Shade target re-renders continuously (WP-13, SPEC-071).
+	$effect(() => {
+		const unsub = shadeShift.subscribe(() => {
+			render(wVal, sVal, gVal);
+		});
+		return unsub;
+	});
+
 	// SPEC-061: the Whiteness dial displays the combined effect of the
 	// dial and the brightness fine tune, so it never shows a value
 	// inconsistent with the rendered result.
@@ -147,7 +157,10 @@
 		const preview = $photo?.preview;
 		if (!preview) return;
 		try {
-			const out = renderer.render({ w, s, g, advanced: $advancedSettings });
+			// WP-13 (SPEC-071): the shade-target shift rides the same
+			// colour uniforms as the whiteness dial.
+			const shade = get(shadeShift) ?? undefined;
+			const out = renderer.render({ w, s, g, advanced: $advancedSettings, shade });
 			compositeInto(compositeCanvas, preview, prepared.toSource, out.image);
 			drawStage();
 		} catch (e) {
@@ -235,7 +248,8 @@
 		const preview = $photo?.preview;
 		if (!renderer || !prepared || !preview) return;
 		try {
-			const out = renderer.render({ ...dials, advanced: $advancedSettings });
+			const shade = get(shadeShift) ?? undefined;
+			const out = renderer.render({ ...dials, advanced: $advancedSettings, shade });
 			compositeInto(canvas, preview, prepared.toSource, out.image);
 		} catch {
 			// Leave the previous card image in place; the stage keeps working.
@@ -270,6 +284,13 @@
 				? { ...v, divisions: { ...v.divisions, upper: divs.upper, lower: divs.lower } }
 				: v;
 			prepared = prepareRenderInputs(p, vision, seg);
+			// WP-13: teeth statistics for the shade estimates (SPEC-072).
+			teethStats.set({
+				lMean: prepared.inputs.baseLMean,
+				aMean: prepared.inputs.baseAMean,
+				bMean: prepared.inputs.baseBMean,
+				lMax: prepared.inputs.baseLMax
+			});
 			// The renderer draws into an offscreen canvas: it needs a
 			// WebGL2 context, which would block the stage canvas from
 			// ever handing out a 2D context. The stage stays 2D-only.
@@ -380,6 +401,7 @@
 			<p class="note" data-testid="brightness-note">{advancedPanel.brightnessNote}</p>
 		{/if}
 		<AdvancedPanel />
+		<ShadePanel />
 		{#if spacingDisabled}
 			<div class="notice" data-testid="spacing-unavailable">
 				<h3>{adjustScreen.spacingUncertainTitle}</h3>

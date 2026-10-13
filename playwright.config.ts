@@ -7,7 +7,7 @@ export default defineConfig({
 	retries: process.env.CI ? 2 : 0,
 	reporter: [['html', { open: 'never' }], ['list']],
 	use: {
-		baseURL: 'http://127.0.0.1:5181',
+		baseURL: 'http://127.0.0.1:5185',
 		trace: 'on-first-retry'
 	},
 	projects: [
@@ -16,8 +16,8 @@ export default defineConfig({
 		{ name: 'webkit', use: { ...devices['Desktop Safari'] } }
 	],
 	webServer: {
-		command: 'bun run build && bun run preview -- --port 5181 --host 127.0.0.1',
-		url: 'http://127.0.0.1:5181',
+		command: 'bun run build && bun run preview -- --port 5185 --host 127.0.0.1',
+		url: 'http://127.0.0.1:5185',
 		reuseExistingServer: !process.env.CI,
 		timeout: 120_000
 	}

@@ -28,6 +28,7 @@
 
 import { buildSpacingMap, SPACING_TEXELS } from './maps';
 import { whitenessUniforms } from './whiteness';
+import { shadeShiftActive } from '$lib/shade/calibration';
 import {
 	advancedColourActive,
 	effectiveScaleL,
@@ -443,8 +444,15 @@ export class Renderer {
 		const adv: AdvancedSettings = params.advanced ?? NEUTRAL_ADVANCED;
 
 		// SPEC-030: neutral short-circuit — no GL, source pixels untouched.
-		// Every advanced control must be neutral too (SPEC-060).
-		if (w === 0 && s === 0 && g === 0 && isAdvancedNeutral(adv)) {
+		// Every advanced control must be neutral too (SPEC-060), and no
+		// shade target may be active (WP-13, SPEC-071).
+		if (
+			w === 0 &&
+			s === 0 &&
+			g === 0 &&
+			isAdvancedNeutral(adv) &&
+			!shadeShiftActive(params.shade)
+		) {
 			const copy = new ImageData(
 				new Uint8ClampedArray(inp.source.data),
 				inp.source.width,
@@ -491,12 +499,12 @@ export class Renderer {
 		gl.finish();
 		timings.geomMs = performance.now() - t0;
 
-		// Pass 2: colour -> fboColour. Runs when whiteness or any advanced
-		// colour/gum control is active; skipped otherwise so no Lab round
-		// trip touches any pixel (SPEC-030/031 exactness).
+		// Pass 2: colour -> fboColour. Runs when whiteness, any advanced
+		// colour/gum control, or a shade target is active; skipped otherwise
+		// so no Lab round trip touches any pixel (SPEC-030/031 exactness).
 		let colourTex = this.geomTex;
 		let colourFlagsTex = this.geomFlagsTex;
-		if (w !== 0 || advancedColourActive(adv) || gumOn) {
+		if (w !== 0 || advancedColourActive(adv) || gumOn || shadeShiftActive(params.shade)) {
 			t0 = performance.now();
 			gl.bindFramebuffer(gl.FRAMEBUFFER, this.fboColour);
 			gl.useProgram(this.progColour);
@@ -516,6 +524,13 @@ export class Renderer {
 				lMax: inp.baseLMax
 			};
 			const u = whitenessUniforms(w, stats.lMean, stats.bMean, stats.aMean);
+			// WP-13 (SPEC-071): fold the shade-target shift into the same
+			// uniforms the whiteness dial uses — no shader change needed.
+			if (params.shade) {
+				u.dL += params.shade.dL;
+				u.da += params.shade.da;
+				u.db += params.shade.db;
+			}
 			gl.uniform1f(this.loc(this.progColour, 'u_dL'), u.dL);
 			gl.uniform1f(this.loc(this.progColour, 'u_db'), u.db);
 			gl.uniform1f(this.loc(this.progColour, 'u_da'), u.da);

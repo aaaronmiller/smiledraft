@@ -1,0 +1,36 @@
+{
+	"format": "smiledraft-shade-library",
+	"id": "vita-classical-dias2023",
+	"illuminant": "Device LED illumination; measured in a dark chamber (illuminant not stated in the paper)",
+	"manufacturer": "VITA Zahnfabrik",
+	"name": "VITA Classical",
+	"observer": "Not stated",
+	"sources": [
+		{
+			"citation": "Dias S., Dias J., Pereira R., Silveira J., Mata A., Marques D. Different Methods for Assessing Tooth Colour: In Vitro Study. Biomimetics 2023;8(5):384. Table 3, SpectroShade Micro (SS) column.",
+			"device": "SpectroShade Micro (MHT Medical High Technologies, Bologna, Italy), serial HDL3973",
+			"id": "dias-2023-ss",
+			"method": "102 measurements per tab (34 consecutive measurements across 3 guide batches) by one calibrated operator, optical piece at 90 degrees on the tab"
+		}
+	],
+	"tabs": [
+		{ "lab": [76.5, -0.3, 14.1], "name": "A1", "source": "dias-2023-ss", "valueRank": 1 },
+		{ "lab": [75.7, -0.9, 12.8], "name": "B1", "source": "dias-2023-ss", "valueRank": 2 },
+		{ "lab": [74.2, 0.2, 18.3], "name": "B2", "source": "dias-2023-ss", "valueRank": 3 },
+		{ "lab": [73.8, 1.1, 18.2], "name": "A2", "source": "dias-2023-ss", "valueRank": 4 },
+		{ "lab": [71.7, 1.8, 20.5], "name": "A3", "source": "dias-2023-ss", "valueRank": 5 },
+		{ "lab": [71.0, 1.6, 23.5], "name": "B3", "source": "dias-2023-ss", "valueRank": 6 },
+		{ "lab": [70.8, 0.0, 13.8], "name": "C1", "source": "dias-2023-ss", "valueRank": 7 },
+		{ "lab": [69.7, 0.7, 13.3], "name": "D2", "source": "dias-2023-ss", "valueRank": 8 },
+		{ "lab": [69.7, 2.1, 24.6], "name": "B4", "source": "dias-2023-ss", "valueRank": 9 },
+		{ "lab": [69.0, 1.1, 18.3], "name": "C2", "source": "dias-2023-ss", "valueRank": 10 },
+		{ "lab": [68.9, 2.4, 23.0], "name": "A3.5", "source": "dias-2023-ss", "valueRank": 11 },
+		{ "lab": [68.9, 1.4, 17.2], "name": "D3", "source": "dias-2023-ss", "valueRank": 12 },
+		{ "lab": [66.9, 1.0, 19.4], "name": "D4", "source": "dias-2023-ss", "valueRank": 13 },
+		{ "lab": [66.4, 1.2, 18.9], "name": "C3", "source": "dias-2023-ss", "valueRank": 14 },
+		{ "lab": [65.4, 3.2, 23.0], "name": "A4", "source": "dias-2023-ss", "valueRank": 15 },
+		{ "lab": [61.2, 2.5, 19.3], "name": "C4", "source": "dias-2023-ss", "valueRank": 16 }
+	],
+	"valueRankNote": "Tabs are ordered lightest to darkest by the measured L* values below (descending). This differs slightly from the clinical value-ordered sequence (B1, A1, B2, D2, A2, C1, C2, D4, A3, D3, B3, A3.5, B4, C3, A4, C4): any published table is device-specific, and the ordering that makes renders monotonically lighter is the ordering of the table's own numbers. See ledger decision 0102.",
+	"version": 1
+}

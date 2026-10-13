@@ -10,7 +10,7 @@ tags: [smiledraft, standing, continuity, strata]
 
 ## Where this is
 
-SmileDraft is a complete specification pack in STRATA 2.1 form. Phase 1 build is underway on branch `phase-1` (master untouched per decision 0023): WP-00 feasibility is closed by owner waiver (decision 0022, SPEC-011). Merged: WP-03 colour math (SPEC-031/SPEC-070), WP-01 app shell (SPEC-090/093/100/102/210/220/231/240/242/243), WP-04 ingest (SPEC-001/002/007/104), WP-06 segment worker (SPEC-011/014/220), WP-02 dial component (SPEC-035/036/241), WP-05 vision (SPEC-010/012/013/014/015/016), WP-07 renderer + AdjustScreen (SPEC-030/031/032/033/034/037/039/040/103/202/250), WP-08 fix tools (SPEC-015/017/020/021/022/023/039), WP-12 advanced + presets (SPEC-060/061/062), WP-10 export + dentist card (SPEC-050/051/052/053/054/101), WP-11 camera capture (SPEC-003/004/005/006/008), WP-09 compare/variants/history (SPEC-038/040/041/042), WP-14 persistence + offline (SPEC-091/092/094/095/212) — all 2026-10-13.
+SmileDraft is a complete specification pack in STRATA 2.1 form. Phase 1 build is underway on branch `phase-1` (master untouched per decision 0023): WP-00 feasibility is closed by owner waiver (decision 0022, SPEC-011). Merged: WP-03 colour math (SPEC-031/SPEC-070), WP-01 app shell (SPEC-090/093/100/102/210/220/231/240/242/243), WP-04 ingest (SPEC-001/002/007/104), WP-06 segment worker (SPEC-011/014/220), WP-02 dial component (SPEC-035/036/241), WP-05 vision (SPEC-010/012/013/014/015/016), WP-07 renderer + AdjustScreen (SPEC-030/031/032/033/034/037/039/040/103/202/250), WP-08 fix tools (SPEC-015/017/020/021/022/023/039), WP-12 advanced + presets (SPEC-060/061/062), WP-10 export + dentist card (SPEC-050/051/052/053/054/101), WP-11 camera capture (SPEC-003/004/005/006/008), WP-09 compare/variants/history (SPEC-038/040/041/042), WP-14 persistence + offline (SPEC-091/092/094/095/212), WP-13 shade libraries + calibration (SPEC-070/071/072/073/074/075) — all 2026-10-13.
 
 ## Last decisions that matter
 
@@ -43,7 +43,7 @@ SmileDraft is a complete specification pack in STRATA 2.1 form. Phase 1 build is
 
 ## Next
 
-WP-01 through WP-12 and WP-14 merged (all 2026-10-13). WP-13 shade libraries in flight. Work queue: WP-13 → WP-15 → stretch goals in owner order. HALT only on quota or owner stop.
+WP-01 through WP-14 merged (all 2026-10-13). Phase 1 build complete. Work queue: WP-15 hardening → stretch goals in owner order. HALT only on quota or owner stop.
 
 ## Watch items for the coordinator
 
