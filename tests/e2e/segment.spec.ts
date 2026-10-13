@@ -25,7 +25,7 @@ test('SPEC-011 the segment worker produces an outline in the browser', async ({
 	const offDevice: string[] = [];
 	await page.route('**/*', (route) => {
 		const url = new URL(route.request().url());
-		if (url.origin !== 'http://127.0.0.1:5177') offDevice.push(route.request().url());
+		if (url.origin !== 'http://127.0.0.1:5181') offDevice.push(route.request().url());
 		return route.continue();
 	});
 

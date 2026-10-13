@@ -11,6 +11,7 @@
 	import ReviewScreen from '$lib/components/ReviewScreen.svelte';
 	import AdjustScreen from '$lib/components/AdjustScreen.svelte';
 	import ErrorScreen from '$lib/components/ErrorScreen.svelte';
+	import ExportScreen from '$lib/components/ExportScreen.svelte';
 	import { appState } from '$lib/stores/appState';
 
 	let captureMode: 'upload' | 'camera' = $state('upload');
@@ -42,19 +43,7 @@
 		<AdjustScreen />
 	{:else if $appState === 'error'}
 		<ErrorScreen />
-	{:else}
-		<!-- export belongs to a later work package. -->
-		<section class="future-wrap" data-testid="future-screen">
-			<p>This step is built by a later work package.</p>
-		</section>
+	{:else if $appState === 'export'}
+		<ExportScreen />
 	{/if}
 </div>
-
-<style>
-	.future-wrap {
-		display: flex;
-		justify-content: center;
-		padding: 64px 16px;
-		color: var(--text-2);
-	}
-</style>

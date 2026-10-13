@@ -120,7 +120,7 @@
 		const rctx = roiCanvas.getContext('2d');
 		if (!rctx) return;
 		rctx.putImageData(roi, 0, 0);
-		const t: Affine2D = prepared.toPreview;
+		const t: Affine2D = prepared.toSource;
 		ctx.setTransform(t[0], t[1], t[2], t[3], t[4], t[5]);
 		ctx.drawImage(roiCanvas, 0, 0);
 		ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -141,7 +141,7 @@
 				const gy = arch.gum.a * x * x + arch.gum.b * x + arch.gum.c;
 				const by = arch.biteY[Math.max(0, Math.min(inp.source.width - 1, Math.round(x)))] ?? gy;
 				// Map ROI coords to preview via the affine.
-				const t: Affine2D = prepared.toPreview;
+				const t: Affine2D = prepared.toSource;
 				const x1 = t[0] * x + t[2] * gy + t[4];
 				const y1 = t[1] * x + t[3] * gy + t[5];
 				const x2 = t[0] * x + t[2] * by + t[4];
