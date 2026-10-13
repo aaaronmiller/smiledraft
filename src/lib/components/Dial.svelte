@@ -39,6 +39,13 @@
 		kind?: DialKind;
 		/** Dial value in -1..1; updates continuously while moved (SPEC-034). */
 		value?: number;
+		/**
+		 * Displayed value override (SPEC-061): the visible indication
+		 * (knob, label, number, AT value) follows this when provided, while
+		 * gestures still read and write `value`. The Whiteness dial shows
+		 * the combined effect of the dial and the brightness fine tune.
+		 */
+		displayValue?: number;
 		/** Shown as unavailable with the control silenced (anticipates SPEC-039). */
 		disabled?: boolean;
 		/**
@@ -54,6 +61,7 @@
 		labels,
 		kind = 'grow',
 		value = $bindable(0),
+		displayValue,
 		disabled = false,
 		onCommit
 	}: Props = $props();
@@ -61,10 +69,12 @@
 	const knobId = `dial-knob-${++instanceCounter}`;
 	const trackId = `dial-track-${instanceCounter}`;
 
-	const labelText = $derived(labelFor(labels, value));
-	const pct = $derived(toPercent(value));
-	const signed = $derived(signedPercent(value));
-	const knobAngle = $derived(value * SWEEP_DEGREES);
+	// SPEC-061: the shown value may include the brightness fine tune.
+	const shown = $derived(displayValue ?? value);
+	const labelText = $derived(labelFor(labels, shown));
+	const pct = $derived(toPercent(shown));
+	const signed = $derived(signedPercent(shown));
+	const knobAngle = $derived(shown * SWEEP_DEGREES);
 	const valueText = $derived(`${labelText}, ${signed}`);
 	const valueArc = $derived(
 		Math.abs(knobAngle) < 0.5

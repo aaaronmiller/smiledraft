@@ -2,11 +2,14 @@
 	/* eslint-disable @typescript-eslint/no-unsafe-argument -- Svelte 5 $state runes report as any to eslint; values are typed number */
 	import { onMount, onDestroy } from 'svelte';
 	import Dial from './Dial.svelte';
+	import AdvancedPanel from './AdvancedPanel.svelte';
 	import { Renderer, RendererUnsupportedError } from '$lib/render/renderer';
 	import { prepareRenderInputs, type PreparedRender, type Affine2D } from '$lib/render/prepare';
 	import { hiddenFractionAtSize } from '$lib/render/maps';
+	import { displayWhiteness } from '$lib/adjust/advanced';
 	import {
 		dialValues,
+		advancedSettings,
 		canUndo,
 		canRedo,
 		commitDialGesture,
@@ -21,14 +24,16 @@
 	import { visionResult } from '$lib/stores/vision';
 	import { segmentResult } from '$lib/stores/segment';
 	import { appState } from '$lib/stores/appState';
-	import { adjustScreen } from '$lib/copy/strings';
+	import { adjustScreen, advancedPanel } from '$lib/copy/strings';
 
 	/**
-	 * Adjust screen (WP-07): the three primary dials over a live WebGL2
-	 * preview. SPEC-030 (neutral identity), SPEC-034 (continuous dial
-	 * updates), SPEC-038 (undo via dial onCommit), SPEC-039 (spacing
-	 * disabled on uncertain divisions), SPEC-040 (hold-to-compare +
-	 * show-original), SPEC-103 (size-hidden notice).
+	 * Adjust screen (WP-07, WP-12): the three primary dials over a live
+	 * WebGL2 preview, plus the advanced panel (hidden by default).
+	 * SPEC-030 (neutral identity), SPEC-034 (continuous dial updates),
+	 * SPEC-038 (undo via dial onCommit), SPEC-039 (spacing disabled on
+	 * uncertain divisions), SPEC-040 (hold-to-compare + show-original),
+	 * SPEC-060 (advanced controls + presets), SPEC-061 (brightness
+	 * reflected on the Whiteness dial), SPEC-103 (size-hidden notice).
 	 */
 
 	let canvas: HTMLCanvasElement | null = $state(null);
@@ -61,6 +66,24 @@
 		dialValues.set({ w: wVal, s: sVal, g: gVal });
 		render();
 	});
+
+	// Advanced fine tune re-renders continuously (SPEC-034, SPEC-060).
+	$effect(() => {
+		const unsub = advancedSettings.subscribe(() => {
+			render();
+		});
+		return unsub;
+	});
+
+	// SPEC-061: the Whiteness dial displays the combined effect of the
+	// dial and the brightness fine tune, so it never shows a value
+	// inconsistent with the rendered result.
+	const lMean = $derived.by(() => {
+		const p: PreparedRender | null = prepared;
+		return p?.inputs.baseLMean ?? 72;
+	});
+	const wShown = $derived(displayWhiteness(wVal, $advancedSettings.brightness, lMean));
+	const brightnessMovesDial = $derived(Math.abs($advancedSettings.brightness) > 0.001);
 
 	// Dial label tables (SPEC-035): ascending [threshold, text].
 	const whitenessLabels = [
@@ -95,7 +118,12 @@
 	function render(): void {
 		if (!renderer || !prepared || !canvas) return;
 		try {
-			const out = renderer.render({ w: wVal, s: sVal, g: gVal });
+			const out = renderer.render({
+				w: wVal,
+				s: sVal,
+				g: gVal,
+				advanced: $advancedSettings
+			});
 			composite(out.image);
 		} catch (e) {
 			renderError = e instanceof Error ? e.message : String(e);
@@ -237,6 +265,7 @@
 				labels={whitenessLabels}
 				kind="gradient"
 				bind:value={wVal}
+				displayValue={wShown}
 				onCommit={(before) => commitDialGesture('w', before)}
 			/>
 			<Dial
@@ -257,6 +286,10 @@
 				onCommit={(before) => commitDialGesture('g', before)}
 			/>
 		</div>
+		{#if brightnessMovesDial}
+			<p class="note" data-testid="brightness-note">{advancedPanel.brightnessNote}</p>
+		{/if}
+		<AdvancedPanel />
 		{#if spacingDisabled}
 			<div class="notice" data-testid="spacing-unavailable">
 				<h3>{adjustScreen.spacingUncertainTitle}</h3>
@@ -320,5 +353,10 @@
 		border: 1px solid;
 		padding: 1rem;
 		border-radius: 0.5rem;
+	}
+	.note {
+		color: var(--text-2);
+		font-size: 0.9rem;
+		margin: 0;
 	}
 </style>

@@ -336,3 +336,43 @@ export const adjustScreen = {
 		'We could not find your teeth clearly enough to adjust them. Try a brighter photo with an open smile.',
 	chooseAnotherPhoto: 'Choose another photo'
 } as const;
+
+/**
+ * WP-12: advanced panel copy (SPEC-060 to SPEC-062).
+ * Sentence case, no banned terms, no em dashes.
+ */
+export const advancedPanel = {
+	moreControls: 'More controls',
+	looksHeading: 'Looks',
+	colourHeading: 'Colour',
+	shapeHeading: 'Shape',
+	gumsHeading: 'Gums',
+	resetFineTune: 'Reset fine tune',
+	followSizeDial: 'Follow size dial',
+	hue: 'Hue',
+	hueDescription: 'Shift the colour tone of your teeth',
+	saturation: 'Saturation',
+	saturationDescription: 'Make tooth colour richer or more muted',
+	brightness: 'Brightness',
+	brightnessDescription: 'Fine tune the brightness',
+	contrast: 'Contrast',
+	contrastDescription: 'Deepen light and dark detail',
+	translucency: 'Translucent edges',
+	translucencyDescription: 'Soften the biting edges',
+	warmth: 'Warmth near gums',
+	warmthDescription: 'Add warmth where teeth meet the gums',
+	shine: 'Shine',
+	shineDescription: 'Lift the brightest highlights',
+	toothLength: 'Tooth length',
+	toothLengthDescription: 'Taller or shorter teeth',
+	toothWidth: 'Tooth width',
+	toothWidthDescription: 'Wider or narrower teeth',
+	gumHue: 'Gum hue',
+	gumHueDescription: 'Shift the gum colour tone',
+	gumRichness: 'Gum richness',
+	gumRichnessDescription: 'Make gums richer or more muted',
+	gumLightness: 'Gum lightness',
+	gumLightnessDescription: 'Lighten or darken the gums',
+	/** SPEC-061: shown under the Whiteness dial while brightness moves it. */
+	brightnessNote: 'Includes the brightness fine tune'
+} as const;
