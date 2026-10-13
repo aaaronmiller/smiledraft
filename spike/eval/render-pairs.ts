@@ -1,10 +1,12 @@
 // Re-render warp variant pairs only (no IoU, no report.json changes).
 // Run: bun spike/eval/render-pairs.ts
+// REPO resolves from the script location so this works in git worktrees too.
 import { readdir } from 'node:fs/promises';
-import { join } from 'node:path';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
-const REPO = '/home/hatch/workspace/repos/smiledraft';
+const REPO = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const DIST = join(REPO, 'spike', 'dist');
 
 async function main() {
