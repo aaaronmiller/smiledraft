@@ -38,6 +38,48 @@ export const settings = {
 	textSizeLarge: 'Use normal text'
 } as const;
 
+/**
+ * The three product dials (SPEC-035, design.md 4.11). Each carries an
+ * accessible name, a one-line description and an ascending table of
+ * [threshold, plain-language label] steps; the mockup defines the thresholds.
+ */
+export const dials = {
+	whiteness: {
+		name: 'Whiteness',
+		description: 'Warmer to brighter. Shading and shine stay natural.',
+		labels: [
+			[-1, 'Darker'],
+			[-0.6, 'Warmer'],
+			[-0.15, 'Original'],
+			[0.15, 'Bright'],
+			[0.5, 'Very bright'],
+			[0.85, 'Brilliant']
+		]
+	},
+	size: {
+		name: 'Size',
+		description: 'Grows from the gum line. Your lips stay in front.',
+		labels: [
+			[-1, 'Smaller'],
+			[-0.6, 'Slightly smaller'],
+			[-0.15, 'Original'],
+			[0.15, 'Slightly larger'],
+			[0.6, 'Larger']
+		]
+	},
+	spacing: {
+		name: 'Spacing',
+		description: 'Close gaps or add small, even ones.',
+		labels: [
+			[-1, 'Closed'],
+			[-0.8, 'Tighter'],
+			[-0.15, 'Original'],
+			[0.15, 'Small gaps'],
+			[0.6, 'Gapped']
+		]
+	}
+} as const;
+
 export const errors = {
 	photoUnreadable: {
 		message: 'This photo could not be opened. Try a different photo.',
