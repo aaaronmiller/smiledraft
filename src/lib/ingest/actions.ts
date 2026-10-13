@@ -13,6 +13,8 @@ import { IngestError } from '$lib/ingest/errors';
 import type { IngestSource } from '$lib/ingest/types';
 import { appState } from '$lib/stores/appState';
 import { clearPhoto, ingestFailure, mirrorQuestionOpen, photo } from '$lib/stores/photo';
+import { resetAdjust } from '$lib/stores/adjust';
+import { clearVariants } from '$lib/stores/variants';
 
 function viewportLongEdge(): number {
 	return Math.max(window.innerWidth, window.innerHeight);
@@ -21,6 +23,8 @@ function viewportLongEdge(): number {
 /** Accept one file from the picker or drop zone and run ingest. */
 export async function acceptPhoto(file: File, source: IngestSource): Promise<void> {
 	clearPhoto();
+	resetAdjust();
+	clearVariants();
 	appState.go('loading');
 	try {
 		const ingested = await ingestPhoto(file, {

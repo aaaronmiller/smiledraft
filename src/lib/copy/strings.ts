@@ -336,3 +336,46 @@ export const adjustScreen = {
 		'We could not find your teeth clearly enough to adjust them. Try a brighter photo with an open smile.',
 	chooseAnotherPhoto: 'Choose another photo'
 } as const;
+
+/**
+ * WP-09: compare, variants and history copy (SPEC-038, SPEC-040,
+ * SPEC-041, SPEC-042). Sentence case, no banned terms, no em dashes.
+ */
+export const compareScreen = {
+	/** SPEC-040: draggable before/after split view. */
+	splitView: 'Split view',
+	exitSplitView: 'Exit split view',
+	dividerLabel: 'Before and after divider',
+	dividerHint: 'Drag the divider or use the arrow keys to move it',
+	originalSide: 'Original',
+	editedSide: 'Edited',
+	/** SPEC-042: one-action mouth zoom toggle. */
+	zoomToMouth: 'Zoom to mouth',
+	showFullFace: 'Show full face',
+	/** SPEC-041: saved looks tray. */
+	trayHeading: 'Kept looks',
+	keepThisLook: 'Keep this look',
+	lookNameLabel: 'Name this look',
+	saveLook: 'Save look',
+	cancel: 'Cancel',
+	lookSaved: 'Look saved',
+	trayFull: 'You can keep up to six looks. Remove one to save a new one.',
+	useLook: 'Use this look',
+	removeLook: 'Remove this look',
+	trayEmpty: 'No kept looks yet. Keep a look to compare it later.',
+	/** SPEC-041: side-by-side comparison grid. */
+	compareLooks: 'Compare looks',
+	gridHeading: 'Compare looks',
+	gridHint: 'Choose 2 to 4 looks to see them side by side.',
+	gridNeedMore: 'Save at least two looks to compare them side by side.',
+	gridChoosePrompt: 'Looks to compare',
+	currentLook: 'Current',
+	useThisLook: 'Use this look',
+	close: 'Close',
+	/** SPEC-038: visible history of undo steps. */
+	historyHeading: 'History',
+	history: 'History',
+	historyEmpty: 'No changes yet.',
+	historyCurrent: 'Current',
+	goBackToStep: 'Go back to this step'
+} as const;

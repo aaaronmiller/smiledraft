@@ -2,9 +2,17 @@
 	/* eslint-disable @typescript-eslint/no-unsafe-argument -- Svelte 5 $state runes report as any to eslint; values are typed number */
 	import { onMount, onDestroy } from 'svelte';
 	import Dial from './Dial.svelte';
+	import SplitDivider from './compare/SplitDivider.svelte';
+	import ZoomToggle from './compare/ZoomToggle.svelte';
+	import VariantsTray from './compare/VariantsTray.svelte';
+	import VariantGrid from './compare/VariantGrid.svelte';
+	import HistoryPanel from './compare/HistoryPanel.svelte';
 	import { Renderer, RendererUnsupportedError } from '$lib/render/renderer';
-	import { prepareRenderInputs, type PreparedRender, type Affine2D } from '$lib/render/prepare';
+	import { prepareRenderInputs, applyAffine, type PreparedRender } from '$lib/render/prepare';
+	import { compositeInto } from '$lib/render/composite';
 	import { hiddenFractionAtSize } from '$lib/render/maps';
+	import { mouthBox, zoomTransform, zoomCss, type Box } from '$lib/compare/math';
+	import { WHITENESS_LABELS, SIZE_LABELS, SPACING_LABELS } from '$lib/compare/describe';
 	import {
 		dialValues,
 		canUndo,
@@ -15,34 +23,60 @@
 		resetDials,
 		compareHolding,
 		showOriginal,
-		sizeNoticeShown
+		compareMode,
+		splitPosition,
+		zoomed,
+		sizeNoticeShown,
+		type DialValues
 	} from '$lib/stores/adjust';
+	import { variants } from '$lib/stores/variants';
 	import { photo } from '$lib/stores/photo';
 	import { visionResult } from '$lib/stores/vision';
 	import { segmentResult } from '$lib/stores/segment';
 	import { appState } from '$lib/stores/appState';
-	import { adjustScreen } from '$lib/copy/strings';
+	import { adjustScreen, compareScreen } from '$lib/copy/strings';
 
 	/**
-	 * Adjust screen (WP-07): the three primary dials over a live WebGL2
-	 * preview. SPEC-030 (neutral identity), SPEC-034 (continuous dial
-	 * updates), SPEC-038 (undo via dial onCommit), SPEC-039 (spacing
-	 * disabled on uncertain divisions), SPEC-040 (hold-to-compare +
-	 * show-original), SPEC-103 (size-hidden notice).
+	 * Adjust screen (WP-07, extended WP-09): the three primary dials over
+	 * a live WebGL2 preview, plus compare tools. SPEC-030 (neutral
+	 * identity), SPEC-034 (continuous dial updates), SPEC-038 (undo via
+	 * dial onCommit, reset, visible history), SPEC-039 (spacing disabled
+	 * on uncertain divisions), SPEC-040 (hold-to-compare, show-original
+	 * toggle and draggable split view), SPEC-041 (kept looks tray and
+	 * side-by-side grid), SPEC-042 (mouth zoom toggle), SPEC-103
+	 * (size-hidden notice).
 	 */
 
-	let canvas: HTMLCanvasElement | null = $state(null);
+	let stageCanvas: HTMLCanvasElement | null = $state(null);
+	let compositeCanvas: HTMLCanvasElement | null = $state(null);
 	let renderer: Renderer | null = $state(null);
 	let prepared: PreparedRender | null = $state(null);
 	let renderError: string | null = $state(null);
 	let showEdges = $state(false);
+	let gridOpen = $state(false);
+	let historyOpen = $state(false);
+	/** Mouth region in preview coordinates, for the zoom toggle (SPEC-042). */
+	let mouthBoxPreview: Box | null = $state(null);
 	// Local dial values, synced to the store (Svelte 5 cannot bind to a store member).
 	let wVal = $state<number>(0);
 	let sVal = $state<number>(0);
 	let gVal = $state<number>(0);
 	let syncingFromStore = false;
 
-	// Undo/redo/reset change the store; reflect them in the dials.
+	const previewSize = $derived(
+		$photo ? { w: $photo.preview.width, h: $photo.preview.height } : null
+	);
+	const previewAspect = $derived(
+		previewSize && previewSize.h > 0 ? previewSize.w / previewSize.h : 4 / 3
+	);
+	const splitActive = $derived($compareMode === 'split');
+	const zoomStyle = $derived(
+		$zoomed && mouthBoxPreview && previewSize
+			? `transform: ${zoomCss(zoomTransform(mouthBoxPreview, previewSize.w, previewSize.h))};`
+			: ''
+	);
+
+	// Undo/redo/reset/variant-apply change the store; reflect them in the dials.
 	$effect(() => {
 		const unsub = dialValues.subscribe((v) => {
 			syncingFromStore = true;
@@ -50,7 +84,7 @@
 			sVal = v.s;
 			gVal = v.g;
 			syncingFromStore = false;
-			render();
+			render(v.w, v.s, v.g);
 		});
 		return unsub;
 	});
@@ -59,31 +93,14 @@
 	$effect(() => {
 		if (syncingFromStore) return;
 		dialValues.set({ w: wVal, s: sVal, g: gVal });
-		render();
+		render(wVal, sVal, gVal);
 	});
 
-	// Dial label tables (SPEC-035): ascending [threshold, text].
-	const whitenessLabels = [
-		[-1, 'Natural'],
-		[-0.5, 'Subtle'],
-		[0, 'Original'],
-		[0.5, 'Bright'],
-		[1, 'Brilliant']
-	] as const;
-	const sizeLabels = [
-		[-1, 'Smaller'],
-		[-0.5, 'Slightly smaller'],
-		[0, 'Original'],
-		[0.5, 'Slightly larger'],
-		[1, 'Larger']
-	] as const;
-	const spacingLabels = [
-		[-1, 'Closer'],
-		[-0.5, 'Slightly closer'],
-		[0, 'Original'],
-		[0.5, 'Slightly wider'],
-		[1, 'Wider']
-	] as const;
+	// SPEC-040/SPEC-042: split view and mouth zoom are mutually exclusive.
+	// Entering one leaves the other.
+	$effect(() => {
+		if ($zoomed && $compareMode === 'split') compareMode.set('edit');
+	});
 
 	// SPEC-039: spacing disabled when divisions are uncertain.
 	const spacingDisabled = $derived.by(() => {
@@ -92,38 +109,56 @@
 		return v.divisions.confidence < 0.45;
 	});
 
-	function render(): void {
-		if (!renderer || !prepared || !canvas) return;
+	/**
+	 * Render one preview frame for the given dial values. Takes the
+	 * values as parameters (never reads the dial $state directly): the
+	 * subscribe callback above runs inside effect #2's flush, and
+	 * reading the dial state from render() breaks the Dial bindable
+	 * propagation.
+	 */
+	function render(w: number, s: number, g: number): void {
+		if (!renderer || !prepared || !compositeCanvas) return;
+		const preview = $photo?.preview;
+		if (!preview) return;
 		try {
-			const out = renderer.render({ w: wVal, s: sVal, g: gVal });
-			composite(out.image);
+			const out = renderer.render({ w, s, g });
+			compositeInto(compositeCanvas, preview, prepared.toPreview, out.image);
+			drawStage();
 		} catch (e) {
 			renderError = e instanceof Error ? e.message : String(e);
 		}
 	}
 
-	/** Draw the rendered ROI back over the preview (decision 0054). */
-	function composite(roi: ImageData): void {
-		if (!canvas || !prepared) return;
+	/**
+	 * Draw the visible stage from the edited composite and the original
+	 * preview, honouring the compare state (SPEC-040): hold/toggle shows
+	 * the original; split view shows the original left of the divider
+	 * and the edit on the right.
+	 */
+	function drawStage(): void {
+		const canvas = stageCanvas;
+		const edited = compositeCanvas;
+		if (!canvas || !edited || edited.width === 0) return;
 		const ctx = canvas.getContext('2d');
 		if (!ctx) return;
 		const preview = $photo?.preview;
 		if (!preview) return;
-		// Full preview first.
 		canvas.width = preview.width;
 		canvas.height = preview.height;
-		ctx.drawImage(preview, 0, 0);
-		// Rendered ROI via the ROI->preview affine.
-		const roiCanvas = document.createElement('canvas');
-		roiCanvas.width = roi.width;
-		roiCanvas.height = roi.height;
-		const rctx = roiCanvas.getContext('2d');
-		if (!rctx) return;
-		rctx.putImageData(roi, 0, 0);
-		const t: Affine2D = prepared.toPreview;
-		ctx.setTransform(t[0], t[1], t[2], t[3], t[4], t[5]);
-		ctx.drawImage(roiCanvas, 0, 0);
-		ctx.setTransform(1, 0, 0, 1, 0, 0);
+		if ($showOriginal || $compareHolding) {
+			ctx.drawImage(preview, 0, 0);
+		} else if ($compareMode === 'split') {
+			ctx.drawImage(edited, 0, 0);
+			const x = Math.round(($splitPosition / 100) * canvas.width);
+			ctx.save();
+			ctx.beginPath();
+			ctx.rect(0, 0, x, canvas.height);
+			ctx.clip();
+			ctx.drawImage(preview, 0, 0);
+			ctx.restore();
+		} else {
+			ctx.drawImage(edited, 0, 0);
+		}
 		// Optional tooth-edge overlay (SPEC-039 recovery).
 		if (showEdges && prepared) {
 			drawEdges(ctx);
@@ -141,7 +176,7 @@
 				const gy = arch.gum.a * x * x + arch.gum.b * x + arch.gum.c;
 				const by = arch.biteY[Math.max(0, Math.min(inp.source.width - 1, Math.round(x)))] ?? gy;
 				// Map ROI coords to preview via the affine.
-				const t: Affine2D = prepared.toPreview;
+				const t = prepared.toPreview;
 				const x1 = t[0] * x + t[2] * gy + t[4];
 				const y1 = t[1] * x + t[3] * gy + t[5];
 				const x2 = t[0] * x + t[2] * by + t[4];
@@ -154,29 +189,77 @@
 		}
 	}
 
-	function showSource(): void {
-		if (!canvas) return;
-		const ctx = canvas.getContext('2d');
+	/** Snapshot of the current edited photo for a tray thumbnail (SPEC-041). */
+	function takeSnapshot(): ImageData | null {
+		const edited = compositeCanvas;
+		if (!edited || edited.width === 0) return null;
+		const thumbW = 192;
+		const thumbH = Math.max(1, Math.round((thumbW * edited.height) / edited.width));
+		const c = document.createElement('canvas');
+		c.width = thumbW;
+		c.height = thumbH;
+		const ctx = c.getContext('2d');
+		if (!ctx) return null;
+		ctx.drawImage(edited, 0, 0, thumbW, thumbH);
+		return ctx.getImageData(0, 0, thumbW, thumbH);
+	}
+
+	/** Render one look at card size for the comparison grid (SPEC-041). */
+	function renderLook(dials: DialValues, canvas: HTMLCanvasElement): void {
 		const preview = $photo?.preview;
-		if (!ctx || !preview) return;
-		canvas.width = preview.width;
-		canvas.height = preview.height;
-		ctx.drawImage(preview, 0, 0);
+		if (!renderer || !prepared || !preview) return;
+		try {
+			const out = renderer.render(dials);
+			compositeInto(canvas, preview, prepared.toPreview, out.image);
+		} catch {
+			// Leave the previous card image in place; the stage keeps working.
+		}
+	}
+
+	function toggleSplit(): void {
+		if ($compareMode === 'split') {
+			compareMode.set('edit');
+		} else {
+			showOriginal.set(false);
+			zoomed.set(false);
+			compareMode.set('split');
+		}
 	}
 
 	onMount(() => {
 		const p = $photo;
 		const v = $visionResult;
 		const seg = $segmentResult;
-		if (!p || !v || !seg || !canvas) {
+		if (!p || !v || !seg || !stageCanvas) {
 			renderError = 'missing input';
 			return;
 		}
+		compositeCanvas = document.createElement('canvas');
+		compositeCanvas.width = p.preview.width;
+		compositeCanvas.height = p.preview.height;
 		try {
 			prepared = prepareRenderInputs(p, v, seg);
-			renderer = new Renderer(canvas);
+			// The renderer draws into an offscreen canvas: it needs a
+			// WebGL2 context, which would block the stage canvas from
+			// ever handing out a 2D context. The stage stays 2D-only.
+			const glCanvas = document.createElement('canvas');
+			renderer = new Renderer(glCanvas);
 			renderer.setInputs(prepared.inputs);
-			render();
+			// SPEC-042: mouth region in preview coordinates for the zoom toggle.
+			const m = prepared.inputs.mOpen;
+			const size = prepared.size;
+			const box = mouthBox(m, size, size, 0.25);
+			const t = prepared.toPreview;
+			const corners = [
+				applyAffine(t, box.x, box.y),
+				applyAffine(t, box.x + box.w, box.y + box.h)
+			] as const;
+			const bx0 = Math.max(0, Math.min(corners[0][0], corners[1][0]));
+			const by0 = Math.max(0, Math.min(corners[0][1], corners[1][1]));
+			const bx1 = Math.min(p.preview.width, Math.max(corners[0][0], corners[1][0]));
+			const by1 = Math.min(p.preview.height, Math.max(corners[0][1], corners[1][1]));
+			mouthBoxPreview = { x: bx0, y: by0, w: bx1 - bx0, h: by1 - by0 };
+			render(wVal, sVal, gVal);
 		} catch (e) {
 			renderError =
 				e instanceof RendererUnsupportedError
@@ -185,17 +268,15 @@
 						? e.message
 						: String(e);
 		}
-		const unsubHold = compareHolding.subscribe((holding) => {
-			if (holding) showSource();
-			else render();
-		});
-		const unsubOrig = showOriginal.subscribe((show) => {
-			if (show) showSource();
-			else render();
-		});
+		const unsubHold = compareHolding.subscribe(() => drawStage());
+		const unsubOrig = showOriginal.subscribe(() => drawStage());
+		const unsubMode = compareMode.subscribe(() => drawStage());
+		const unsubSplit = splitPosition.subscribe(() => drawStage());
 		return () => {
 			unsubHold();
 			unsubOrig();
+			unsubMode();
+			unsubSplit();
 		};
 	});
 
@@ -229,12 +310,18 @@
 	{:else if renderError}
 		<p>Something went wrong: {renderError}</p>
 	{:else}
-		<canvas bind:this={canvas} data-testid="adjust-canvas"></canvas>
+		<div class="stage-wrap" data-testid="stage-wrap">
+			<canvas bind:this={stageCanvas} data-testid="compare-stage" class="stage" style={zoomStyle}
+			></canvas>
+			{#if splitActive}
+				<SplitDivider bind:position={$splitPosition} />
+			{/if}
+		</div>
 		<div class="dials">
 			<Dial
 				label="Whiteness"
 				description="Brighten your teeth"
-				labels={whitenessLabels}
+				labels={WHITENESS_LABELS}
 				kind="gradient"
 				bind:value={wVal}
 				onCommit={(before) => commitDialGesture('w', before)}
@@ -242,7 +329,7 @@
 			<Dial
 				label="Size"
 				description="Make teeth larger or smaller"
-				labels={sizeLabels}
+				labels={SIZE_LABELS}
 				kind="grow"
 				bind:value={sVal}
 				onCommit={onSizeCommit}
@@ -250,7 +337,7 @@
 			<Dial
 				label="Spacing"
 				description="Widen or close the gaps"
-				labels={spacingLabels}
+				labels={SPACING_LABELS}
 				kind="gaps"
 				bind:value={gVal}
 				disabled={spacingDisabled}
@@ -282,6 +369,19 @@
 				onpointerdown={() => compareHolding.set(true)}
 				onpointerup={() => compareHolding.set(false)}
 				onpointerleave={() => compareHolding.set(false)}
+				onkeydown={(e) => {
+					if (e.key === ' ' && !e.repeat) {
+						e.preventDefault();
+						compareHolding.set(true);
+					}
+				}}
+				onkeyup={(e) => {
+					if (e.key === ' ') {
+						e.preventDefault();
+						compareHolding.set(false);
+					}
+				}}
+				onblur={() => compareHolding.set(false)}
 			>
 				{adjustScreen.holdToCompare}
 			</button>
@@ -291,6 +391,31 @@
 			</label>
 			<button onclick={() => appState.go('review')}>{adjustScreen.backToReview}</button>
 		</div>
+		<div class="actions" data-testid="compare-bar">
+			<button data-testid="split-toggle" aria-pressed={splitActive} onclick={toggleSplit}>
+				{splitActive ? compareScreen.exitSplitView : compareScreen.splitView}
+			</button>
+			<ZoomToggle bind:zoomed={$zoomed} canZoom={mouthBoxPreview !== null} />
+			<button
+				data-testid="compare-looks"
+				disabled={$variants.length < 2}
+				onclick={() => (gridOpen = true)}
+			>
+				{compareScreen.compareLooks}
+			</button>
+			<button
+				data-testid="history-toggle"
+				aria-expanded={historyOpen}
+				onclick={() => (historyOpen = !historyOpen)}
+			>
+				{compareScreen.history}
+			</button>
+		</div>
+		<VariantsTray {takeSnapshot} />
+		{#if historyOpen}
+			<HistoryPanel />
+		{/if}
+		<VariantGrid bind:open={gridOpen} aspect={previewAspect} {renderLook} />
 	{/if}
 </section>
 
@@ -301,9 +426,24 @@
 		gap: 1rem;
 		padding: 1rem;
 	}
-	canvas {
+	.stage-wrap {
+		position: relative;
+		align-self: center;
+		max-width: 100%;
+		overflow: hidden;
+		border-radius: 18px;
+	}
+	.stage {
+		display: block;
 		max-width: 100%;
 		height: auto;
+		transform-origin: 0 0;
+		transition: transform 180ms ease;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.stage {
+			transition: none;
+		}
 	}
 	.dials {
 		display: flex;
@@ -315,6 +455,28 @@
 		display: flex;
 		gap: 0.5rem;
 		flex-wrap: wrap;
+		align-items: center;
+	}
+	.actions button,
+	.notice button {
+		min-height: 44px;
+		padding: 0.5rem 1rem;
+		border-radius: 10px;
+		border: 1px solid var(--line);
+		background: var(--raised);
+		color: var(--text);
+		font-size: 1rem;
+	}
+	.actions label {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		min-height: 44px;
+		font-size: 1rem;
+	}
+	.actions input[type='checkbox'] {
+		width: 1.4rem;
+		height: 1.4rem;
 	}
 	.notice {
 		border: 1px solid;
