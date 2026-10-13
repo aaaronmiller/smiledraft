@@ -123,16 +123,14 @@ export class Renderer {
 
 	constructor(canvas: HTMLCanvasElement | OffscreenCanvas) {
 		this.canvas = canvas;
-		// OffscreenCanvas.getContext is typed as returning RenderingContext;
-		// the 'webgl2' argument guarantees a WebGL2 context at runtime.
-		const gl = canvas.getContext('webgl2', {
+		const gl: WebGL2RenderingContext | null = canvas.getContext('webgl2', {
 			alpha: false,
 			antialias: false,
 			depth: false,
 			stencil: false,
 			preserveDrawingBuffer: false,
 			powerPreference: 'high-performance'
-		}) as WebGL2RenderingContext | null;
+		});
 		if (!gl) throw new RendererUnsupportedError();
 		this.gl = gl;
 

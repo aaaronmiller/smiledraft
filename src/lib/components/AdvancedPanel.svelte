@@ -44,13 +44,17 @@
 	// One gesture commits one undo entry: capture the snapshot when the
 	// gesture starts, commit on release (change) or after a pause.
 	let pendingBefore: AdjustSnapshot | null = null;
+	let pendingLabel: string | null = null;
 	let commitTimer: ReturnType<typeof setTimeout> | null = null;
 	// Arrow-key steps on a slider are one gesture until key release
 	// (SPEC-038); mouse and touch commit on release via change.
 	let keyActive = false;
 
-	function gestureStart(): void {
-		if (!pendingBefore) pendingBefore = snapshotAdjust();
+	function gestureStart(label?: string): void {
+		if (!pendingBefore) {
+			pendingBefore = snapshotAdjust();
+			pendingLabel = label ?? null;
+		}
 	}
 	function gestureInput(): void {
 		gestureStart();
@@ -64,8 +68,10 @@
 		}
 		if (pendingBefore) {
 			const b = pendingBefore;
+			const label = pendingLabel ?? 'Adjust fine tune';
 			pendingBefore = null;
-			commitAdjustGesture(b);
+			pendingLabel = null;
+			commitAdjustGesture(b, label);
 		}
 	}
 	function onSliderKeyDown(e: KeyboardEvent): void {
@@ -260,8 +266,8 @@
 				step={row.step}
 				value={row.value(adv)}
 				aria-label={row.label}
-				onfocus={gestureStart}
-				onpointerdown={gestureStart}
+				onfocus={() => gestureStart(row.label)}
+				onpointerdown={() => gestureStart(row.label)}
 				oninput={(e) => {
 					row.apply(Number((e.target as HTMLInputElement).value));
 					gestureInput();
@@ -301,9 +307,9 @@
 				<input
 					type="checkbox"
 					checked={current === null}
-					onfocus={gestureStart}
+					onfocus={() => gestureStart(copy.followSizeDial)}
 					onchange={(e) => {
-						gestureStart();
+						gestureStart(copy.followSizeDial);
 						set((e.target as HTMLInputElement).checked ? null : 1);
 						commitNow();
 					}}
@@ -323,8 +329,8 @@
 				aria-valuetext={current === null
 					? copy.followSizeDial
 					: `${scaleOf(shapeValue(current)).toFixed(2)} times the original`}
-				onfocus={gestureStart}
-				onpointerdown={gestureStart}
+				onfocus={() => gestureStart(label)}
+				onpointerdown={() => gestureStart(label)}
 				oninput={(e) => {
 					set(scaleOf(Number((e.target as HTMLInputElement).value)));
 					gestureInput();

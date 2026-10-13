@@ -1,11 +1,15 @@
 /**
- * Adjust store (WP-07, extended WP-12): the three primary dial values,
- * the advanced fine-tune settings, the active preset, undo/redo/reset
- * history, compare state and the one-time size notice flag.
+ * Adjust store (WP-07, extended WP-12, extended WP-09): the three
+ * primary dial values, the advanced fine-tune settings, the active
+ * preset, undo/redo/reset history with plain-language step labels and
+ * jump-to-step, compare state (hold, split view, mouth zoom), variants
+ * support and the one-time size notice flag.
  *
  * SPEC-030 (three dials with neutral), SPEC-034 (continuous updates),
  * SPEC-038 (undo, redo, reset; one gesture is one undo step via the dials'
- * onCommit hook), SPEC-040 (compare hold + show-original toggle),
+ * onCommit hook; the history panel lists each labelled step and jumps
+ * back to any of them), SPEC-040 (compare hold + show-original toggle +
+ * split view), SPEC-041 (saved variants), SPEC-042 (mouth zoom toggle),
  * SPEC-060 (advanced controls, each independently resettable),
  * SPEC-061 (brightness reflected on the whiteness dial display),
  * SPEC-062 (named presets applied and undone in one step),
@@ -13,6 +17,7 @@
  */
 
 import { derived, get, writable } from 'svelte/store';
+import { dialStepLabel, type DialKey } from '$lib/compare/describe';
 import {
 	applyPresetValues,
 	clampAdvanced,
@@ -49,6 +54,8 @@ export interface AdjustSnapshot {
 interface UndoEntry {
 	before: AdjustSnapshot;
 	after: AdjustSnapshot;
+	/** Plain-language step label shown in the history panel (SPEC-038). */
+	label: string;
 }
 
 /** Cap history so a long session cannot grow it without bound. */
@@ -111,10 +118,10 @@ function applySnapshot(s: AdjustSnapshot): void {
  * caller has already applied the final values; `before` is the snapshot
  * captured when the gesture started. No-ops when nothing changed.
  */
-export function commitAdjustGesture(before: AdjustSnapshot): void {
+export function commitAdjustGesture(before: AdjustSnapshot, label: string): void {
 	const after = snapshotAdjust();
 	if (snapshotsEqual(before, after)) return;
-	undoStack.update((stack) => [...stack.slice(-(MAX_HISTORY - 1)), { before, after }]);
+	undoStack.update((stack) => [...stack.slice(-(MAX_HISTORY - 1)), { before, after, label }]);
 	redoStack.set([]);
 }
 
@@ -125,7 +132,7 @@ export function commitAdjustGesture(before: AdjustSnapshot): void {
  * argument. No-ops when the value did not actually change. Changing a
  * dial clears the active preset (SPEC-062).
  */
-export function commitDialGesture(key: keyof DialValues, before: number): void {
+export function commitDialGesture(key: DialKey, before: number): void {
 	const current = snapshotAdjust();
 	const beforeSnap: AdjustSnapshot = {
 		...current,
@@ -134,7 +141,29 @@ export function commitDialGesture(key: keyof DialValues, before: number): void {
 	if (beforeSnap.dials[key] === current.dials[key]) return;
 	// The dial moved: the preset no longer describes the settings.
 	activePreset.set(null);
-	commitAdjustGesture(beforeSnap);
+	commitAdjustGesture(beforeSnap, dialStepLabel(key, current.dials[key]));
+}
+
+/**
+ * Set the dials to `values` as one undo step with a plain-language
+ * label (used when a saved variant is applied, SPEC-038/041).
+ * No-ops when the values are unchanged. Advanced settings are left alone.
+ */
+export function setDialsWithUndo(values: DialValues, label: string): void {
+	const before = snapshotAdjust();
+	const after: AdjustSnapshot = {
+		...before,
+		dials: {
+			w: clampDial(values.w),
+			s: clampDial(values.s),
+			g: clampDial(values.g)
+		},
+		preset: null
+	};
+	if (snapshotsEqual(before, after)) return;
+	dialValues.set({ ...after.dials });
+	activePreset.set(null);
+	commitAdjustGesture(before, label);
 }
 
 /** Undo one step: restore the pre-gesture settings. */
@@ -178,7 +207,7 @@ export function resetDials(): void {
 	}
 	dialValues.set({ ...NEUTRAL_DIALS });
 	activePreset.set(null);
-	commitAdjustGesture(before);
+	commitAdjustGesture(before, 'Reset dials');
 }
 
 /**
@@ -191,6 +220,25 @@ export function setAdvancedSettings(next: AdvancedSettings): void {
 	advancedSettings.set(next);
 	activePreset.set(null);
 }
+
+/**
+ * Plain-language names for the advanced controls, matching the labels in
+ * the advanced panel copy. Used for history step labels (SPEC-038).
+ */
+const ADVANCED_CONTROL_NAMES: Record<AdvancedControlKey, string> = {
+	hueDeg: 'Hue',
+	saturation: 'Saturation',
+	brightness: 'Brightness',
+	contrast: 'Contrast',
+	translucency: 'Translucent edges',
+	warmth: 'Warmth near gums',
+	gloss: 'Gloss',
+	length: 'Tooth length',
+	width: 'Tooth width',
+	'gumTint.hueDeg': 'Gum hue',
+	'gumTint.saturation': 'Gum richness',
+	'gumTint.lightness': 'Gum lightness'
+};
 
 /** Every advanced control that has its own reset button (SPEC-060). */
 export type AdvancedControlKey =
@@ -228,7 +276,7 @@ export function resetAdvancedControl(key: AdvancedControlKey): void {
 	}
 	advancedSettings.set(next);
 	activePreset.set(null);
-	commitAdjustGesture(before);
+	commitAdjustGesture(before, 'Reset ' + ADVANCED_CONTROL_NAMES[key]);
 }
 
 /**
@@ -240,7 +288,7 @@ export function resetAllAdvanced(): void {
 	if (isAdvancedNeutral(before.advanced) && before.preset === null) return;
 	advancedSettings.set({ ...NEUTRAL_ADVANCED, gumTint: { ...NEUTRAL_ADVANCED.gumTint } });
 	activePreset.set(null);
-	commitAdjustGesture(before);
+	commitAdjustGesture(before, 'Reset fine tune');
 }
 
 /**
@@ -255,7 +303,41 @@ export function applyPreset(id: string): void {
 	dialValues.set(dials);
 	advancedSettings.set(advanced);
 	activePreset.set(preset.id);
-	commitAdjustGesture(before);
+	commitAdjustGesture(before, 'Apply ' + preset.name + ' look');
+}
+
+/** One row of the visible history panel (SPEC-038). */
+export interface HistoryStep {
+	/** Chronological index: the number of applied steps after jumping here. */
+	index: number;
+	label: string;
+	/** True for the most recently applied step. */
+	current: boolean;
+}
+
+/**
+ * The full undo/redo history in chronological order, with the current
+ * position marked. Jumping to index `i` leaves the first `i` steps
+ * applied (index 0 = neutral, before any step).
+ */
+export const historySteps = derived([undoStack, redoStack], ([$undo, $redo]): HistoryStep[] => {
+	const entries = [...$undo, ...$redo];
+	return entries.map((entry, i) => ({
+		index: i + 1,
+		label: entry.label,
+		current: i === $undo.length - 1
+	}));
+});
+
+/**
+ * Jump the history to `index`: undo or redo until exactly `index`
+ * steps are applied (SPEC-038 history panel).
+ */
+export function jumpToStep(index: number): void {
+	const total = get(undoStack).length + get(redoStack).length;
+	const target = Math.max(0, Math.min(total, index));
+	while (get(undoStack).length > target) undoAdjust();
+	while (get(undoStack).length < target) redoAdjust();
 }
 
 /** SPEC-040: true while the user is holding to compare with the original. */
@@ -263,6 +345,20 @@ export const compareHolding = writable(false);
 
 /** SPEC-040: "Show original" toggle for users who cannot press and hold. */
 export const showOriginal = writable(false);
+
+/**
+ * SPEC-040: compare presentation. `edit` shows the edited photo;
+ * `split` shows the draggable before/after split view. Split and mouth
+ * zoom are mutually exclusive (SPEC-042).
+ */
+export type CompareMode = 'edit' | 'split';
+export const compareMode = writable<CompareMode>('edit');
+
+/** SPEC-040: split divider position, 0..100 (0 = all original, 100 = all edited). */
+export const splitPosition = writable(50);
+
+/** SPEC-042: mouth zoom toggle state. */
+export const zoomed = writable(false);
 
 /** SPEC-103: the lips-cover-growth notice shows once per session. */
 export const sizeNoticeShown = writable(false);
@@ -276,5 +372,8 @@ export function resetAdjust(): void {
 	redoStack.set([]);
 	compareHolding.set(false);
 	showOriginal.set(false);
+	compareMode.set('edit');
+	splitPosition.set(50);
+	zoomed.set(false);
 	sizeNoticeShown.set(false);
 }
