@@ -38,3 +38,6 @@ Owner reviews the WP-00c outcome and warp-fix results. Do not start Phase 1 or t
 
 ## Substrate note
 Declared S3. Context is intuition-based because the ledger holds no outcomes from built software. Many decisions are pre-locked; see substrate.md. The spike adds the first measured outcomes (0012), all on synthetic faces with agent-produced labels — not real-user evidence.
+
+## WP-00d outcome (2026-10-13, branch spike/wp-00d)
+Finetuned the verified EasyPortrait FPN+ResNet50 on EasyPortrait v1 labeled teeth data. Best: mean IoU 0.6312 (1 epoch, 866 teeth-heavy images, init from 3-epoch warmup on 157 top-teeth images) vs 0.6152 baseline (+0.016). Longer training overfits (2 epochs: 0.6128). Still far from 0.88 gate. HALT per instructions; eval done. Details in ledger decisions 0019-0021.

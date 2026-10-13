@@ -1,0 +1,171 @@
+{
+  "generatedAt": "2026-10-13T11:54:00.000Z",
+  "spike": "wp-00d",
+  "note": "Synthetic faces + agent-produced labels: IoU is a self-consistency signal, NOT a real accuracy claim. The 0.88-on-30-real-photos gate must be re-run by the owner with real fixtures.",
+  "environment": "torch 2.14.1 CPU (Python) on 2-vCPU VM, no GPU. Model = onnx2torch conversion of verified fpn_resnet50_fp_512.onnx (100% argmax agreement), finetuned.",
+  "easyportrait": {
+    "model": "WP-00d finetune from easyportrait_ft_main_ep1.pt: FPN+ResNet50 face parsing, EasyPortrait v1 teeth-heavy subset, weighted CE (teeth x4) + teeth Dice, AdamW",
+    "classes": [
+      "background",
+      "skin",
+      "left brow",
+      "right brow",
+      "left eye",
+      "right eye",
+      "lips",
+      "teeth"
+    ],
+    "teethClass": 7,
+    "preprocess": "PIL BILINEAR resize to 512x512 (square), RGB, (x-mean)/std with EasyPortrait means/stds, NCHW float32; argmax over 8 classes; teeth mask resized to full res with NEAREST",
+    "license": "CC BY-SA 4.0 variant (upstream easyportrait) \u2014 private experiment use"
+  },
+  "nPhotos": 16,
+  "meanIou": 0.6311846774367147,
+  "perPhoto": [
+    {
+      "image": "synthetic-01.jpg",
+      "ok": true,
+      "iou": 0.644272209092173,
+      "teethPx": 20759,
+      "timings": {
+        "inferMs": 7901.264905929565
+      }
+    },
+    {
+      "image": "synthetic-02.jpg",
+      "ok": true,
+      "iou": 0.5745505486808312,
+      "teethPx": 15963,
+      "timings": {
+        "inferMs": 7514.22643661499
+      }
+    },
+    {
+      "image": "synthetic-03.jpg",
+      "ok": true,
+      "iou": 0.608558190242573,
+      "teethPx": 26998,
+      "timings": {
+        "inferMs": 7320.101976394653
+      }
+    },
+    {
+      "image": "synthetic-04.jpg",
+      "ok": true,
+      "iou": 0.6401586447969885,
+      "teethPx": 12018,
+      "timings": {
+        "inferMs": 7000.436305999756
+      }
+    },
+    {
+      "image": "synthetic-05.jpg",
+      "ok": true,
+      "iou": 0.6753074805755896,
+      "teethPx": 23944,
+      "timings": {
+        "inferMs": 7109.702825546265
+      }
+    },
+    {
+      "image": "synthetic-06.jpg",
+      "ok": true,
+      "iou": 0.66600118707171,
+      "teethPx": 14068,
+      "timings": {
+        "inferMs": 6737.238645553589
+      }
+    },
+    {
+      "image": "synthetic-07.jpg",
+      "ok": true,
+      "iou": 0.6337627014266654,
+      "teethPx": 31103,
+      "timings": {
+        "inferMs": 7176.219940185547
+      }
+    },
+    {
+      "image": "synthetic-08.jpg",
+      "ok": true,
+      "iou": 0.6206396708126812,
+      "teethPx": 36825,
+      "timings": {
+        "inferMs": 7804.748296737671
+      }
+    },
+    {
+      "image": "synthetic-09.jpg",
+      "ok": true,
+      "iou": 0.6867673036775334,
+      "teethPx": 9374,
+      "timings": {
+        "inferMs": 7441.273927688599
+      }
+    },
+    {
+      "image": "synthetic-10.jpg",
+      "ok": true,
+      "iou": 0.6161311105742128,
+      "teethPx": 18760,
+      "timings": {
+        "inferMs": 6995.76997756958
+      }
+    },
+    {
+      "image": "synthetic-11.jpg",
+      "ok": true,
+      "iou": 0.48466014281936,
+      "teethPx": 4218,
+      "timings": {
+        "inferMs": 7721.5895652771
+      }
+    },
+    {
+      "image": "synthetic-12.jpg",
+      "ok": true,
+      "iou": 0.6745715424471901,
+      "teethPx": 28747,
+      "timings": {
+        "inferMs": 8378.868818283081
+      }
+    },
+    {
+      "image": "synthetic-13.jpg",
+      "ok": true,
+      "iou": 0.6926402573899055,
+      "teethPx": 17294,
+      "timings": {
+        "inferMs": 7370.690822601318
+      }
+    },
+    {
+      "image": "synthetic-14.jpg",
+      "ok": true,
+      "iou": 0.6227472782024555,
+      "teethPx": 17674,
+      "timings": {
+        "inferMs": 7956.629037857056
+      }
+    },
+    {
+      "image": "synthetic-15.jpg",
+      "ok": true,
+      "iou": 0.6193296843368074,
+      "teethPx": 11823,
+      "timings": {
+        "inferMs": 6208.0676555633545
+      }
+    },
+    {
+      "image": "synthetic-16.jpg",
+      "ok": true,
+      "iou": 0.6388568868407578,
+      "teethPx": 28556,
+      "timings": {
+        "inferMs": 5301.275730133057
+      }
+    }
+  ],
+  "pairs": []
+}

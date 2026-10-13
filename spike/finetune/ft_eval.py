@@ -69,6 +69,10 @@ def main():
     torch.set_num_threads(2)
 
     images = sorted(f for f in os.listdir(IMG_DIR) if f.endswith(".jpg"))
+    # only eval images that have labels (other agents may add unlabelled images)
+    images = [im for im in images
+              if os.path.exists(os.path.join(LBL_DIR, im.replace(".jpg", ".json")))]
+    print(f"{len(images)} labelled images", flush=True)
     per_photo = []
     for image in images:
         img = Image.open(os.path.join(IMG_DIR, image)).convert("RGB")
@@ -97,20 +101,15 @@ def main():
         per_photo.append({"image": image, "ok": True, "iou": iou,
                           "teethPx": teeth_px,
                           "timings": {"inferMs": infer_ms}})
-        print(f"  {image}: iou={iou:.3f} teethPx={teeth_px} infer={infer_ms:.0f}ms",
+        iou_str = f"{iou:.3f}" if iou is not None else "no label"
+        print(f"  {image}: iou={iou_str} teethPx={teeth_px} infer={infer_ms:.0f}ms",
               flush=True)
 
     ious = [p["iou"] for p in per_photo if p["iou"] is not None]
     mean_iou = sum(ious) / len(ious) if ious else None
 
-    rpt_path = os.path.join(REPO, "eval", "report.json")
-    if os.path.exists(rpt_path):
-        with open(rpt_path) as f:
-            prev = json.load(f)
-        bak = os.path.join(REPO, "eval", f"report-{prev.get('spike','unknown')}.json")
-        with open(bak, "w") as f:
-            json.dump(prev, f, indent=2)
-        print(f"backed up previous report -> {bak}", flush=True)
+    rpt_path = os.path.join(REPO, "eval", "report-wp-00d.json")
+    # NOTE: writes to wp-00d-specific file to avoid clobbering other agents' shared report.json
 
     report = {
         "generatedAt": time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime()),

@@ -124,3 +124,26 @@ tags: [smiledraft, ledger, continuity, strata, append-only]
 - Result: mean IoU 0.6212 vs 0.6152 baseline (+0.006). Small but positive; direction confirmed. synthetic-11 (prior outlier at 0.382) improved to 0.476. No regressions beyond noise on other faces.
 - Disclosure: synthetic faces + agent-traced polygons — self-consistency signal, not a real accuracy claim.
 - Next: full training run on the complete 1219-image teeth-heavy set (download in progress), initialized from the warmup checkpoint.
+
+## 2026-10-13 — WP-00d incident: working tree switched to spike/wp-00g, training killed
+- At ~11:21 UTC the working tree was switched from spike/wp-00d to spike/wp-00g (another agent's branch; branches wp-00e/f/g/h exist — parallel WP-00 experiments). Untracked files in spike/finetune/ (venv, training data) were deleted. Committed code (83a062a) survived in spike/wp-00d; checkpoints in eval/models/ survived (ep1 10:36, ep2 11:21).
+- Main training (3 epochs on 866 images) was killed during epoch 3. Epochs 1-2 completed and checkpointed. The ep2 checkpoint (2 epochs, 866 images, init from warmup) is available for eval.
+- Switched back to spike/wp-00d. Rebuilding venv to eval the ep2 checkpoint. Training data must be re-downloaded if further training is needed.
+
+## 2026-10-13 — WP-00d main training outcome: 0.6128 (BELOW warmup 0.6212)
+- Main training: 2 epochs on 866 images (top 2500 teeth-ranked, init from warmup), batch 2, same loss/optimizer. Completed epochs 1-2; epoch 3 killed by branch switch incident.
+- Eval (ft_eval.py, torch, 16 synthetic faces): mean IoU 0.6128 vs warmup 0.6212 vs baseline 0.6152. The larger dataset HURT performance (-0.008 vs warmup, -0.002 vs baseline).
+- Interpretation: quality > quantity. The warmup's 157 images were the highest teeth-fraction examples (cleanest signal); the 866-image set includes lower-fraction/noisier examples that degraded the model. Possible overfitting to videoconferencing distribution vs synthetic faces.
+- Disclosure: synthetic faces + agent labels — self-consistency signal only.
+- Next: eval the ep1 checkpoint (less training = less overfitting?); consider training only on top-K teeth images.
+
+## 2026-10-13 — WP-00d ep1 outcome: 0.6312 (best so far, +0.016 over baseline)
+- Main ep1 (1 epoch, 866 images, init from warmup): mean IoU 0.6312 vs baseline 0.6152 (+0.016). This is the best WP-00d result.
+- Ep2 dropped to 0.6128 — clear overfitting with more epochs. The optimal finetuning is brief (1 epoch); longer training hurts synthetic-face generalization.
+- Summary of WP-00d IoU (16 synthetic faces, agent labels):
+  - Baseline (wp-00c, no finetune): 0.6152
+  - Warmup (3ep, 157 top-teeth images): 0.6212 (+0.006)
+  - Main ep1 (1ep, 866 images, from warmup): 0.6312 (+0.016) ← BEST
+  - Main ep2 (2ep, 866 images): 0.6128 (-0.002)
+- Disclosure: synthetic faces + agent labels — self-consistency signal only, not real accuracy. Still far from 0.88 gate.
+- HALT per instructions: eval is done. No Phase 1.
