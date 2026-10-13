@@ -23,7 +23,7 @@
 	}
 
 	function useCamera(): void {
-		// Camera capture is WP-11; the capture screen explains the upload path.
+		// WP-11: the capture screen hosts the live camera view.
 		captureMode = 'camera';
 		appState.go('capture');
 	}

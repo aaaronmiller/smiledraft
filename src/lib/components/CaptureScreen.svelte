@@ -1,19 +1,25 @@
 <script lang="ts">
 	/**
-	 * Capture screen (WP-04, SPEC-001).
+	 * Capture screen (WP-11).
+	 *
 	 * Upload path: file picker + drag and drop, filtered to the four
-	 * supported formats. Camera capture is WP-11; until then the camera
-	 * entry explains the upload path instead (SPEC-008 spirit).
+	 * supported formats (SPEC-001). Camera path (SPEC-003): the live
+	 * CameraView with guidance, countdown and still capture; when the
+	 * camera cannot be used, its SPEC-008 screen offers the upload path,
+	 * which this screen shows in place.
 	 */
 	import { ACCEPTED_MIME_TYPES } from '$lib/ingest/format';
 	import { acceptPhoto } from '$lib/ingest/actions';
 	import { captureScreen } from '$lib/copy/strings';
 	import { appState } from '$lib/stores/appState';
+	import CameraView from '$lib/components/CameraView.svelte';
 
 	let { mode = 'upload' }: { mode?: 'upload' | 'camera' } = $props();
 
 	let fileInput: HTMLInputElement | null = $state(null);
 	let dragging = $state(false);
+	/** SPEC-008: the camera view can fall back to the upload UI in place. */
+	let showUpload = $state(false);
 
 	function openPicker(): void {
 		fileInput?.click();
@@ -37,19 +43,10 @@
 </script>
 
 <section class="capture-wrap" data-testid="capture-screen">
-	<div class="capture">
-		{#if mode === 'camera'}
-			<h1>{captureScreen.cameraNotReadyTitle}</h1>
-			<p>{captureScreen.cameraNotReadyDetail}</p>
-			<div class="actions">
-				<button type="button" class="btn primary" onclick={openPicker}>
-					{captureScreen.chooseFile}
-				</button>
-				<button type="button" class="btn" onclick={goBack}>
-					{captureScreen.back}
-				</button>
-			</div>
-		{:else}
+	{#if mode === 'camera' && !showUpload}
+		<CameraView onUploadInstead={() => (showUpload = true)} />
+	{:else}
+		<div class="capture">
 			<h1>{captureScreen.heading}</h1>
 			<p>{captureScreen.hint}</p>
 			<!-- svelte-ignore a11y_no_static_element_interactions -->
@@ -73,17 +70,17 @@
 					{captureScreen.back}
 				</button>
 			</div>
-		{/if}
-		<input
-			bind:this={fileInput}
-			type="file"
-			accept={ACCEPTED_MIME_TYPES}
-			data-testid="file-input"
-			class="visually-hidden"
-			aria-label={captureScreen.chooseFile}
-			onchange={(e) => onFiles(e.currentTarget.files)}
-		/>
-	</div>
+		</div>
+	{/if}
+	<input
+		bind:this={fileInput}
+		type="file"
+		accept={ACCEPTED_MIME_TYPES}
+		data-testid="file-input"
+		class="sr"
+		aria-label={captureScreen.chooseFile}
+		onchange={(e) => onFiles(e.currentTarget.files)}
+	/>
 </section>
 
 <style>

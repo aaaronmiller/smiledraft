@@ -35,6 +35,7 @@ export default ts.config(
 			'vitest.config.ts',
 			'playwright.config.ts',
 			'playwright.fixtools.config.ts',
+			'playwright.config.wp11.ts',
 			'scripts/**/*.ts',
 			'tests/**/*.ts'
 		],
