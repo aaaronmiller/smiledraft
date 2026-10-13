@@ -1,0 +1,18 @@
+{
+  "description": "SmileDraft WP-03: pure colour-math library (sRGB/XYZ/CIELAB, CIEDE2000) + shared GLSL. Zero runtime dependencies.",
+  "devDependencies": {
+    "@types/bun": "^1.4.3",
+    "@types/node": "^26.6.5",
+    "typescript": "^5.9.2",
+    "vitest": "^3.2.4"
+  },
+  "name": "smiledraft-wp03-color",
+  "private": true,
+  "scripts": {
+    "check": "tsc --noEmit",
+    "gen:glsl": "bun scripts/gen-color-glsl.ts",
+    "test": "vitest run"
+  },
+  "type": "module",
+  "version": "0.1.0"
+}
