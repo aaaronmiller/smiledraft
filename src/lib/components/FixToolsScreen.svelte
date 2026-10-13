@@ -338,7 +338,7 @@
 			const rctx = roiCanvas.getContext('2d');
 			if (!rctx) return;
 			rctx.putImageData(out.image, 0, 0);
-			const t: Affine2D = prepared.toPreview;
+			const t: Affine2D = prepared.toSource;
 			ctx.setTransform(t[0], t[1], t[2], t[3], t[4], t[5]);
 			ctx.drawImage(roiCanvas, 0, 0);
 			ctx.setTransform(1, 0, 0, 1, 0, 0);

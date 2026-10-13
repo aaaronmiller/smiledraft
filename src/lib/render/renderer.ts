@@ -92,7 +92,7 @@ function linkProgram(
  */
 export class Renderer {
 	private gl: WebGL2RenderingContext;
-	private canvas: HTMLCanvasElement;
+	private canvas: HTMLCanvasElement | OffscreenCanvas;
 	private inputs: RenderInputs | null = null;
 	private w = 0;
 	private h = 0;
@@ -121,8 +121,10 @@ export class Renderer {
 
 	private gapGCache = Number.NaN;
 
-	constructor(canvas: HTMLCanvasElement) {
+	constructor(canvas: HTMLCanvasElement | OffscreenCanvas) {
 		this.canvas = canvas;
+		// OffscreenCanvas.getContext is typed as returning RenderingContext;
+		// the 'webgl2' argument guarantees a WebGL2 context at runtime.
 		const gl = canvas.getContext('webgl2', {
 			alpha: false,
 			antialias: false,
@@ -130,7 +132,7 @@ export class Renderer {
 			stencil: false,
 			preserveDrawingBuffer: false,
 			powerPreference: 'high-performance'
-		});
+		}) as WebGL2RenderingContext | null;
 		if (!gl) throw new RendererUnsupportedError();
 		this.gl = gl;
 

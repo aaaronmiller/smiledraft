@@ -4,7 +4,7 @@
 	"version": "0.1.0",
 	"type": "module",
 	"scripts": {
-		"dev": "vite dev --port 5183",
+		"dev": "vite dev --port 5181",
 		"build": "vite build",
 		"preview": "vite preview",
 		"prepare": "svelte-kit sync || true",

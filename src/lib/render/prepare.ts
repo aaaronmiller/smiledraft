@@ -11,7 +11,7 @@
  * SPEC-030/031/032/033.
  */
 
-import { makeToImage } from '$lib/vision/roi';
+import { makeToImage, type RoiTransformParams } from '$lib/vision/roi';
 import type { VisionResult } from '$lib/vision/types';
 import type { SegmentResult } from '$lib/segment/types';
 import type { IngestedPhoto } from '$lib/ingest/types';
@@ -110,21 +110,40 @@ function sampleFieldBilinear(
 	return v00 * (1 - fx) * (1 - fy) + v10 * fx * (1 - fy) + v01 * (1 - fx) * fy + v11 * fx * fy;
 }
 
-/** Read an ImageBitmap into an ImageData (via a 2D canvas). */
+/**
+ * Read an ImageBitmap into an ImageData. Uses OffscreenCanvas so it works
+ * both on the UI thread and inside workers (WP-10 export worker).
+ */
 export function bitmapToImageData(bitmap: ImageBitmap): ImageData {
-	const canvas = document.createElement('canvas');
-	canvas.width = bitmap.width;
-	canvas.height = bitmap.height;
+	const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
 	const ctx = canvas.getContext('2d', { willReadFrequently: true });
 	if (!ctx) throw new Error('2d canvas context unavailable');
 	ctx.drawImage(bitmap, 0, 0);
 	return ctx.getImageData(0, 0, canvas.width, canvas.height);
 }
 
+/**
+ * Which bitmap the render inputs are sampled from, and at what scale.
+ * The UI path samples the preview bitmap at RENDER_MOUTH_PX; the export
+ * path (WP-10) samples the full-resolution upright bitmap at the mouth
+ * width in original pixels, so the export renders at original resolution
+ * (SPEC-050).
+ */
+export interface PrepareSource {
+	bitmap: ImageBitmap;
+	/** Target mouth width in render px. */
+	mouthPx: number;
+}
+
+/** Mouth width measured in the given bitmap's pixels. */
+export function mouthWidthInBitmapPx(vision: VisionResult, bitmapWidth: number): number {
+	return (vision.arches.mouthW * bitmapWidth) / vision.analysisW;
+}
+
 export interface PreparedRender {
 	inputs: RenderInputs;
-	/** render-pixel -> preview-pixel affine for compositing back (UI). */
-	toPreview: Affine2D;
+	/** render-pixel -> source-bitmap-pixel affine for compositing back. */
+	toSource: Affine2D;
 	/** Render ROI size (square). */
 	size: number;
 }
@@ -187,32 +206,85 @@ export function buildGumMask(
  * Build renderer inputs for one photo. Throws NoOutlineError when the
  * segment result is missing (the adjust screen turns this into a
  * plain-language error with an exit, SPEC-210).
+ * Plain-data inputs for {@link prepareRenderInputsCore}. The UI path builds
+ * one from (photo, vision, segment); the WP-10 export worker builds one from
+ * the transferred ExportVision/ExportSegment. No Bitmaps beyond the single
+ * source bitmap, no class instances: everything structured-cloneable.
+
  */
-export function prepareRenderInputs(
-	photo: IngestedPhoto,
-	vision: VisionResult,
-	segment: SegmentResult | null
-): PreparedRender {
-	if (!segment) throw new NoOutlineError();
+export interface PrepareCore {
+	bitmap: ImageBitmap;
+	/** Target mouth width in render px. */
+	mouthPx: number;
+	analysisW: number;
+	analysisH: number;
+	roiW: number;
+	roiH: number;
+	roiTransform: RoiTransformParams;
+	/** Mouth-opening region 0/1 at ROI resolution. */
+	mOpen: Uint8Array;
+	gumUpper: { a: number; b: number; c: number } | null;
+	gumLower: { a: number; b: number; c: number } | null;
+	bite: { a: number; b: number; c: number } | null;
+	/** Facial midline x in ROI coords. */
+	midX: number;
+	/** Mouth width in ROI coords. */
+	mouthW: number;
+	archCount: 1 | 2;
+	divisionsUpper: number[];
+	divisionsLower: number[];
+	gumLab: { l: number; a: number; b: number };
+	cavityLab: { l: number; a: number; b: number };
+	/** Soft teeth alpha 0..255 at segment resolution. */
+	segmentAlpha: Uint8Array;
+	segmentW: number;
+	segmentH: number;
+}
 
-	const toImage = makeToImage(vision.roiTransform);
-	const ax = vision.analysisW / photo.preview.width;
-	const ay = vision.analysisH / photo.preview.height;
-	// Render scale: vision ROI (mouth ~512 px) -> render ROI (mouth 768 px).
-	const k = RENDER_MOUTH_PX / vision.arches.mouthW;
-	const size = Math.round(vision.roiW * k);
+/**
+ * Build renderer inputs from plain data (shared by the UI path and the
+ * WP-10 export worker). Everything is resampled into one working space:
+ * the levelled mouth ROI at `mouthPx` mouth width.
+ */
+export function prepareRenderInputsCore(core: PrepareCore): PreparedRender {
+	const {
+		bitmap,
+		mouthPx,
+		analysisW,
+		analysisH,
+		roiW,
+		roiH,
+		mOpen: mOpenRoi,
+		gumUpper,
+		gumLower,
+		bite,
+		midX: midXRoi,
+		mouthW: mouthWRoi,
+		archCount,
+		divisionsUpper,
+		divisionsLower,
+		segmentAlpha,
+		segmentW,
+		segmentH
+	} = core;
+	const toImage = makeToImage(core.roiTransform);
+	const ax = analysisW / bitmap.width;
+	const ay = analysisH / bitmap.height;
+	// Render scale: vision ROI -> render ROI at the requested mouth width.
+	const k = mouthPx / mouthWRoi;
+	const size = Math.round(roiW * k);
 
-	// render -> preview affine (for sampling the preview bitmap).
-	const toPreview = affineFromProbes((u, v) => {
+	// render -> source-bitmap affine (for sampling the source bitmap).
+	const toSource = affineFromProbes((u, v) => {
 		const [xa, ya] = toImage(u / k, v / k);
 		return [xa / ax, ya / ay];
 	});
 	// render -> analysis affine (for sampling the segment alpha).
 	const toAnalysis = affineFromProbes((u, v) => toImage(u / k, v / k));
 
-	const previewImg = bitmapToImageData(photo.preview);
-	const alphaField = new Float32Array(segment.width * segment.height);
-	for (let i = 0; i < alphaField.length; i++) alphaField[i] = (segment.alpha[i] as number) / 255;
+	const sourceImg = bitmapToImageData(bitmap);
+	const alphaField = new Float32Array(segmentW * segmentH);
+	for (let i = 0; i < alphaField.length; i++) alphaField[i] = (segmentAlpha[i] as number) / 255;
 
 	const source = new ImageData(size, size);
 	const alpha = new Float32Array(size * size);
@@ -220,18 +292,18 @@ export function prepareRenderInputs(
 	const sData = source.data;
 	for (let v = 0; v < size; v++) {
 		for (let u = 0; u < size; u++) {
-			const [px, py] = applyAffine(toPreview, u, v);
-			const [r, g, b] = sampleImageBilinear(previewImg, px, py);
+			const [px, py] = applyAffine(toSource, u, v);
+			const [r, g, b] = sampleImageBilinear(sourceImg, px, py);
 			const i = v * size + u;
 			sData[i * 4] = Math.round(r);
 			sData[i * 4 + 1] = Math.round(g);
 			sData[i * 4 + 2] = Math.round(b);
 			sData[i * 4 + 3] = 255;
 			const [xa, ya] = applyAffine(toAnalysis, u, v);
-			alpha[i] = sampleFieldBilinear(alphaField, segment.width, segment.height, xa, ya);
-			const ur = Math.max(0, Math.min(vision.roiW - 1, Math.round(u / k)));
-			const vr = Math.max(0, Math.min(vision.roiH - 1, Math.round(v / k)));
-			mOpen[i] = vision.mOpen[vr * vision.roiW + ur] as number;
+			alpha[i] = sampleFieldBilinear(alphaField, segmentW, segmentH, xa, ya);
+			const ur = Math.max(0, Math.min(roiW - 1, Math.round(u / k)));
+			const vr = Math.max(0, Math.min(roiH - 1, Math.round(v / k)));
+			mOpen[i] = mOpenRoi[vr * roiW + ur] as number;
 		}
 	}
 
@@ -240,22 +312,23 @@ export function prepareRenderInputs(
 		c ? { a: c.a / k, b: c.b, c: c.c * k } : null;
 	const arches: RenderArch[] = [];
 	const gapWidths: number[][] = [];
-	const midX = vision.arches.midX * k;
-	const mouthW = vision.arches.mouthW * k;
+	const midX = midXRoi * k;
+	const mouthW = mouthWRoi * k;
 
 	const buildArch = (
 		gum: RenderCurve | null,
-		bite: { a: number; b: number; c: number } | null,
+		biteCurve: { a: number; b: number; c: number } | null,
 		isUpper: boolean,
 		divisions: number[]
 	): void => {
 		if (!gum) return;
 		const gumY = (x: number): number => gum.a * x * x + gum.b * x + gum.c;
 		const biteY =
-			bite != null
+			biteCurve != null
 				? (() => {
 						const arr = new Float32Array(size);
-						for (let x = 0; x < size; x++) arr[x] = bite.a * x * x + bite.b * x + bite.c;
+						for (let x = 0; x < size; x++)
+							arr[x] = biteCurve.a * x * x + biteCurve.b * x + biteCurve.c;
 						return arr;
 					})()
 				: alphaBiteColumns(alpha, size, size, gumY);
@@ -273,21 +346,17 @@ export function prepareRenderInputs(
 		);
 	};
 	buildArch(
-		scaleCurve(vision.arches.gumUpper),
-		vision.arches.bite
-			? { a: vision.arches.bite.a / k, b: vision.arches.bite.b, c: vision.arches.bite.c * k }
-			: null,
+		scaleCurve(gumUpper),
+		bite ? { a: bite.a / k, b: bite.b, c: bite.c * k } : null,
 		true,
-		vision.divisions.upper
+		divisionsUpper
 	);
-	if (vision.arches.arches === 'both') {
+	if (archCount === 2) {
 		buildArch(
-			scaleCurve(vision.arches.gumLower),
-			vision.arches.bite
-				? { a: vision.arches.bite.a / k, b: vision.arches.bite.b, c: vision.arches.bite.c * k }
-				: null,
+			scaleCurve(gumLower),
+			bite ? { a: bite.a / k, b: bite.b, c: bite.c * k } : null,
 			false,
-			vision.divisions.lower
+			divisionsLower
 		);
 	}
 
@@ -303,8 +372,8 @@ export function prepareRenderInputs(
 		arches,
 		midX,
 		mouthW,
-		gumLab: labOf(vision.stats.gumLab),
-		cavityLab: labOf(vision.stats.cavityLab),
+		gumLab: labOf(core.gumLab),
+		cavityLab: labOf(core.cavityLab),
 		noiseSigma,
 		baseLab,
 		baseLMean: stats.lMean,
@@ -315,5 +384,48 @@ export function prepareRenderInputs(
 		gumMask: buildGumMask(alpha, mOpen, arches, size, mouthW),
 		glossThreshold: glossDetailThreshold(source.data, baseLab, alpha, size, size)
 	};
-	return { inputs, toPreview, size };
+	return { inputs, toSource, size };
+}
+
+/**
+ * Build renderer inputs for one photo. Throws NoOutlineError when the
+ * segment result is missing (the adjust screen turns this into a
+ * plain-language error with an exit, SPEC-210).
+ *
+ * The optional `source` selects the sampled bitmap and render scale;
+ * default is the preview bitmap at RENDER_MOUTH_PX (the UI path).
+ */
+export function prepareRenderInputs(
+	photo: IngestedPhoto,
+	vision: VisionResult,
+	segment: SegmentResult | null,
+	source?: PrepareSource
+): PreparedRender {
+	if (!segment) throw new NoOutlineError();
+
+	const bitmap = source?.bitmap ?? photo.preview;
+	const mouthPx = source?.mouthPx ?? RENDER_MOUTH_PX;
+	return prepareRenderInputsCore({
+		bitmap,
+		mouthPx,
+		analysisW: vision.analysisW,
+		analysisH: vision.analysisH,
+		roiW: vision.roiW,
+		roiH: vision.roiH,
+		roiTransform: vision.roiTransform,
+		mOpen: vision.mOpen,
+		gumUpper: vision.arches.gumUpper,
+		gumLower: vision.arches.gumLower,
+		bite: vision.arches.bite,
+		midX: vision.arches.midX,
+		mouthW: vision.arches.mouthW,
+		archCount: vision.arches.arches === 'both' ? 2 : 1,
+		divisionsUpper: vision.divisions.upper,
+		divisionsLower: vision.divisions.lower,
+		gumLab: vision.stats.gumLab,
+		cavityLab: vision.stats.cavityLab,
+		segmentAlpha: segment.alpha,
+		segmentW: segment.width,
+		segmentH: segment.height
+	});
 }

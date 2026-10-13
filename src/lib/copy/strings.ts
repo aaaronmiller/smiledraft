@@ -427,3 +427,61 @@ export const advancedPanel = {
 	/** SPEC-061: shown under the Whiteness dial while brightness moves it. */
 	brightnessNote: 'Includes the brightness fine tune'
 } as const;
+
+/**
+ * WP-10: export screen copy (SPEC-050 to SPEC-054, SPEC-101).
+ * Sentence case, no banned terms, no em dashes.
+ */
+export const exportScreen = {
+	heading: 'Save your smile preview',
+	detail: 'Save the adjusted photo, a card for your dentist, or share them straight from here.',
+	savePhoto: 'Save photo',
+	saveCard: 'Save dentist card',
+	saveCardPdf: 'Save printable card (PDF)',
+	pageSizeLabel: 'Page size',
+	sharePhoto: 'Share photo',
+	shareCard: 'Share card',
+	formatLabel: 'Photo format',
+	formatJpeg: 'JPEG (smaller file)',
+	formatPng: 'PNG (best quality)',
+	cardStyleLabel: 'Dentist card style',
+	cardFull: 'Full face and close-up',
+	cardMouthOnly: 'Mouth only',
+	cardMouthOnlyDetail: 'Hides the rest of your face for privacy when sending it.',
+	working: 'Preparing your files. This can take a moment on large photos.',
+	photoSaved: 'Photo saved.',
+	cardSaved: 'Dentist card saved.',
+	sharedOk: 'Shared.',
+	shareUnavailable:
+		'Sharing is not available on this device, so the file was saved to your downloads instead.',
+	exportFailedTitle: 'Could not save',
+	exportFailedDetail: 'Something went wrong while saving. Please try again.',
+	keepAdjusting: 'Keep adjusting',
+	startOver: 'Start a new photo',
+	/** Shown once, dismissible (SPEC-101). Repeated on the dentist card. */
+	visualAidTitle: 'A note before you save',
+	visualAidBody:
+		'This preview is a visual aid only. It is not a clinical measurement and not a promise of how your teeth will look after treatment.',
+	visualAidDismiss: 'Got it',
+	/** Shown when the photo had to be saved smaller than the original. */
+	smallerTitle: 'Saved at a smaller size',
+	smallerDetail:
+		'This device ran out of memory for the full-size photo, so it was saved smaller. The preview is unchanged.'
+} as const;
+
+/**
+ * WP-10: dentist card labels (SPEC-051, SPEC-052, SPEC-054, SPEC-101).
+ * Drawn onto the card image and the printable page.
+ */
+export const dentistCard = {
+	brandLine: 'SmileDraft smile preview',
+	before: 'Before',
+	after: 'After',
+	fullFace: 'Full face',
+	closeUp: 'Close-up',
+	settingsHeading: 'Settings used',
+	shadeHeading: 'Closest shade',
+	shadeAccuracyNote: 'approximate, from an ordinary photo',
+	/** Short disclaimer printed on every card (SPEC-101). */
+	disclaimer: 'Visual aid only. Not a clinical measurement and not a promise of treatment results.'
+} as const;
