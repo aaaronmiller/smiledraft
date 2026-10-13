@@ -44,3 +44,68 @@ export const errors = {
 		action: 'Choose another photo'
 	}
 } as const;
+
+/**
+ * WP-04 ingest copy. Every ingest failure code maps to a plain-language
+ * message plus the next action (SPEC-100). Sentence case, no banned terms,
+ * no em dashes. SPEC-102: the error screen reuses `goodPhotoTips`.
+ */
+export const ingestErrors = {
+	'unsupported-format': {
+		message:
+			'This file is not a photo format we can open. Please choose a JPEG, PNG, WebP or HEIC photo.',
+		action: 'Choose another photo'
+	},
+	'decode-failed': {
+		message: 'This photo could not be opened. It may be damaged. Try a different photo.',
+		action: 'Choose another photo'
+	},
+	'heic-conversion-failed': {
+		message:
+			'This photo could not be converted. Try saving it as a JPEG first, then choose it again.',
+		action: 'Choose another photo'
+	},
+	'image-too-small': {
+		message: 'This photo is too small to work with. Please choose a larger photo.',
+		action: 'Choose another photo'
+	},
+	'image-too-large': {
+		message: 'This photo is too large to open on this device. Please choose a smaller copy.',
+		action: 'Choose another photo'
+	},
+	'read-failed': {
+		message: 'This file could not be read. Please try again or choose a different photo.',
+		action: 'Choose another photo'
+	}
+} as const;
+
+export const captureScreen = {
+	heading: 'Choose your photo',
+	hint: 'Pick a smiling photo from your files. It stays on this device.',
+	chooseFile: 'Choose a photo',
+	dropHint: 'Or drop a photo here',
+	back: 'Back to start',
+	cameraNotReadyTitle: 'Camera is not ready yet',
+	cameraNotReadyDetail:
+		'In this early version, please choose a photo from your files instead. Camera capture is coming soon.'
+} as const;
+
+export const loadingScreen = {
+	heading: 'Opening your photo',
+	detail: 'This takes a few seconds for large photos.'
+} as const;
+
+export const analysingScreen = {
+	heading: 'Looking at your photo',
+	detail: 'Finding teeth and checking the photo quality.'
+} as const;
+
+/** SPEC-104: asked once when the metadata cannot say if the photo is mirrored. */
+export const mirrorQuestion = {
+	heading: 'One quick question',
+	question: 'Was this photo taken with the front camera?',
+	detail:
+		'Front-camera photos are flipped left to right. Getting this right keeps left and right labels correct.',
+	yes: 'Yes, front camera',
+	no: 'No, back camera'
+} as const;
