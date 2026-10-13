@@ -790,7 +790,7 @@
 	}
 	button.active {
 		background: var(--accent);
-		color: var(--on-accent);
+		color: var(--accent-ink);
 	}
 	.hint {
 		color: var(--text-2);

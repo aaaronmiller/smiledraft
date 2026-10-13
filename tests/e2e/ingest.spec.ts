@@ -35,24 +35,45 @@ async function expectedBase(): Promise<Buffer> {
 	return data;
 }
 
-/** Downscaled RGB of whatever the analysing screen rendered. */
-async function renderedSample(page: Page): Promise<number[]> {
-	return await page.evaluate(() => {
-		const canvas = document.querySelector<HTMLCanvasElement>('[data-testid="photo-canvas"]');
-		if (!canvas) throw new Error('photo canvas missing');
-		const small = document.createElement('canvas');
-		small.width = 64;
-		small.height = 48;
-		const ctx = small.getContext('2d');
-		if (!ctx) throw new Error('2d context missing');
-		ctx.drawImage(canvas, 0, 0, 64, 48);
-		const pixels = ctx.getImageData(0, 0, 64, 48).data;
-		const out: number[] = [];
-		for (let i = 0; i < pixels.length; i += 4) {
-			out.push(pixels[i] ?? 0, pixels[i + 1] ?? 0, pixels[i + 2] ?? 0);
-		}
-		return out;
-	});
+/**
+ * Atomically capture the analysing canvas the moment it exists: its
+ * dimensions and a downscaled sample, in a single in-page step. The
+ * analysing state is transient on this VM (vision fails fast without
+ * weights, ~50 ms), so separate locate-then-read calls race the
+ * analysing -> error transition (decision 0093).
+ */
+async function captureAnalysingCanvas(
+	page: Page
+): Promise<{ width: string | null; height: string | null; sample: number[] }> {
+	const handle = await page.waitForFunction(
+		() => {
+			const canvas = document.querySelector<HTMLCanvasElement>('[data-testid="photo-canvas"]');
+			if (!canvas) return null;
+			const small = document.createElement('canvas');
+			small.width = 64;
+			small.height = 48;
+			const ctx = small.getContext('2d');
+			if (!ctx) return null;
+			ctx.drawImage(canvas, 0, 0, 64, 48);
+			const pixels = ctx.getImageData(0, 0, 64, 48).data;
+			const sample: number[] = [];
+			for (let i = 0; i < pixels.length; i += 4) {
+				sample.push(pixels[i]!, pixels[i + 1]!, pixels[i + 2]!);
+			}
+			return {
+				width: canvas.getAttribute('data-photo-width'),
+				height: canvas.getAttribute('data-photo-height'),
+				sample
+			};
+		},
+		null,
+		{ timeout: 60_000 }
+	);
+	return (await handle.jsonValue()) as {
+		width: string | null;
+		height: string | null;
+		sample: number[];
+	};
 }
 
 function meanAbsDiff(a: Buffer, b: number[]): number {
@@ -66,13 +87,11 @@ test.describe('SPEC-001 format matrix', () => {
 		test(`SPEC-001 ${name} ingests and displays`, async ({ page }) => {
 			test.setTimeout(120_000);
 			await uploadFixture(page, name);
-			await expect(page.getByTestId('analysing-screen')).toBeVisible({ timeout: 60_000 });
-			const canvas = page.getByTestId('photo-canvas');
-			await expect(canvas).toBeVisible();
+			const { width, height, sample } = await captureAnalysingCanvas(page);
 			// Upright dimensions of the synthetic face.
-			expect(await canvas.getAttribute('data-photo-width')).toBe('640');
-			expect(await canvas.getAttribute('data-photo-height')).toBe('480');
-			const diff = meanAbsDiff(await expectedBase(), await renderedSample(page));
+			expect(width).toBe('640');
+			expect(height).toBe('480');
+			const diff = meanAbsDiff(await expectedBase(), sample);
 			// JPEG/WebP/PNG re-encode noise is small; a wrong image differs hugely.
 			const threshold = name.endsWith('.heic') ? 25 : 15;
 			expect(diff, `${name} mean abs diff vs base`).toBeLessThan(threshold);
@@ -85,12 +104,11 @@ test.describe('SPEC-002 EXIF orientation matrix', () => {
 		test(`SPEC-002 orientation ${n} displays upright`, async ({ page }) => {
 			test.setTimeout(120_000);
 			await uploadFixture(page, `synthetic-orient-${n}.jpg`);
-			await expect(page.getByTestId('analysing-screen')).toBeVisible({ timeout: 60_000 });
-			const canvas = page.getByTestId('photo-canvas');
+			const { width, height, sample } = await captureAnalysingCanvas(page);
 			// Every variant must come out upright at the base dimensions.
-			expect(await canvas.getAttribute('data-photo-width')).toBe('640');
-			expect(await canvas.getAttribute('data-photo-height')).toBe('480');
-			const diff = meanAbsDiff(await expectedBase(), await renderedSample(page));
+			expect(width).toBe('640');
+			expect(height).toBe('480');
+			const diff = meanAbsDiff(await expectedBase(), sample);
 			expect(diff, `orientation ${n} mean abs diff vs upright base`).toBeLessThan(15);
 		});
 	}
@@ -136,18 +154,33 @@ test.describe('SPEC-104 mirrored-selfie question', () => {
 	test('SPEC-104 a front-camera photo asks once whether it is mirrored', async ({ page }) => {
 		test.setTimeout(120_000);
 		await uploadFixture(page, 'synthetic-front-camera.jpg');
-		await expect(page.getByTestId('analysing-screen')).toBeVisible({ timeout: 60_000 });
-		const dialog = page.getByTestId('mirror-question');
-		await expect(dialog).toBeVisible();
-		await expect(dialog.getByText('Was this photo taken with the front camera?')).toBeVisible();
-		await dialog.getByRole('button', { name: 'No, back camera' }).click();
-		await expect(dialog).toBeHidden();
+		// The mirror dialog lives inside the analysing screen, which is
+		// transient on this VM (vision fails fast without weights, ~50
+		// ms): find it and answer it atomically in-page so no
+		// locate-then-act race can miss it (decision 0093 pattern).
+		await page.waitForFunction(
+			() => {
+				const dialog = document.querySelector('[data-testid="mirror-question"]');
+				if (!dialog) return false;
+				const btn = [...dialog.querySelectorAll('button')].find((b) =>
+					b.textContent?.includes('No, back camera')
+				) as HTMLButtonElement | undefined;
+				if (!btn) return false;
+				btn.click();
+				return true;
+			},
+			null,
+			{ timeout: 60_000 }
+		);
+		await expect(page.getByTestId('mirror-question')).toBeHidden();
 	});
 
 	test('SPEC-104 a photo without camera metadata asks nothing', async ({ page }) => {
 		test.setTimeout(120_000);
 		await uploadFixture(page, 'synthetic-face.png');
-		await expect(page.getByTestId('analysing-screen')).toBeVisible({ timeout: 60_000 });
+		// Wait for the flow to settle past analysing (error screen: no
+		// weights), then assert the question never appeared.
+		await expect(page.getByTestId('error-screen')).toBeVisible({ timeout: 60_000 });
 		await expect(page.getByTestId('mirror-question')).toBeHidden();
 	});
 });

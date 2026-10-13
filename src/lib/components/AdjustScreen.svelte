@@ -359,6 +359,8 @@
 	<h2>{adjustScreen.heading}</h2>
 	{#if renderError === 'unsupported'}
 		<p>{adjustScreen.renderUnsupportedTitle}</p>
+		<p>{adjustScreen.renderUnsupportedDetail}</p>
+		<button onclick={() => appState.go('review')}>{adjustScreen.backToReview}</button>
 	{:else if renderError}
 		<p>Something went wrong: {renderError}</p>
 	{:else}
