@@ -1,5 +1,13 @@
 <script lang="ts">
 	import { goodPhotoTips, startScreen } from '$lib/copy/strings';
+
+	let {
+		onChoosePhoto,
+		onUseCamera
+	}: {
+		onChoosePhoto: () => void;
+		onUseCamera: () => void;
+	} = $props();
 </script>
 
 <section class="start-wrap">
@@ -27,7 +35,7 @@
 			<span>{startScreen.privacy}</span>
 		</p>
 		<div class="actions">
-			<button type="button" class="btn primary">
+			<button type="button" class="btn primary" onclick={onChoosePhoto}>
 				<svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22">
 					<rect
 						x="3"
@@ -50,7 +58,7 @@
 				</svg>
 				{startScreen.choosePhoto}
 			</button>
-			<button type="button" class="btn">
+			<button type="button" class="btn" onclick={onUseCamera}>
 				<svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22">
 					<path
 						d="M4 8h3l2-2.5h6L17 8h3v11H4z"
