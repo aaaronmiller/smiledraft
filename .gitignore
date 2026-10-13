@@ -14,3 +14,9 @@ gpu-tests/out/
 gpu-tests/models/
 gpu-tests/.venv/
 spike/public/wasm/
+
+# WP-00d finetuning (spike branch only)
+/spike/finetune/.venv/
+/spike/finetune/data/
+/spike/finetune/__pycache__/
+*.pt
