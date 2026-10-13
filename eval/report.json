@@ -1,377 +1,1511 @@
 {
-  "generatedAt": "2026-10-13T11:33:16.000Z",
-  "spike": "wp-00e",
+  "generatedAt": "2026-10-13T13:40:56.000Z",
+  "spike": "wp-00l",
   "note": "Synthetic faces + agent-produced labels: IoU is a self-consistency signal, NOT a real accuracy claim. The 0.88-on-30-real-photos gate must be re-run by the owner with real fixtures.",
-  "environment": "onnxruntime 1.31.0 CPU (Python) on 2-vCPU VM, no GPU. EasyPortrait run fully in Node/Python \u2014 no browser needed (face parsing is whole-image).",
-  "easyportrait": {
-    "model": "sadzip/EasyPortrait-ONNX fpn_resnet50_fp_512.onnx (community ONNX export of hukenovs/easyportrait FPN+ResNet50 face parsing, verified by loading + running)",
-    "classes": [
-      "background",
-      "skin",
-      "left brow",
-      "right brow",
-      "left eye",
-      "right eye",
-      "lips",
-      "teeth"
-    ],
-    "teethClass": 7,
-    "preprocess": "PIL BILINEAR resize to 512x512 (square), RGB, (x-mean)/std with EasyPortrait means/stds, NCHW float32; argmax over 8 classes; teeth mask resized to full res with NEAREST",
-    "license": "CC BY-SA 4.0 variant (upstream easyportrait) \u2014 private experiment use"
+  "environment": "TF 2.14.0 CPU (Python 3.11) on 2-vCPU VM, no GPU. TLNM Mask R-CNN run directly (no FastAPI layer).",
+  "tlnm": {
+    "model": "TLNM Mask R-CNN (Nedaei et al., Univ. of Oulu, arXiv 2608.06275): custom Mask R-CNN ResNet50 trained on 1,272 dentist-annotated natural smartphone oral-cavity photos",
+    "code": "github.com/h4ppy0wl/teeth_localization_and_numbering, MIT, inference-only use here (app/infer.py predict path reimplemented as spike/eval/tlnm-run.py)",
+    "weights": "mask_rcnn_teeth_0020.h5 (repo release asset; git-ignored, never committed)",
+    "detections": "per-tooth instance masks unioned to a single teeth-mass mask; confidence threshold 0.5 (repo/API default)",
+    "protocols": {
+      "fullface": "model on whole 1600x1600 portrait as-is",
+      "heurcrop": "model on fixed heuristic mouth crop (cx=W/2, cy=0.60H, cw=0.42W, ch=0.30H; label-free, spike/eval/crop-mouths.ts convention); union mapped to full-image coords",
+      "oracrop": "model on agent-label bbox + 120/100px margin (oracle framing, diagnostic upper bound)"
+    },
+    "preprocess": "repo pipeline: skimage.io.imread -> dental_gray_world_white_balance -> mold_image 1024x1024 square",
+    "license": "MIT (code) \u2014 private experiment use"
   },
   "nPhotos": 32,
-  "meanIou": 0.546208474205119,
+  "meanIou": 0.10366923726191656,
+  "meanIouByProtocol": {
+    "fullface": {
+      "old16": 0.03643061271149772,
+      "new16": 0.0020886509737190395,
+      "all32": 0.01925963184260838
+    },
+    "heurcrop": {
+      "old16": 0.11416315640474324,
+      "new16": 0.09317531811908987,
+      "all32": 0.10366923726191656
+    },
+    "oracrop": {
+      "old16": 0.21706564523953312,
+      "new16": 0.09789133851817072,
+      "all32": 0.15747849187885193
+    }
+  },
   "perPhoto": [
     {
       "image": "synthetic-01.jpg",
       "ok": true,
-      "iou": 0.636325296970549,
-      "teethPx": 20010,
-      "timings": {
-        "preMs": 304.28242683410645,
-        "inferMs": 3189.4145011901855,
-        "postMs": 349.72453117370605
+      "iou": 0.1191713747645951,
+      "protocols": {
+        "fullface": {
+          "iou": 0.0,
+          "nInstances": 0,
+          "teethPx": 0,
+          "meanScore": null,
+          "inferS": 4.8,
+          "box": [
+            0,
+            0,
+            1600,
+            1600
+          ]
+        },
+        "heurcrop": {
+          "iou": 0.1191713747645951,
+          "nInstances": 2,
+          "teethPx": 3164,
+          "meanScore": 0.6282352209091187,
+          "inferS": 3.9,
+          "box": [
+            464,
+            720,
+            1136,
+            1200
+          ]
+        },
+        "oracrop": {
+          "iou": 0.28438279759283724,
+          "nInstances": 8,
+          "teethPx": 8452,
+          "meanScore": 0.7663915157318115,
+          "inferS": 4.0,
+          "box": [
+            539,
+            858,
+            1079,
+            1185
+          ]
+        }
       }
     },
     {
       "image": "synthetic-02.jpg",
       "ok": true,
-      "iou": 0.5585680190930787,
-      "teethPx": 14896,
-      "timings": {
-        "preMs": 364.9897575378418,
-        "inferMs": 4216.909170150757,
-        "postMs": 66.99943542480469
+      "iou": 0.0,
+      "protocols": {
+        "fullface": {
+          "iou": 0.0,
+          "nInstances": 0,
+          "teethPx": 0,
+          "meanScore": null,
+          "inferS": 3.7,
+          "box": [
+            0,
+            0,
+            1600,
+            1600
+          ]
+        },
+        "heurcrop": {
+          "iou": 0.0,
+          "nInstances": 0,
+          "teethPx": 0,
+          "meanScore": null,
+          "inferS": 3.8,
+          "box": [
+            464,
+            720,
+            1136,
+            1200
+          ]
+        },
+        "oracrop": {
+          "iou": 0.18864691576387355,
+          "nInstances": 3,
+          "teethPx": 3749,
+          "meanScore": 0.769549548625946,
+          "inferS": 3.7,
+          "box": [
+            539,
+            842,
+            1024,
+            1146
+          ]
+        }
       }
     },
     {
       "image": "synthetic-03.jpg",
       "ok": true,
-      "iou": 0.5959235952553322,
-      "teethPx": 25296,
-      "timings": {
-        "preMs": 394.61421966552734,
-        "inferMs": 2771.4571952819824,
-        "postMs": 106.46700859069824
+      "iou": 0.13505525967429116,
+      "protocols": {
+        "fullface": {
+          "iou": 0.0,
+          "nInstances": 0,
+          "teethPx": 0,
+          "meanScore": null,
+          "inferS": 3.8,
+          "box": [
+            0,
+            0,
+            1600,
+            1600
+          ]
+        },
+        "heurcrop": {
+          "iou": 0.13505525967429116,
+          "nInstances": 3,
+          "teethPx": 4850,
+          "meanScore": 0.8705050349235535,
+          "inferS": 3.9,
+          "box": [
+            464,
+            720,
+            1136,
+            1200
+          ]
+        },
+        "oracrop": {
+          "iou": 0.10519217801753203,
+          "nInstances": 4,
+          "teethPx": 4038,
+          "meanScore": 0.7403627038002014,
+          "inferS": 3.8,
+          "box": [
+            519,
+            873,
+            1074,
+            1219
+          ]
+        }
       }
     },
     {
       "image": "synthetic-04.jpg",
       "ok": true,
-      "iou": 0.6961337513061651,
-      "teethPx": 11967,
-      "timings": {
-        "preMs": 248.05665016174316,
-        "inferMs": 2804.185152053833,
-        "postMs": 77.2097110748291
+      "iou": 0.07559970923188757,
+      "protocols": {
+        "fullface": {
+          "iou": 0.0,
+          "nInstances": 0,
+          "teethPx": 0,
+          "meanScore": null,
+          "inferS": 3.9,
+          "box": [
+            0,
+            0,
+            1600,
+            1600
+          ]
+        },
+        "heurcrop": {
+          "iou": 0.07559970923188757,
+          "nInstances": 1,
+          "teethPx": 936,
+          "meanScore": 0.835322380065918,
+          "inferS": 3.9,
+          "box": [
+            464,
+            720,
+            1136,
+            1200
+          ]
+        },
+        "oracrop": {
+          "iou": 0.23100450740502254,
+          "nInstances": 3,
+          "teethPx": 2913,
+          "meanScore": 0.5931901335716248,
+          "inferS": 3.7,
+          "box": [
+            549,
+            902,
+            1052,
+            1163
+          ]
+        }
       }
     },
     {
       "image": "synthetic-05.jpg",
       "ok": true,
-      "iou": 0.6642058637418267,
-      "teethPx": 23201,
-      "timings": {
-        "preMs": 156.99362754821777,
-        "inferMs": 2559.1580867767334,
-        "postMs": 212.4655246734619
+      "iou": 0.18670912248780083,
+      "protocols": {
+        "fullface": {
+          "iou": 0.0,
+          "nInstances": 0,
+          "teethPx": 0,
+          "meanScore": null,
+          "inferS": 4.5,
+          "box": [
+            0,
+            0,
+            1600,
+            1600
+          ]
+        },
+        "heurcrop": {
+          "iou": 0.18670912248780083,
+          "nInstances": 2,
+          "teethPx": 4558,
+          "meanScore": 0.6404947638511658,
+          "inferS": 3.7,
+          "box": [
+            464,
+            720,
+            1136,
+            1200
+          ]
+        },
+        "oracrop": {
+          "iou": 0.33217936036927137,
+          "nInstances": 5,
+          "teethPx": 8185,
+          "meanScore": 0.911451518535614,
+          "inferS": 3.8,
+          "box": [
+            539,
+            880,
+            1059,
+            1206
+          ]
+        }
       }
     },
     {
       "image": "synthetic-06.jpg",
       "ok": true,
-      "iou": 0.6837308301042405,
-      "teethPx": 14043,
-      "timings": {
-        "preMs": 211.8687629699707,
-        "inferMs": 2966.602325439453,
-        "postMs": 32.567739486694336
+      "iou": 0.0,
+      "protocols": {
+        "fullface": {
+          "iou": 0.0,
+          "nInstances": 0,
+          "teethPx": 0,
+          "meanScore": null,
+          "inferS": 3.7,
+          "box": [
+            0,
+            0,
+            1600,
+            1600
+          ]
+        },
+        "heurcrop": {
+          "iou": 0.0,
+          "nInstances": 0,
+          "teethPx": 0,
+          "meanScore": null,
+          "inferS": 3.7,
+          "box": [
+            464,
+            720,
+            1136,
+            1200
+          ]
+        },
+        "oracrop": {
+          "iou": 0.0,
+          "nInstances": 0,
+          "teethPx": 0,
+          "meanScore": null,
+          "inferS": 3.7,
+          "box": [
+            529,
+            891,
+            1064,
+            1178
+          ]
+        }
       }
     },
     {
       "image": "synthetic-07.jpg",
       "ok": true,
-      "iou": 0.6442216758085871,
-      "teethPx": 28283,
-      "timings": {
-        "preMs": 163.33913803100586,
-        "inferMs": 2307.6350688934326,
-        "postMs": 75.48999786376953
+      "iou": 0.1492262343404569,
+      "protocols": {
+        "fullface": {
+          "iou": 0.5607623961020349,
+          "nInstances": 1,
+          "teethPx": 43669,
+          "meanScore": 0.6147863268852234,
+          "inferS": 3.7,
+          "box": [
+            0,
+            0,
+            1600,
+            1600
+          ]
+        },
+        "heurcrop": {
+          "iou": 0.1492262343404569,
+          "nInstances": 4,
+          "teethPx": 4860,
+          "meanScore": 0.8393319249153137,
+          "inferS": 3.9,
+          "box": [
+            464,
+            720,
+            1136,
+            1200
+          ]
+        },
+        "oracrop": {
+          "iou": 0.24110829077341814,
+          "nInstances": 7,
+          "teethPx": 8015,
+          "meanScore": 0.8015007972717285,
+          "inferS": 3.7,
+          "box": [
+            509,
+            880,
+            1089,
+            1265
+          ]
+        }
       }
     },
     {
       "image": "synthetic-08.jpg",
       "ok": true,
-      "iou": 0.5592397095631056,
-      "teethPx": 30427,
-      "timings": {
-        "preMs": 550.5940914154053,
-        "inferMs": 3164.7415161132812,
-        "postMs": 90.47698974609375
+      "iou": 0.1752138034508627,
+      "protocols": {
+        "fullface": {
+          "iou": 0.0,
+          "nInstances": 0,
+          "teethPx": 0,
+          "meanScore": null,
+          "inferS": 3.8,
+          "box": [
+            0,
+            0,
+            1600,
+            1600
+          ]
+        },
+        "heurcrop": {
+          "iou": 0.1752138034508627,
+          "nInstances": 5,
+          "teethPx": 6671,
+          "meanScore": 0.6909493803977966,
+          "inferS": 3.7,
+          "box": [
+            464,
+            720,
+            1136,
+            1200
+          ]
+        },
+        "oracrop": {
+          "iou": 0.1971868680861187,
+          "nInstances": 6,
+          "teethPx": 7766,
+          "meanScore": 0.7591461539268494,
+          "inferS": 3.9,
+          "box": [
+            519,
+            943,
+            1089,
+            1285
+          ]
+        }
       }
     },
     {
       "image": "synthetic-09.jpg",
       "ok": true,
-      "iou": 0.6567320894919635,
-      "teethPx": 8879,
-      "timings": {
-        "preMs": 347.0330238342285,
-        "inferMs": 3727.891683578491,
-        "postMs": 90.43455123901367
+      "iou": 0.05552303704323104,
+      "protocols": {
+        "fullface": {
+          "iou": 0.0,
+          "nInstances": 0,
+          "teethPx": 0,
+          "meanScore": null,
+          "inferS": 3.9,
+          "box": [
+            0,
+            0,
+            1600,
+            1600
+          ]
+        },
+        "heurcrop": {
+          "iou": 0.05552303704323104,
+          "nInstances": 1,
+          "teethPx": 990,
+          "meanScore": 0.5821199417114258,
+          "inferS": 3.7,
+          "box": [
+            464,
+            720,
+            1136,
+            1200
+          ]
+        },
+        "oracrop": {
+          "iou": 0.0,
+          "nInstances": 0,
+          "teethPx": 0,
+          "meanScore": null,
+          "inferS": 3.7,
+          "box": [
+            569,
+            921,
+            1077,
+            1178
+          ]
+        }
       }
     },
     {
       "image": "synthetic-10.jpg",
       "ok": true,
-      "iou": 0.6289161727349704,
-      "teethPx": 17100,
-      "timings": {
-        "preMs": 167.23227500915527,
-        "inferMs": 3850.0216007232666,
-        "postMs": 80.45101165771484
+      "iou": 0.05252808151833865,
+      "protocols": {
+        "fullface": {
+          "iou": 0.0,
+          "nInstances": 0,
+          "teethPx": 0,
+          "meanScore": null,
+          "inferS": 4.0,
+          "box": [
+            0,
+            0,
+            1600,
+            1600
+          ]
+        },
+        "heurcrop": {
+          "iou": 0.05252808151833865,
+          "nInstances": 3,
+          "teethPx": 13951,
+          "meanScore": 0.6726759076118469,
+          "inferS": 4.0,
+          "box": [
+            464,
+            720,
+            1136,
+            1200
+          ]
+        },
+        "oracrop": {
+          "iou": 0.18726314816526482,
+          "nInstances": 5,
+          "teethPx": 4315,
+          "meanScore": 0.8199515342712402,
+          "inferS": 3.9,
+          "box": [
+            529,
+            811,
+            1069,
+            1123
+          ]
+        }
       }
     },
     {
       "image": "synthetic-11.jpg",
       "ok": true,
-      "iou": 0.38229056203605516,
-      "teethPx": 3419,
-      "timings": {
-        "preMs": 180.69696426391602,
-        "inferMs": 3773.160219192505,
-        "postMs": 133.19969177246094
+      "iou": 0.09583450605122432,
+      "protocols": {
+        "fullface": {
+          "iou": 0.0,
+          "nInstances": 0,
+          "teethPx": 0,
+          "meanScore": null,
+          "inferS": 4.2,
+          "box": [
+            0,
+            0,
+            1600,
+            1600
+          ]
+        },
+        "heurcrop": {
+          "iou": 0.09583450605122432,
+          "nInstances": 1,
+          "teethPx": 778,
+          "meanScore": 0.5492317080497742,
+          "inferS": 3.9,
+          "box": [
+            464,
+            720,
+            1136,
+            1200
+          ]
+        },
+        "oracrop": {
+          "iou": 0.09630475103438436,
+          "nInstances": 1,
+          "teethPx": 675,
+          "meanScore": 0.7723219990730286,
+          "inferS": 3.7,
+          "box": [
+            544,
+            904,
+            1062,
+            1138
+          ]
+        }
       }
     },
     {
       "image": "synthetic-12.jpg",
       "ok": true,
-      "iou": 0.653870761356366,
-      "teethPx": 26796,
-      "timings": {
-        "preMs": 250.044584274292,
-        "inferMs": 3455.6479454040527,
-        "postMs": 78.92560958862305
+      "iou": 0.25865486257928116,
+      "protocols": {
+        "fullface": {
+          "iou": 0.0,
+          "nInstances": 0,
+          "teethPx": 0,
+          "meanScore": null,
+          "inferS": 3.7,
+          "box": [
+            0,
+            0,
+            1600,
+            1600
+          ]
+        },
+        "heurcrop": {
+          "iou": 0.25865486257928116,
+          "nInstances": 6,
+          "teethPx": 8028,
+          "meanScore": 0.7647964358329773,
+          "inferS": 3.8,
+          "box": [
+            464,
+            720,
+            1136,
+            1200
+          ]
+        },
+        "oracrop": {
+          "iou": 0.3171565726310252,
+          "nInstances": 11,
+          "teethPx": 9986,
+          "meanScore": 0.8121917843818665,
+          "inferS": 3.9,
+          "box": [
+            519,
+            873,
+            1072,
+            1210
+          ]
+        }
       }
     },
     {
       "image": "synthetic-13.jpg",
       "ok": true,
-      "iou": 0.6656952098346757,
-      "teethPx": 15059,
-      "timings": {
-        "preMs": 265.52796363830566,
-        "inferMs": 2471.390724182129,
-        "postMs": 141.00146293640137
+      "iou": 0.0,
+      "protocols": {
+        "fullface": {
+          "iou": 0.0,
+          "nInstances": 0,
+          "teethPx": 0,
+          "meanScore": null,
+          "inferS": 3.7,
+          "box": [
+            0,
+            0,
+            1600,
+            1600
+          ]
+        },
+        "heurcrop": {
+          "iou": 0.0,
+          "nInstances": 0,
+          "teethPx": 0,
+          "meanScore": null,
+          "inferS": 3.9,
+          "box": [
+            464,
+            720,
+            1136,
+            1200
+          ]
+        },
+        "oracrop": {
+          "iou": 0.31990969552748794,
+          "nInstances": 4,
+          "teethPx": 5256,
+          "meanScore": 0.7864799499511719,
+          "inferS": 3.7,
+          "box": [
+            549,
+            881,
+            1056,
+            1181
+          ]
+        }
       }
     },
     {
       "image": "synthetic-14.jpg",
       "ok": true,
-      "iou": 0.5812096029547553,
-      "teethPx": 16896,
-      "timings": {
-        "preMs": 123.66628646850586,
-        "inferMs": 2254.674196243286,
-        "postMs": 109.45248603820801
+      "iou": 0.1513591319271439,
+      "protocols": {
+        "fullface": {
+          "iou": 0.02212740728192858,
+          "nInstances": 3,
+          "teethPx": 368819,
+          "meanScore": 0.7536538243293762,
+          "inferS": 3.8,
+          "box": [
+            0,
+            0,
+            1600,
+            1600
+          ]
+        },
+        "heurcrop": {
+          "iou": 0.1513591319271439,
+          "nInstances": 2,
+          "teethPx": 3444,
+          "meanScore": 0.6685450077056885,
+          "inferS": 3.7,
+          "box": [
+            464,
+            720,
+            1136,
+            1200
+          ]
+        },
+        "oracrop": {
+          "iou": 0.3544330775788576,
+          "nInstances": 6,
+          "teethPx": 8067,
+          "meanScore": 0.7802773118019104,
+          "inferS": 3.8,
+          "box": [
+            539,
+            891,
+            1074,
+            1168
+          ]
+        }
       }
     },
     {
       "image": "synthetic-15.jpg",
       "ok": true,
-      "iou": 0.5975903614457831,
-      "teethPx": 11442,
-      "timings": {
-        "preMs": 209.8228931427002,
-        "inferMs": 1942.777156829834,
-        "postMs": 81.2997817993164
+      "iou": 0.15387697856141053,
+      "protocols": {
+        "fullface": {
+          "iou": 0.0,
+          "nInstances": 0,
+          "teethPx": 0,
+          "meanScore": null,
+          "inferS": 3.7,
+          "box": [
+            0,
+            0,
+            1600,
+            1600
+          ]
+        },
+        "heurcrop": {
+          "iou": 0.15387697856141053,
+          "nInstances": 1,
+          "teethPx": 1744,
+          "meanScore": 0.7237695455551147,
+          "inferS": 3.8,
+          "box": [
+            464,
+            720,
+            1136,
+            1200
+          ]
+        },
+        "oracrop": {
+          "iou": 0.15600237717908083,
+          "nInstances": 1,
+          "teethPx": 1897,
+          "meanScore": 0.6355401873588562,
+          "inferS": 3.7,
+          "box": [
+            549,
+            913,
+            1047,
+            1163
+          ]
+        }
       }
     },
     {
       "image": "synthetic-16.jpg",
       "ok": true,
-      "iou": 0.6388442468798086,
-      "teethPx": 25273,
-      "timings": {
-        "preMs": 231.35733604431152,
-        "inferMs": 1756.2966346740723,
-        "postMs": 108.99806022644043
+      "iou": 0.2178584008453681,
+      "protocols": {
+        "fullface": {
+          "iou": 0.0,
+          "nInstances": 0,
+          "teethPx": 0,
+          "meanScore": null,
+          "inferS": 3.7,
+          "box": [
+            0,
+            0,
+            1600,
+            1600
+          ]
+        },
+        "heurcrop": {
+          "iou": 0.2178584008453681,
+          "nInstances": 2,
+          "teethPx": 5005,
+          "meanScore": 0.722564697265625,
+          "inferS": 3.8,
+          "box": [
+            464,
+            720,
+            1136,
+            1200
+          ]
+        },
+        "oracrop": {
+          "iou": 0.46227978370835515,
+          "nInstances": 7,
+          "teethPx": 10878,
+          "meanScore": 0.7913007736206055,
+          "inferS": 3.8,
+          "box": [
+            529,
+            871,
+            1072,
+            1188
+          ]
+        }
       }
     },
     {
       "image": "synthetic-17.jpg",
       "ok": true,
-      "iou": 0.4324232829519884,
-      "teethPx": 23406,
-      "timings": {
-        "preMs": 94.30861473083496,
-        "inferMs": 1319.667100906372,
-        "postMs": 79.72836494445801
+      "iou": 0.16258338137198386,
+      "protocols": {
+        "fullface": {
+          "iou": 0.0,
+          "nInstances": 0,
+          "teethPx": 0,
+          "meanScore": null,
+          "inferS": 4.0,
+          "box": [
+            0,
+            0,
+            1600,
+            1600
+          ]
+        },
+        "heurcrop": {
+          "iou": 0.16258338137198386,
+          "nInstances": 6,
+          "teethPx": 7943,
+          "meanScore": 0.7872448563575745,
+          "inferS": 3.7,
+          "box": [
+            464,
+            720,
+            1136,
+            1200
+          ]
+        },
+        "oracrop": {
+          "iou": 0.08744080708256124,
+          "nInstances": 4,
+          "teethPx": 4291,
+          "meanScore": 0.8607913255691528,
+          "inferS": 3.8,
+          "box": [
+            480,
+            752,
+            1100,
+            1135
+          ]
+        }
       }
     },
     {
       "image": "synthetic-18.jpg",
       "ok": true,
-      "iou": 0.5371465533173165,
-      "teethPx": 20917,
-      "timings": {
-        "preMs": 106.30440711975098,
-        "inferMs": 2119.0712451934814,
-        "postMs": 95.20173072814941
+      "iou": 0.150726724256136,
+      "protocols": {
+        "fullface": {
+          "iou": 0.0,
+          "nInstances": 0,
+          "teethPx": 0,
+          "meanScore": null,
+          "inferS": 3.7,
+          "box": [
+            0,
+            0,
+            1600,
+            1600
+          ]
+        },
+        "heurcrop": {
+          "iou": 0.150726724256136,
+          "nInstances": 3,
+          "teethPx": 4581,
+          "meanScore": 0.573291540145874,
+          "inferS": 3.8,
+          "box": [
+            464,
+            720,
+            1136,
+            1200
+          ]
+        },
+        "oracrop": {
+          "iou": 0.12163653925762384,
+          "nInstances": 2,
+          "teethPx": 3526,
+          "meanScore": 0.7876755595207214,
+          "inferS": 3.7,
+          "box": [
+            490,
+            895,
+            1085,
+            1218
+          ]
+        }
       }
     },
     {
       "image": "synthetic-19.jpg",
       "ok": true,
-      "iou": 0.6829651288715616,
-      "teethPx": 13616,
-      "timings": {
-        "preMs": 199.72920417785645,
-        "inferMs": 2564.9051666259766,
-        "postMs": 130.82218170166016
+      "iou": 0.21117976885227144,
+      "protocols": {
+        "fullface": {
+          "iou": 0.0,
+          "nInstances": 0,
+          "teethPx": 0,
+          "meanScore": null,
+          "inferS": 3.7,
+          "box": [
+            0,
+            0,
+            1600,
+            1600
+          ]
+        },
+        "heurcrop": {
+          "iou": 0.21117976885227144,
+          "nInstances": 2,
+          "teethPx": 3704,
+          "meanScore": 0.8538769483566284,
+          "inferS": 3.7,
+          "box": [
+            464,
+            720,
+            1136,
+            1200
+          ]
+        },
+        "oracrop": {
+          "iou": 0.40084653663558883,
+          "nInstances": 4,
+          "teethPx": 7026,
+          "meanScore": 0.7801612615585327,
+          "inferS": 3.8,
+          "box": [
+            670,
+            938,
+            1215,
+            1212
+          ]
+        }
       }
     },
     {
       "image": "synthetic-20.jpg",
       "ok": true,
-      "iou": 0.38886046809054864,
-      "teethPx": 11334,
-      "timings": {
-        "preMs": 221.72832489013672,
-        "inferMs": 2508.4102153778076,
-        "postMs": 63.747406005859375
+      "iou": 0.0,
+      "protocols": {
+        "fullface": {
+          "iou": 0.0,
+          "nInstances": 0,
+          "teethPx": 0,
+          "meanScore": null,
+          "inferS": 3.8,
+          "box": [
+            0,
+            0,
+            1600,
+            1600
+          ]
+        },
+        "heurcrop": {
+          "iou": 0.0,
+          "nInstances": 0,
+          "teethPx": 0,
+          "meanScore": null,
+          "inferS": 3.7,
+          "box": [
+            464,
+            720,
+            1136,
+            1200
+          ]
+        },
+        "oracrop": {
+          "iou": 0.09013605442176871,
+          "nInstances": 3,
+          "teethPx": 1794,
+          "meanScore": 0.6355542540550232,
+          "inferS": 3.7,
+          "box": [
+            480,
+            988,
+            1015,
+            1235
+          ]
+        }
       }
     },
     {
       "image": "synthetic-21.jpg",
       "ok": true,
-      "iou": 0.36792976193347643,
-      "teethPx": 23962,
-      "timings": {
-        "preMs": 125.32997131347656,
-        "inferMs": 2750.535488128662,
-        "postMs": 221.69899940490723
+      "iou": 0.04514971468909936,
+      "protocols": {
+        "fullface": {
+          "iou": 0.0,
+          "nInstances": 0,
+          "teethPx": 0,
+          "meanScore": null,
+          "inferS": 3.7,
+          "box": [
+            0,
+            0,
+            1600,
+            1600
+          ]
+        },
+        "heurcrop": {
+          "iou": 0.04514971468909936,
+          "nInstances": 3,
+          "teethPx": 2782,
+          "meanScore": 0.7971508502960205,
+          "inferS": 3.9,
+          "box": [
+            464,
+            720,
+            1136,
+            1200
+          ]
+        },
+        "oracrop": {
+          "iou": 0.013471471290059505,
+          "nInstances": 1,
+          "teethPx": 802,
+          "meanScore": 0.5649901628494263,
+          "inferS": 3.9,
+          "box": [
+            455,
+            833,
+            1085,
+            1233
+          ]
+        }
       }
     },
     {
       "image": "synthetic-22.jpg",
       "ok": true,
-      "iou": 0.6389067386368504,
-      "teethPx": 17179,
-      "timings": {
-        "preMs": 200.8063793182373,
-        "inferMs": 2644.920825958252,
-        "postMs": 87.75043487548828
+      "iou": 0.10485427750835727,
+      "protocols": {
+        "fullface": {
+          "iou": 0.0,
+          "nInstances": 0,
+          "teethPx": 0,
+          "meanScore": null,
+          "inferS": 3.8,
+          "box": [
+            0,
+            0,
+            1600,
+            1600
+          ]
+        },
+        "heurcrop": {
+          "iou": 0.10485427750835727,
+          "nInstances": 2,
+          "teethPx": 2388,
+          "meanScore": 0.7994171380996704,
+          "inferS": 4.0,
+          "box": [
+            464,
+            720,
+            1136,
+            1200
+          ]
+        },
+        "oracrop": {
+          "iou": 0.07156673114119923,
+          "nInstances": 3,
+          "teethPx": 1636,
+          "meanScore": 0.7062813639640808,
+          "inferS": 3.7,
+          "box": [
+            455,
+            788,
+            1045,
+            1082
+          ]
+        }
       }
     },
     {
       "image": "synthetic-23.jpg",
       "ok": true,
-      "iou": 0.282021151586369,
-      "teethPx": 3023,
-      "timings": {
-        "preMs": 209.43856239318848,
-        "inferMs": 2432.154417037964,
-        "postMs": 50.34661293029785
+      "iou": 0.0,
+      "protocols": {
+        "fullface": {
+          "iou": 0.0,
+          "nInstances": 0,
+          "teethPx": 0,
+          "meanScore": null,
+          "inferS": 4.6,
+          "box": [
+            0,
+            0,
+            1600,
+            1600
+          ]
+        },
+        "heurcrop": {
+          "iou": 0.0,
+          "nInstances": 0,
+          "teethPx": 0,
+          "meanScore": null,
+          "inferS": 4.0,
+          "box": [
+            464,
+            720,
+            1136,
+            1200
+          ]
+        },
+        "oracrop": {
+          "iou": 0.009743010449025698,
+          "nInstances": 1,
+          "teethPx": 355,
+          "meanScore": 0.5488839745521545,
+          "inferS": 4.1,
+          "box": [
+            580,
+            825,
+            1000,
+            1073
+          ]
+        }
       }
     },
     {
       "image": "synthetic-24.jpg",
       "ok": true,
-      "iou": 0.6269202912362292,
-      "teethPx": 19965,
-      "timings": {
-        "preMs": 74.22018051147461,
-        "inferMs": 2178.8687705993652,
-        "postMs": 63.500404357910156
+      "iou": 0.021232762917428143,
+      "protocols": {
+        "fullface": {
+          "iou": 0.0,
+          "nInstances": 0,
+          "teethPx": 0,
+          "meanScore": null,
+          "inferS": 3.7,
+          "box": [
+            0,
+            0,
+            1600,
+            1600
+          ]
+        },
+        "heurcrop": {
+          "iou": 0.021232762917428143,
+          "nInstances": 3,
+          "teethPx": 8020,
+          "meanScore": 0.633385181427002,
+          "inferS": 3.7,
+          "box": [
+            464,
+            720,
+            1136,
+            1200
+          ]
+        },
+        "oracrop": {
+          "iou": 0.10219041048637462,
+          "nInstances": 2,
+          "teethPx": 2848,
+          "meanScore": 0.8029675483703613,
+          "inferS": 3.7,
+          "box": [
+            480,
+            920,
+            1075,
+            1225
+          ]
+        }
       }
     },
     {
       "image": "synthetic-25.jpg",
       "ok": true,
-      "iou": 0.6357299430074529,
-      "teethPx": 17065,
-      "timings": {
-        "preMs": 136.1677646636963,
-        "inferMs": 1951.8308639526367,
-        "postMs": 150.00271797180176
+      "iou": 0.08915341301985577,
+      "protocols": {
+        "fullface": {
+          "iou": 0.03341841557950463,
+          "nInstances": 3,
+          "teethPx": 132795,
+          "meanScore": 0.6462740302085876,
+          "inferS": 3.7,
+          "box": [
+            0,
+            0,
+            1600,
+            1600
+          ]
+        },
+        "heurcrop": {
+          "iou": 0.08915341301985577,
+          "nInstances": 1,
+          "teethPx": 1805,
+          "meanScore": 0.7865264415740967,
+          "inferS": 3.7,
+          "box": [
+            464,
+            720,
+            1136,
+            1200
+          ]
+        },
+        "oracrop": {
+          "iou": 0.14422601995455891,
+          "nInstances": 2,
+          "teethPx": 2920,
+          "meanScore": 0.6664206981658936,
+          "inferS": 3.6,
+          "box": [
+            475,
+            835,
+            1065,
+            1125
+          ]
+        }
       }
     },
     {
       "image": "synthetic-26.jpg",
       "ok": true,
-      "iou": 0.5984227775501844,
-      "teethPx": 15612,
-      "timings": {
-        "preMs": 198.14538955688477,
-        "inferMs": 1891.9427394866943,
-        "postMs": 160.7522964477539
+      "iou": 0.07258938244853738,
+      "protocols": {
+        "fullface": {
+          "iou": 0.0,
+          "nInstances": 0,
+          "teethPx": 0,
+          "meanScore": null,
+          "inferS": 3.6,
+          "box": [
+            0,
+            0,
+            1600,
+            1600
+          ]
+        },
+        "heurcrop": {
+          "iou": 0.07258938244853738,
+          "nInstances": 1,
+          "teethPx": 1228,
+          "meanScore": 0.5209014415740967,
+          "inferS": 3.7,
+          "box": [
+            464,
+            720,
+            1136,
+            1200
+          ]
+        },
+        "oracrop": {
+          "iou": 0.0,
+          "nInstances": 0,
+          "teethPx": 0,
+          "meanScore": null,
+          "inferS": 3.9,
+          "box": [
+            480,
+            985,
+            1035,
+            1258
+          ]
+        }
       }
     },
     {
       "image": "synthetic-27.jpg",
       "ok": true,
-      "iou": 0.3246937837046946,
-      "teethPx": 13064,
-      "timings": {
-        "preMs": 138.3202075958252,
-        "inferMs": 1754.1532516479492,
-        "postMs": 86.2281322479248
+      "iou": 0.06644885914528113,
+      "protocols": {
+        "fullface": {
+          "iou": 0.0,
+          "nInstances": 0,
+          "teethPx": 0,
+          "meanScore": null,
+          "inferS": 3.8,
+          "box": [
+            0,
+            0,
+            1600,
+            1600
+          ]
+        },
+        "heurcrop": {
+          "iou": 0.06644885914528113,
+          "nInstances": 1,
+          "teethPx": 1614,
+          "meanScore": 0.8460285067558289,
+          "inferS": 3.7,
+          "box": [
+            464,
+            720,
+            1136,
+            1200
+          ]
+        },
+        "oracrop": {
+          "iou": 0.15736270368135183,
+          "nInstances": 4,
+          "teethPx": 4389,
+          "meanScore": 0.6657814979553223,
+          "inferS": 3.6,
+          "box": [
+            720,
+            795,
+            1220,
+            1102
+          ]
+        }
       }
     },
     {
       "image": "synthetic-28.jpg",
       "ok": true,
-      "iou": 0.45585580657513264,
-      "teethPx": 22981,
-      "timings": {
-        "preMs": 167.89937019348145,
-        "inferMs": 2315.887928009033,
-        "postMs": 39.75081443786621
+      "iou": 0.10481804202972834,
+      "protocols": {
+        "fullface": {
+          "iou": 0.0,
+          "nInstances": 0,
+          "teethPx": 0,
+          "meanScore": null,
+          "inferS": 4.1,
+          "box": [
+            0,
+            0,
+            1600,
+            1600
+          ]
+        },
+        "heurcrop": {
+          "iou": 0.10481804202972834,
+          "nInstances": 4,
+          "teethPx": 4240,
+          "meanScore": 0.7169334292411804,
+          "inferS": 3.7,
+          "box": [
+            464,
+            720,
+            1136,
+            1200
+          ]
+        },
+        "oracrop": {
+          "iou": 0.07577619663648125,
+          "nInstances": 3,
+          "teethPx": 3015,
+          "meanScore": 0.8303318619728088,
+          "inferS": 3.9,
+          "box": [
+            465,
+            850,
+            1095,
+            1200
+          ]
+        }
       }
     },
     {
       "image": "synthetic-29.jpg",
       "ok": true,
-      "iou": 0.37360027146250424,
-      "teethPx": 1798,
-      "timings": {
-        "preMs": 143.73159408569336,
-        "inferMs": 2612.8323078155518,
-        "postMs": 76.90596580505371
+      "iou": 0.20187601957585644,
+      "protocols": {
+        "fullface": {
+          "iou": 0.0,
+          "nInstances": 0,
+          "teethPx": 0,
+          "meanScore": null,
+          "inferS": 3.9,
+          "box": [
+            0,
+            0,
+            1600,
+            1600
+          ]
+        },
+        "heurcrop": {
+          "iou": 0.20187601957585644,
+          "nInstances": 1,
+          "teethPx": 697,
+          "meanScore": 0.7510070204734802,
+          "inferS": 3.8,
+          "box": [
+            464,
+            720,
+            1136,
+            1200
+          ]
+        },
+        "oracrop": {
+          "iou": 0.0,
+          "nInstances": 0,
+          "teethPx": 0,
+          "meanScore": null,
+          "inferS": 4.0,
+          "box": [
+            625,
+            918,
+            980,
+            1142
+          ]
+        }
       }
     },
     {
       "image": "synthetic-30.jpg",
       "ok": true,
-      "iou": 0.2742712472309153,
-      "teethPx": 17205,
-      "timings": {
-        "preMs": 167.0527458190918,
-        "inferMs": 3006.38747215271,
-        "postMs": 197.6940631866455
+      "iou": 0.10760428202288667,
+      "protocols": {
+        "fullface": {
+          "iou": 0.0,
+          "nInstances": 0,
+          "teethPx": 0,
+          "meanScore": null,
+          "inferS": 4.4,
+          "box": [
+            0,
+            0,
+            1600,
+            1600
+          ]
+        },
+        "heurcrop": {
+          "iou": 0.10760428202288667,
+          "nInstances": 4,
+          "teethPx": 4970,
+          "meanScore": 0.8183823823928833,
+          "inferS": 3.9,
+          "box": [
+            464,
+            720,
+            1136,
+            1200
+          ]
+        },
+        "oracrop": {
+          "iou": 0.1881810561609388,
+          "nInstances": 8,
+          "teethPx": 12151,
+          "meanScore": 0.8696969747543335,
+          "inferS": 3.7,
+          "box": [
+            715,
+            958,
+            1225,
+            1263
+          ]
+        }
       }
     },
     {
       "image": "synthetic-31.jpg",
       "ok": true,
-      "iou": 0.6120511374318481,
-      "teethPx": 7608,
-      "timings": {
-        "preMs": 204.18810844421387,
-        "inferMs": 3824.0628242492676,
-        "postMs": 201.47061347961426
+      "iou": 0.0,
+      "protocols": {
+        "fullface": {
+          "iou": 0.0,
+          "nInstances": 0,
+          "teethPx": 0,
+          "meanScore": null,
+          "inferS": 3.8,
+          "box": [
+            0,
+            0,
+            1600,
+            1600
+          ]
+        },
+        "heurcrop": {
+          "iou": 0.0,
+          "nInstances": 0,
+          "teethPx": 0,
+          "meanScore": null,
+          "inferS": 3.9,
+          "box": [
+            464,
+            720,
+            1136,
+            1200
+          ]
+        },
+        "oracrop": {
+          "iou": 0.0,
+          "nInstances": 0,
+          "teethPx": 0,
+          "meanScore": null,
+          "inferS": 3.9,
+          "box": [
+            500,
+            875,
+            1015,
+            1121
+          ]
+        }
       }
     },
     {
       "image": "synthetic-32.jpg",
       "ok": true,
-      "iou": 0.4033750823994726,
-      "teethPx": 24368,
-      "timings": {
-        "preMs": 228.7900447845459,
-        "inferMs": 3604.384660720825,
-        "postMs": 100.83389282226562
+      "iou": 0.15258846206801596,
+      "protocols": {
+        "fullface": {
+          "iou": 0.0,
+          "nInstances": 0,
+          "teethPx": 0,
+          "meanScore": null,
+          "inferS": 3.8,
+          "box": [
+            0,
+            0,
+            1600,
+            1600
+          ]
+        },
+        "heurcrop": {
+          "iou": 0.15258846206801596,
+          "nInstances": 3,
+          "teethPx": 4630,
+          "meanScore": 0.6266118884086609,
+          "inferS": 3.7,
+          "box": [
+            464,
+            720,
+            1136,
+            1200
+          ]
+        },
+        "oracrop": {
+          "iou": 0.103683879093199,
+          "nInstances": 6,
+          "teethPx": 6198,
+          "meanScore": 0.7585530281066895,
+          "inferS": 3.9,
+          "box": [
+            445,
+            900,
+            1075,
+            1303
+          ]
+        }
       }
     }
   ],

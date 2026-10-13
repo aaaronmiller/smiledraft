@@ -1,6 +1,7 @@
 # SmileDraft gitignore — privacy: real photos and model binaries never enter git
 eval/images/
 eval/models/
+eval/overlays-tlnm/
 tests/fixtures/private/
 node_modules/
 spike/node_modules/
