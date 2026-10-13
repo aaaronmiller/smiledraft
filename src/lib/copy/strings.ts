@@ -126,10 +126,53 @@ export const captureScreen = {
 	hint: 'Pick a smiling photo from your files. It stays on this device.',
 	chooseFile: 'Choose a photo',
 	dropHint: 'Or drop a photo here',
+	back: 'Back to start'
+} as const;
+
+/** WP-11: live camera capture copy (SPEC-003/004/005/006/008). */
+export const cameraView = {
+	promptTitle: 'Allow camera access',
+	promptDetail:
+		'SmileDraft uses your camera to take your photo. The preview stays on this device and is never uploaded.',
+	enableCamera: 'Enable camera',
+	deniedTitle: 'Camera access is off',
+	deniedDetail:
+		'Your browser is blocking the camera for this site. Open your browser settings, allow the camera for this site, then try again.',
+	noCameraTitle: 'No camera found',
+	noCameraDetail:
+		'This device does not have a camera we can use. You can choose a photo from your files instead.',
+	failedTitle: 'The camera could not start',
+	failedDetail:
+		'Something stopped the camera from starting. Try again, or choose a photo from your files instead.',
+	tryAgain: 'Try again',
+	uploadInstead: 'Upload instead',
 	back: 'Back to start',
-	cameraNotReadyTitle: 'Camera is not ready yet',
-	cameraNotReadyDetail:
-		'In this early version, please choose a photo from your files instead. Camera capture is coming soon.'
+	shutter: 'Take photo',
+	autoCapture: 'Auto capture',
+	autoCaptureHint: 'Takes the photo by itself when the guidance turns green.',
+	cancelCountdown: 'Cancel',
+	framingGuideLabel: 'Face guide. Center your face inside the oval.',
+	starting: 'Starting the camera.',
+	videoLabel: 'Camera preview'
+} as const;
+
+/**
+ * WP-11: live guidance instructions (SPEC-004). One plain-language
+ * instruction per failing capture condition, plus the ready state shown
+ * when all evaluated conditions pass. Sentence case, no banned terms,
+ * no em dashes.
+ */
+export const captureGuidance = {
+	noFace: 'Move your face into the frame.',
+	headTurned: 'Face the camera straight on.',
+	mouthClosed: 'Smile so your teeth show.',
+	mouthTooSmall: 'Move a little closer.',
+	multipleFaces: 'Make sure only your face is in the frame.',
+	tooDark: 'Find brighter light.',
+	tooBright: 'Move out of harsh light.',
+	tooBlurry: 'Hold still.',
+	centerFace: 'Center your face in the guide.',
+	ready: 'Looking good. Hold still for the photo.'
 } as const;
 
 export const loadingScreen = {

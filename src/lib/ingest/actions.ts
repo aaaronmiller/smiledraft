@@ -18,15 +18,22 @@ function viewportLongEdge(): number {
 	return Math.max(window.innerWidth, window.innerHeight);
 }
 
-/** Accept one file from the picker or drop zone and run ingest. */
-export async function acceptPhoto(file: File, source: IngestSource): Promise<void> {
+/** Accept one file from the picker, the drop zone or the camera. */
+export async function acceptPhoto(
+	file: File,
+	source: IngestSource,
+	opts?: { frontCamera?: boolean }
+): Promise<void> {
 	clearPhoto();
 	appState.go('loading');
 	try {
 		const ingested = await ingestPhoto(file, {
 			source,
 			viewportLongEdge: viewportLongEdge(),
-			devicePixelRatio: window.devicePixelRatio || 1
+			devicePixelRatio: window.devicePixelRatio || 1,
+			// WP-11: the capture path reports the front camera so SPEC-104
+			// asks once instead of guessing about mirroring.
+			frontCamera: opts?.frontCamera
 		});
 		photo.set(ingested);
 		if (ingested.mirrored === null) {

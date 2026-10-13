@@ -37,4 +37,10 @@ SmileDraft is a complete specification pack in STRATA 2.1 form. Phase 1 build is
 
 ## Next
 
-WP-01, WP-02, WP-03, WP-04, WP-05, WP-06 merged (all 2026-10-13). WP-07 renderer complete on `feature/wp-07-renderer`, awaiting coordinator merge (base 4ffd954). Work queue: WP-08..WP-12 → WP-13, WP-14 → WP-15 → stretch goals in owner order. HALT only on quota or owner stop.
+WP-01, WP-02, WP-03, WP-04, WP-05, WP-06 merged (all 2026-10-13). WP-07 renderer complete on `feature/wp-07-renderer`, awaiting coordinator merge (base 4ffd954). WP-11 capture complete on `feature/wp-11-capture`, awaiting coordinator merge (base 024d2f3): live camera view with framing guide, WP-05-derived guidance rules, 3 s countdown + manual shutter, unmirrored stills into WP-04 ingest, permission flows per SPEC-008; 39/39 new unit + 6/6 Playwright (Chromium/Firefox) green, `bun run check` green. Work queue: WP-08..WP-12 → WP-13, WP-14 → WP-15 → stretch goals in owner order. HALT only on quota or owner stop.
+
+## Watch items for the coordinator
+
+- Pre-existing flake (decision 0069): `ingest.spec.ts` "SPEC-001 synthetic-face.png ingests and displays" fails on the pristine base too — the analysing screen races to the error screen (no vision weights on CI/VM) before the test samples the canvas. Not caused by WP-11.
+- OI-6 open: auto-capture stays off when the face detector is unavailable (proposed: acceptable).
+- This VM's Chromium cannot open its fake media device (decision 0067); WP-11's capture e2e uses a canvas-driven fake stream instead and runs on Chromium + Firefox via `playwright.config.wp11.ts` (port 5182).
