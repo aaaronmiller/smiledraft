@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 /**
- * `bun run trace`: dependency provenance trace. Writes eval/trace.json with
+ * `bun run trace:deps`: dependency provenance trace. Writes eval/trace.json with
  * the pinned version of every dependency and devDependency, so a later audit
  * can reproduce exactly what shipped.
  */

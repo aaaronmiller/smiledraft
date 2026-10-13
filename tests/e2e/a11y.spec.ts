@@ -44,6 +44,8 @@ test('SPEC-242 body text is at least 17 CSS px by default', async ({ page }) => 
 test('SPEC-243 reduced motion makes transitions near-instant', async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: 'reduce' });
 	await page.goto('/');
+	// Wait for hydration: the evaluate below runs against the live DOM.
+	await page.locator('.btn').first().waitFor();
 	const duration = await page.evaluate(
 		() =>
 			parseFloat(getComputedStyle(document.querySelector('.btn') as Element).transitionDuration) *

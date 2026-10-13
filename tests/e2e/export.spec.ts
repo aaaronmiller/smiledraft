@@ -189,9 +189,17 @@ test.describe('SPEC-051 print legibility', () => {
 test.describe('SPEC-220 privacy', () => {
 	test('SPEC-220 the export flow makes no off-device network requests', async ({ page }) => {
 		const offDevice: string[] = [];
+		// Port-agnostic (decision 0090): only http(s) requests to a
+		// non-local host count as off-device; data:/blob: never leave.
 		await page.route('**/*', (route) => {
 			const url = new URL(route.request().url());
-			if (url.origin !== 'http://127.0.0.1:5184') offDevice.push(route.request().url());
+			if (
+				(url.protocol === 'http:' || url.protocol === 'https:') &&
+				url.hostname !== '127.0.0.1' &&
+				url.hostname !== 'localhost'
+			) {
+				offDevice.push(route.request().url());
+			}
 			return route.continue();
 		});
 		await gotoHarness(page);

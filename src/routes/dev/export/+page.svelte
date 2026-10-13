@@ -128,6 +128,76 @@
 		return btoa(s);
 	}
 
+	/**
+	 * Uniformly scaled copy of the harness inputs (WP-15, SPEC-205): the
+	 * upright bitmap is drawn up to ROI*k, and every geometric field
+	 * (roiTransform, analysis size, gum curve, divisions, matte fields) is
+	 * scaled by k, so a multi-megapixel export runs the honest tiled path
+	 * (tile count and JPEG encode both scale with output area).
+	 */
+	async function scaledInputs(k: number): Promise<{
+		upright: ImageBitmap;
+		vision: ExportVision;
+		segment: ExportSegment;
+		width: number;
+		height: number;
+	}> {
+		if (!upright || !vision || !segment) throw new Error('not ready');
+		const w = Math.round(ROI * k);
+		const h = Math.round(ROI * k);
+		const c = document.createElement('canvas');
+		c.width = w;
+		c.height = h;
+		const ctx = c.getContext('2d');
+		if (!ctx) throw new Error('no 2d context');
+		ctx.drawImage(upright, 0, 0, w, h);
+		const big = await createImageBitmap(c);
+		const up = (field: Uint8Array): Uint8Array => {
+			const out = new Uint8Array(w * h);
+			for (let y = 0; y < h; y++) {
+				const sy = Math.min(ROI - 1, Math.floor(y / k));
+				for (let x = 0; x < w; x++) {
+					out[y * w + x] = field[sy * ROI + Math.min(ROI - 1, Math.floor(x / k))]!;
+				}
+			}
+			return out;
+		};
+		const g = vision.arches.gumUpper;
+		const scaledVision: ExportVision = {
+			...vision,
+			roiW: w,
+			roiH: h,
+			analysisW: w,
+			analysisH: h,
+			roiTransform: {
+				cx: vision.roiTransform.cx * k,
+				cy: vision.roiTransform.cy * k,
+				roll: 0,
+				scale: 1,
+				size: w
+			},
+			mOpen: up(vision.mOpen),
+			arches: {
+				...vision.arches,
+				// y = a x^2 + b x + c under x' = kx, y' = ky.
+				gumUpper: g ? { a: g.a / k, b: g.b, c: g.c * k } : g,
+				midX: vision.arches.midX * k,
+				mouthW: vision.arches.mouthW * k
+			},
+			divisions: {
+				upper: vision.divisions.upper.map((d) => d * k),
+				lower: vision.divisions.lower.map((d) => d * k)
+			}
+		};
+		return {
+			upright: big,
+			vision: scaledVision,
+			segment: { width: w, height: h, alpha: up(segment.alpha) },
+			width: w,
+			height: h
+		};
+	}
+
 	onMount(async () => {
 		try {
 			await buildInputs();
@@ -150,14 +220,20 @@
 				s: number,
 				g: number,
 				format: ExportFormat,
-				tileSize?: number
+				tileSize?: number,
+				/** WP-15 (SPEC-205): uniform input scale, e.g. 7.217 for ~12 MP. */
+				photoScale?: number
 			): Promise<{ width: number; height: number; downscaled: boolean; renderCapped: boolean }> {
 				if (!client || !upright || !vision || !segment) throw new Error('not ready');
+				const inputs =
+					photoScale && photoScale > 1
+						? await scaledInputs(photoScale)
+						: { upright, vision, segment, width: ROI, height: ROI };
 				const res = await client.exportPhoto({
 					photoId: 'test-photo',
-					upright,
-					vision,
-					segment,
+					upright: inputs.upright,
+					vision: inputs.vision,
+					segment: inputs.segment,
 					params: { w, s, g },
 					format,
 					tileSize

@@ -38,6 +38,7 @@ export default ts.config(
 			'playwright.config.wp11.ts',
 			'playwright.config.wp09.ts',
 			'playwright.config.wp14.ts',
+			'playwright.config.wp15.ts',
 			'scripts/**/*.ts',
 			'tests/**/*.ts'
 		],

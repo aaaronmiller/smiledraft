@@ -192,6 +192,21 @@
 			stageDiffVsEdited(): number {
 				return diffCount(stageData().data, expectedEdited().data);
 			},
+			/**
+			 * Checksum of the stage canvas (every 13th sample, RGB only):
+			 * lets a test prove a dial change on the real AdjustScreen
+			 * actually repainted the stage (WP-15 coverage for the WP-09
+			 * pre-merge canvas-context bug, which silently no-op'd
+			 * compositing and which /dev/render never exercised).
+			 */
+			stageChecksum(): number {
+				const d = stageData().data;
+				let sum = 0;
+				for (let i = 0; i < d.length; i += 13 * 4) {
+					sum = (sum + d[i]! + d[i + 1]! + d[i + 2]!) % 1000000007;
+				}
+				return sum;
+			},
 			/** Mouth region in preview coordinates (SPEC-042). */
 			mouthBox(): Box {
 				if (!scene) throw new Error('harness not ready');
