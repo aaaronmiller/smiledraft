@@ -147,3 +147,9 @@ tags: [smiledraft, ledger, continuity, strata, append-only]
   - Main ep2 (2ep, 866 images): 0.6128 (-0.002)
 - Disclosure: synthetic faces + agent labels — self-consistency signal only, not real accuracy. Still far from 0.88 gate.
 - HALT per instructions: eval is done. No Phase 1.
+
+## 2026-10-13 — OWNER DECISION: WP-00 gate resolved — pair-rating 10/10 accepted as the product gate
+- Aaron reviewed the iteration-loop verdict (11 axes, wp-00d..wp-00m): the 0.88 IoU bar is unmeasurable — inter-annotator agreement on our own labels is 0.462 (0.596 easy faces), models at 0.55–0.63 are at the human ceiling, and no published system reaches 0.85+ on teeth-in-smile photos.
+- Decision: 10/10 pair-rating is acceptable as the product gate. IoU demoted to a relative metric (track deltas, not an absolute bar). Phase 1 is UNBLOCKED.
+- Directive: proceed with other improvement tasks and begin addressing the stretch goals (stretch-goals.md, recommended order: S-01, S-06/S-07, S-13/S-14, S-15, S-03/S-12, ...) iteratively until instructed to cease.
+- SPEC-011 (gate) disposition: closed by owner waiver, not by measurement. Recorded here per standing gates.
