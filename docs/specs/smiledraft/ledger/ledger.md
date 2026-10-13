@@ -55,3 +55,11 @@ tags: [smiledraft, ledger, continuity, strata, append-only]
 - Why: confirm entry 0007 did not lose content or leak implementation into the human layer.
 - Effect: two compound requirements were split into single-behaviour clauses (SPEC-039 from the old FR-033, SPEC-054 from the old FR-051), so the clause count is 84 rather than 82.
 - Outcome: passed. No behaviour has been measured; the held-out evaluations have not been run against any built software.
+
+## 2026-10-13 — ROUND 2 kickoff: Phase 1 unblocked, iteration coordinator dispatched
+- Decision 0022: owner accepted 10/10 pair-rating as the product gate (SPEC-011 closed by waiver); IoU is now a relative metric. Phase 1 per tasks.md is UNBLOCKED. Owner directive: proceed with improvement tasks and stretch goals iteratively until instructed to cease.
+- Decision 0023 (branch strategy): `master` stays untouched until owner says otherwise. New integration branch `phase-1` created from master (9a1a259); all Phase 1 WP branches merge into `phase-1`, never master. Per-AGENTS.md parallel-work rule: one WP per agent, each in its own git worktree + dev-server port; shared contracts (src/lib/types.ts, tokens) change only via dedicated reviewed PR before dependants merge.
+- Decision 0024 (first wave): WP-01 (app shell + tokens + repo automation) and WP-03 (colour math, pure, no deps) dispatched in parallel per tasks.md lane guidance {WP-01, WP-03} -> {WP-02, WP-04} -> {WP-05, WP-06}. WP-02/WP-04 held until WP-01's tokens/types land on phase-1.
+- Work queue after first wave: WP-02, WP-04; then WP-05, WP-06; then WP-07; then WP-08..WP-12; WP-13, WP-14; WP-15; stretch goals in owner order (S-01, S-06/S-07, S-13/S-14 flagged for provider+budget before implementation, S-15, S-03/S-12; S-19/S-18 only if clinic opportunity validated — not an agent call).
+- Improvement carry-overs from WP-00 loop: wp-00k CV domain-adaptation recipe (0.5834 held-out, parked — integrate only with product value); 32-face extended eval (adopted); 0.6312 finetuned checkpoint as S-16 optional upgrade path.
+- Standing: iteration coordinator round 2 active; checkpoints to owner after each WP. HALT only on quota or owner stop; blockers pivot, never idle.
