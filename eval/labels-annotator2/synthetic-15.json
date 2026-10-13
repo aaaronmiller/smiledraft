@@ -1,0 +1,93 @@
+{
+  "image": "synthetic-15.jpg",
+  "width": 1600,
+  "height": 1600,
+  "synthetic": true,
+  "labelledBy": "agent (Muse subagent): second independent annotator; traced by eye from coordinate-grid mouth crops; did not view eval/labels/ before tracing",
+  "teeth": [
+    {
+      "arch": "upper",
+      "points": [
+        [
+          645,
+          1015
+        ],
+        [
+          700,
+          1005
+        ],
+        [
+          760,
+          1000
+        ],
+        [
+          820,
+          1000
+        ],
+        [
+          880,
+          1008
+        ],
+        [
+          925,
+          1020
+        ],
+        [
+          905,
+          1035
+        ],
+        [
+          860,
+          1058
+        ],
+        [
+          800,
+          1068
+        ],
+        [
+          745,
+          1068
+        ],
+        [
+          690,
+          1058
+        ],
+        [
+          655,
+          1040
+        ]
+      ]
+    },
+    {
+      "arch": "lower",
+      "points": [
+        [
+          742,
+          1074
+        ],
+        [
+          790,
+          1074
+        ],
+        [
+          838,
+          1076
+        ],
+        [
+          820,
+          1084
+        ],
+        [
+          770,
+          1085
+        ],
+        [
+          745,
+          1080
+        ]
+      ]
+    }
+  ],
+  "notes": "Synthetic faces; agent-produced labels = self-consistency signal only, NOT a real accuracy claim. See spike/eval/inter-annotator-agreement-wp00m.py for the comparison.",
+  "annotator2Convention": "annotator-2 (independent): traced by eye from coordinate-grid mouth crops (40px/20px absolute-1600-space grid, no access to the original labels). Convention: visible enamel band only (no gums, lips, tongue, mouth shadow); braces brackets treated as part of the tooth band (band outer boundary, not enamel-only notches); back molars included only where enamel is distinguishable from shadow; slivers traced as visible; bite edge = lowest visible enamel pixel."
+}
