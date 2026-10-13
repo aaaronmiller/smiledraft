@@ -571,3 +571,42 @@ export const compareScreen = {
 	historyCurrent: 'Current',
 	goBackToStep: 'Go back to this step'
 } as const;
+
+/**
+ * WP-14: saved-work section on the start screen (SPEC-091, SPEC-094,
+ * SPEC-212). Sentence case, no banned terms, no em dashes.
+ */
+export const storage = {
+	sectionHeading: 'Your saved work',
+	restoreTitle: 'Pick up where you left off',
+	restoreDetail: 'Your last photo, outline and settings are saved on this device.',
+	restoreWhen: 'Saved {when}.',
+	continue: 'Continue with my last photo',
+	startFresh: 'Start fresh',
+	keepLabel: "Don't keep my photo on this device",
+	keepDetail:
+		'When this is on, nothing is kept after you close this tab. Use it on a shared computer.',
+	delete: 'Delete all my stored data',
+	deleteTitle: 'Delete everything stored on this device?',
+	deleteDetail:
+		'This removes your saved photo, outline and settings from this device. This cannot be undone.',
+	confirmDelete: 'Yes, delete everything',
+	cancel: 'Keep my data',
+	deleted: 'All stored data is deleted.',
+	newerVersionTitle: 'Saved data is from a newer version',
+	newerVersionDetail:
+		'Your saved work was stored by a newer version of this app and cannot be opened here. You can clear it and start fresh.',
+	clearAndStartFresh: 'Clear it and start fresh'
+} as const;
+
+/**
+ * WP-14: large-download consent dialog (SPEC-095). Sentence case, no
+ * banned terms, no em dashes. {size} is replaced with e.g. "114 MB".
+ */
+export const downloadConsent = {
+	title: 'Large download',
+	detail:
+		'Your connection looks like it saves data or charges for what you use. The sharper teeth outline needs a one-time download of {size}. You can continue without it and the app still works.',
+	downloadNow: 'Download now',
+	continueWithout: 'Continue without it'
+} as const;

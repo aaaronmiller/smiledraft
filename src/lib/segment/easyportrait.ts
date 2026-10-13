@@ -22,6 +22,12 @@
 export const MODEL_CARD = {
 	fileName: 'easyportrait-fpn-fp-512.onnx',
 	sha256: 'cc5e9ce11c8e51b00b2975ba24c560b82d298d428b8c4ee4d15e9d005d567d15',
+	/**
+	 * Declared download size in bytes, for the SPEC-095 large-download
+	 * prompt (WP-14). The worker verifies the SHA-256 pin after download;
+	 * this figure only feeds the "about N MB" copy.
+	 */
+	byteSize: 114_000_000,
 	/** Square input the weights expect. */
 	inputSize: 512,
 	/** Number of face-parsing classes. */

@@ -17,6 +17,8 @@ import { appState } from '$lib/stores/appState';
 import { resetSegment, segmentError, segmentResult } from '$lib/stores/segment';
 import { resetOutline } from '$lib/stores/outline';
 import { runSegmentation } from '$lib/segment/run';
+import { MODEL_CARD } from '$lib/segment/easyportrait';
+import { ensureDownloadConsent } from '$lib/persist/consent';
 import {
 	analysedPhotoId,
 	resetVision,
@@ -46,10 +48,21 @@ export async function analysePhoto(photo: IngestedPhoto): Promise<void> {
 		visionProgress.set(null);
 		// WP-07: segment the teeth outline for the renderer (SPEC-011).
 		// A worker failure is recorded but does not block review.
+		//
+		// WP-14 (SPEC-095): the outline weights are a >10 MB optional
+		// download, so on a data-saving or metered connection the user is
+		// shown the size and asked first. Declining skips the refined
+		// outline; review still works on the smaller (seed) path.
 		try {
-			visionProgress.set({ stage: 'Finding the teeth outline', fraction: 0.9 });
-			const segmented = await runSegmentation(photo, result);
-			segmentResult.set(segmented);
+			const approved = await ensureDownloadConsent({
+				label: 'sharper teeth outline',
+				sizeBytes: MODEL_CARD.byteSize
+			});
+			if (approved) {
+				visionProgress.set({ stage: 'Finding the teeth outline', fraction: 0.9 });
+				const segmented = await runSegmentation(photo, result);
+				segmentResult.set(segmented);
+			}
 		} catch (error) {
 			segmentError.set(error instanceof Error ? error.message : 'Segmentation failed');
 		} finally {

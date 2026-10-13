@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { goodPhotoTips, startScreen } from '$lib/copy/strings';
+	import StorageSection from '$lib/components/StorageSection.svelte';
 
 	let {
 		onChoosePhoto,
@@ -93,5 +94,6 @@
 				</li>
 			{/each}
 		</ul>
+		<StorageSection />
 	</div>
 </section>
