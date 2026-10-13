@@ -8,6 +8,8 @@
 	import CaptureScreen from '$lib/components/CaptureScreen.svelte';
 	import LoadingScreen from '$lib/components/LoadingScreen.svelte';
 	import AnalysingScreen from '$lib/components/AnalysingScreen.svelte';
+	import ReviewScreen from '$lib/components/ReviewScreen.svelte';
+	import AdjustScreen from '$lib/components/AdjustScreen.svelte';
 	import ErrorScreen from '$lib/components/ErrorScreen.svelte';
 	import { appState } from '$lib/stores/appState';
 
@@ -34,10 +36,14 @@
 		<LoadingScreen />
 	{:else if $appState === 'analysing'}
 		<AnalysingScreen />
+	{:else if $appState === 'review'}
+		<ReviewScreen />
+	{:else if $appState === 'adjust'}
+		<AdjustScreen />
 	{:else if $appState === 'error'}
 		<ErrorScreen />
 	{:else}
-		<!-- review / adjust / export belong to later work packages. -->
+		<!-- export belongs to a later work package. -->
 		<section class="future-wrap" data-testid="future-screen">
 			<p>This step is built by a later work package.</p>
 		</section>
