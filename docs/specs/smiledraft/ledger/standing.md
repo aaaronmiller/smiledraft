@@ -10,7 +10,7 @@ tags: [smiledraft, standing, continuity, strata]
 
 ## Where this is
 
-SmileDraft is a complete specification pack in STRATA 2.1 form. Phase 1 build is underway on branch `phase-1` (master untouched per decision 0023): WP-00 feasibility is closed by owner waiver (decision 0022, SPEC-011), WP-03 colour math is merged (2026-10-13, SPEC-031/SPEC-070), WP-01 app shell is merged (2026-10-13, SPEC-090/093/100/102/210/220/231/240/242/243), WP-04 ingest is built and verified on branch `feature/wp-04-ingest` (2026-10-13, SPEC-001/002/007/104), awaiting coordinator merge, and WP-06 segment worker is built and verified on branch `feature/wp-06-segment` (2026-10-13, SPEC-011/014/220), awaiting coordinator merge. WP-05 vision runs in parallel.
+SmileDraft is a complete specification pack in STRATA 2.1 form. Phase 1 build is underway on branch `phase-1` (master untouched per decision 0023): WP-00 feasibility is closed by owner waiver (decision 0022, SPEC-011). Merged: WP-03 colour math (SPEC-031/SPEC-070), WP-01 app shell (SPEC-090/093/100/102/210/220/231/240/242/243), WP-04 ingest (SPEC-001/002/007/104), WP-06 segment worker (SPEC-011/014/220), WP-02 dial component (SPEC-035/036/241) — all 2026-10-13. WP-05 vision runs in parallel.
 
 ## Last decisions that matter
 
@@ -24,6 +24,7 @@ SmileDraft is a complete specification pack in STRATA 2.1 form. Phase 1 build is
 
 - 0038-0043 (WP-06 decisions): segment worker ships the measured EasyPortrait weights path (OI-4 opened: imaging-pipeline.md section 5 names SAM 2.1 tiny; proposed resolution is re-deriving section 5 around the weights-first path, fusion tiers unchanged). Pinned revision `easyportrait-fpn-fp-512@cc5e9ce1` (SHA-256 verified at load; file git-ignored, never committed). Deps: `onnxruntime-web@1.18.0` runtime (1.19+ are threaded-WASM-only), `onnxruntime-node@1.18.0` dev for the eval harness. Provider probing webgpu -> wasm; dev server sends COOP/COEP (production must too); dev port 5177 for this worktree. Input boundary coded against pipeline section 5 (VisionSeed), not WP-05's unfinished code; `vision: null` fallback defined. Whole-image weights path (as measured); ROI-crop-first is a follow-up experiment.
 - 0044-0046 (WP-06 outcome): `src/lib/segment/` (types, pinned card + shared preprocess, fusion tiers, guided-filter matte, session, worker, client, README) + `bun run eval:segment` + Chromium worker e2e via `/selftest-segment` harness. Check green; 124/124 unit; 37/37 Chromium + 72/72 Firefox/WebKit e2e. Measured: mean IoU **0.5374** on 32 faces (delta **-0.0776** vs 0.615 baseline; weights-only path — fusion re-measure pending WP-05 seed). Decode latency mean **1749 ms/image** CPU (onnxruntime-node, 2 vCPU); browser WASM 13.8 s run on 320x240 synthetic. The <150 ms WebGPU target is unmeasurable on this VM (no GPU) — real-device follow-up recorded. SPEC-220 holds (same-origin weights, SHA pin, zero off-device requests in e2e). Branch `feature/wp-06-segment` ready for coordinator merge (base f968340).
+- 0047/0048/0049 (WP-02): Dial.svelte per the design.md 4.11 contract (270-degree SVG rotary, ticks every 10%, role slider with aria name/value, pointer-angle drag, Shift/600 ms-touch-long-press fine mode, wheel, Arrow 1% / PageUp/Down 10% / Home neutral / End max, value bubble, haptic on the neutral detent, one gesture commits one undo entry via onCommit). Label tables from the mockup in src/lib/copy/strings.ts; OI-5 records the SPEC-035 "Natural" vs mockup "Original" mismatch (mockup adopted). New test-only devDependency @testing-library/svelte (justified in ledger); /dev/dial dev-only bench route for AT/visual verification. 22/22 new component tests + 3 e2e per browser (a11y tree, keyboard e2e, axe) green on Chromium and Firefox; `bun run check` green; screenshots verified dark/light at 360/1280 px. WebKit unrunnable (missing system lib, apt mirrors down — environmental). Merged into phase-1 by coordinator (agent's 0030/0031/0032 renumbered; agent's OI-4 renumbered to OI-5).
 
 ## Not yet decided
 
@@ -33,7 +34,7 @@ SmileDraft is a complete specification pack in STRATA 2.1 form. Phase 1 build is
 
 ## Next
 
-WP-01, WP-03 merged; WP-04 and WP-06 built and awaiting coordinator merge. WP-02 (dial component) and WP-05 (vision) run in parallel. Work queue: WP-07 → WP-08..WP-12 → WP-13, WP-14 → WP-15 → stretch goals in owner order. HALT only on quota or owner stop.
+WP-01, WP-02, WP-03, WP-04, WP-06 merged. WP-05 (vision) in flight — WP-07 renderer dispatches when it lands. Work queue: WP-07 → WP-08..WP-12 → WP-13, WP-14 → WP-15 → stretch goals in owner order. HALT only on quota or owner stop.
 
 ## Substrate note
 
