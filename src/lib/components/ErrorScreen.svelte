@@ -14,12 +14,17 @@
 		visionError
 	} from '$lib/copy/strings';
 	import { appState } from '$lib/stores/appState';
-	import { clearPhoto, ingestFailure } from '$lib/stores/photo';
+	import { clearPhoto, ingestFailure, photo } from '$lib/stores/photo';
 	import { resetVision, visionBlocked, visionError as visionErrorStore } from '$lib/stores/vision';
+	import { manualMarkActive } from '$lib/stores/outline';
+	import ManualMarkScreen from './ManualMarkScreen.svelte';
 
 	const failure = $derived($ingestFailure);
 	const blocked = $derived($visionBlocked);
 	const failed = $derived($visionErrorStore);
+	const marking = $derived($manualMarkActive);
+	/** SPEC-017: manual marking is offered whenever a photo exists to mark. */
+	const canMark = $derived($photo !== null);
 
 	const copy = $derived(() => {
 		const blockGate = blocked?.find((g) => g.severity === 'block');
@@ -37,29 +42,43 @@
 		clearPhoto();
 		appState.go('capture');
 	}
+
+	/** SPEC-017: the second recovery action (mark the teeth by hand). */
+	function markMyTeeth(): void {
+		manualMarkActive.set(true);
+	}
 </script>
 
-<section class="error-wrap" data-testid="error-screen">
-	<div class="error">
-		<h1>{copy().message}</h1>
-		<div class="actions">
-			<button type="button" class="btn primary" onclick={chooseAnother}>
-				{copy().action}
-			</button>
+{#if marking}
+	<ManualMarkScreen />
+{:else}
+	<section class="error-wrap" data-testid="error-screen">
+		<div class="error">
+			<h1>{copy().message}</h1>
+			<div class="actions">
+				<button type="button" class="btn primary" onclick={chooseAnother}>
+					{copy().action}
+				</button>
+				{#if canMark}
+					<button type="button" class="btn" data-testid="mark-my-teeth" onclick={markMyTeeth}>
+						{errors.markMyTeeth}
+					</button>
+				{/if}
+			</div>
+			<div class="tips" aria-label={startScreen.goodPhotoTitle}>
+				<h2>{startScreen.goodPhotoTitle}</h2>
+				<ul>
+					{#each goodPhotoTips as tip (tip.title)}
+						<li>
+							<strong>{tip.title}</strong>
+							<span>{tip.detail}</span>
+						</li>
+					{/each}
+				</ul>
+			</div>
 		</div>
-		<div class="tips" aria-label={startScreen.goodPhotoTitle}>
-			<h2>{startScreen.goodPhotoTitle}</h2>
-			<ul>
-				{#each goodPhotoTips as tip (tip.title)}
-					<li>
-						<strong>{tip.title}</strong>
-						<span>{tip.detail}</span>
-					</li>
-				{/each}
-			</ul>
-		</div>
-	</div>
-</section>
+	</section>
+{/if}
 
 <style>
 	.error-wrap {
