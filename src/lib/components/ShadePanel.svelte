@@ -122,7 +122,7 @@
 				<p class="note">{accuracyNote}</p>
 			{/if}
 
-			<h4>{copy.greyCardButton} / {copy.tabButton}</h4>
+			<h4>{copy.calibrateHeading}</h4>
 			<div class="calibrate">
 				{#if $shadeState.greyCard}
 					<p>

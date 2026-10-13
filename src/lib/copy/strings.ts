@@ -588,6 +588,7 @@ export const shade = {
 	noTarget: 'No shade chosen',
 	closestShade: 'Closest shade',
 	/** SPEC-073. */
+	calibrateHeading: 'Check the shade more closely',
 	greyCardButton: 'Use a grey card',
 	greyCardDetail:
 		'Place a neutral grey card next to the teeth in the photo, then tap the card below.',
