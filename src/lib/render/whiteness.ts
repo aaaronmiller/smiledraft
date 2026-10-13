@@ -11,6 +11,7 @@
  */
 
 import { labToSrgb, srgbToLab, type Lab } from '$lib/shade/color';
+import type { ShadeShift } from '$lib/shade/types';
 
 /** Bleach-range ceiling for the whiteness target (10.3). */
 export const L_MAX_W = 88;
@@ -258,20 +259,29 @@ export function estimateNoiseSigma(image: Uint8ClampedArray, w: number, h: numbe
 	return Math.max(0.5, Math.min(6, (mad / 0.6745) * 0.7));
 }
 
-/** CPU reference for one whitened pixel (used by unit tests, SPEC-031). */
+/** CPU reference for one whitened pixel (used by unit tests, SPEC-031).
+ *
+ * The optional `shade` shift mirrors the renderer's WP-13 uniform fold-in
+ * (SPEC-071): it is added to the whiteness dL/da/db exactly as the colour
+ * shader receives them.
+ */
 export function whitenPixelReference(
 	srgb: { r: number; g: number; b: number },
 	base: Lab,
 	uniforms: WhitenessUniforms,
-	lMax: number
+	lMax: number,
+	shade?: ShadeShift
 ): { r: number; g: number; b: number } {
 	const lab = srgbToLab({ r: srgb.r / 255, g: srgb.g / 255, b: srgb.b / 255 });
 	const s = Math.max(0, Math.min(1, base.L / lMax));
-	const l1 = softKnee(base.L + uniforms.dL * s);
+	const dL = uniforms.dL + (shade?.dL ?? 0);
+	const da = uniforms.da + (shade?.da ?? 0);
+	const db = uniforms.db + (shade?.db ?? 0);
+	const l1 = softKnee(base.L + dL * s);
 	const out: Lab = {
 		L: l1 + (lab.L - base.L) * uniforms.detailGain,
-		a: base.a + uniforms.da + (lab.a - base.a) * uniforms.detailGain,
-		b: base.b + uniforms.db + (lab.b - base.b) * uniforms.detailGain
+		a: base.a + da + (lab.a - base.a) * uniforms.detailGain,
+		b: base.b + db + (lab.b - base.b) * uniforms.detailGain
 	};
 	const rgb = labToSrgb(out);
 	return {
@@ -335,13 +345,17 @@ export function advancedPixelReference(
 	lMax: number,
 	adv: AdvancedColourReference,
 	vFrac: number,
-	glossT: number
+	glossT: number,
+	shade?: ShadeShift
 ): { r: number; g: number; b: number } {
 	const lab = srgbToLab({ r: srgb.r / 255, g: srgb.g / 255, b: srgb.b / 255 });
 	const s = Math.max(0, Math.min(1, base.L / lMax));
-	let bL = base.L + uniforms.dL * s + adv.brightness * 10;
-	let bA = base.a + uniforms.da;
-	let bB = base.b + uniforms.db;
+	const shiftL = uniforms.dL + (shade?.dL ?? 0);
+	const shiftA = uniforms.da + (shade?.da ?? 0);
+	const shiftB = uniforms.db + (shade?.db ?? 0);
+	let bL = base.L + shiftL * s + adv.brightness * 10;
+	let bA = base.a + shiftA;
+	let bB = base.b + shiftB;
 	// Translucency: incisal fifth toward a translucent tone (L-6, a-1, b-6).
 	const tra = adv.translucency * smoothstep(0.8, 1.0, vFrac);
 	bL = bL + (bL - 6 - bL) * tra;

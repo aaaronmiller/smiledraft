@@ -10,6 +10,7 @@
 	import { visionResult, resetVision } from '$lib/stores/vision';
 	import { segmentResult, resetSegment } from '$lib/stores/segment';
 	import { dialValues, resetAdjust } from '$lib/stores/adjust';
+	import { shadeReadout, shadeShift } from '$lib/stores/shade';
 	import { exportScreen } from '$lib/copy/strings';
 	import {
 		ExportClient,
@@ -84,7 +85,9 @@
 				upright: p.upright,
 				vision: buildExportVision(v),
 				segment: buildExportSegment(seg),
-				params: $dialValues,
+				// WP-13 (SPEC-071): the shade-target shift is baked into the
+				// export so the saved photo matches the preview.
+				params: { ...$dialValues, shade: $shadeShift ?? undefined },
 				format
 			});
 			if (!result.ok) {
@@ -123,7 +126,9 @@
 				params: $dialValues,
 				mouthOnly,
 				format,
-				shade: null,
+				shade: $shadeReadout
+					? { name: $shadeReadout.tabName, accuracy: $shadeReadout.accuracy }
+					: null,
 				date: cardDate(),
 				pdfPage: asPdf ? pdfPage : null
 			});
@@ -155,7 +160,9 @@
 					params: $dialValues,
 					mouthOnly,
 					format,
-					shade: null,
+					shade: $shadeReadout
+						? { name: $shadeReadout.tabName, accuracy: $shadeReadout.accuracy }
+						: null,
 					date: cardDate(),
 					pdfPage: null
 				});

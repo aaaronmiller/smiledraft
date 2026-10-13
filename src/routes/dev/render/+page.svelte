@@ -6,6 +6,13 @@
 	import type { RenderTimings } from '$lib/render/types';
 	import { NEUTRAL_ADVANCED, PRESETS, type AdvancedSettings } from '$lib/adjust/advanced';
 	import { applyPreset, resetAdjust, snapshotAdjust, undoAdjust } from '$lib/stores/adjust';
+	import { BUNDLED_LIBRARIES } from '$lib/shade/libraries';
+	import {
+		shadeShiftForTarget,
+		shadeUniforms,
+		shadingMeanScale,
+		teethLabT0
+	} from '$lib/shade/calibration';
 
 	/**
 	 * Dev-only render bench (WP-07, WP-12). Builds the deterministic
@@ -100,6 +107,34 @@
 			/** WP-12: reset all adjust state (test isolation). */
 			adjustReset(): void {
 				resetAdjust();
+			},
+			/**
+			 * WP-13 (SPEC-071): render the analytic teeth toward a shade
+			 * tab through the production shade path (T0 shift), then
+			 * report the mean teeth Lab of the render.
+			 */
+			renderShadeTarget(tabName: string): { L: number; a: number; b: number } {
+				if (!renderer || !scene) throw new Error('renderer not ready');
+				const inp = scene.inputs;
+				const stats = {
+					lMean: inp.baseLMean,
+					aMean: inp.baseAMean,
+					bMean: inp.baseBMean,
+					lMax: inp.baseLMax
+				};
+				const library = BUNDLED_LIBRARIES.find((l) => l.tabs.some((t) => t.name === tabName));
+				if (!library) throw new Error(`unknown shade tab "${tabName}"`);
+				const shift = shadeShiftForTarget({
+					tier: 'T0',
+					library,
+					targetName: tabName,
+					teethPhotoLab: teethLabT0(stats)
+				});
+				const shade = shadeUniforms(shift, shadingMeanScale(stats));
+				const out = renderer.render({ w: 0, s: 0, g: 0, shade });
+				lastOutput = out.image;
+				timings = out.timings;
+				return hooks.meanTeethLab();
 			},
 			/**
 			 * WP-12 (SPEC-060): changed samples where the gum weight is

@@ -1,0 +1,23 @@
+{
+	"format": "smiledraft-shade-library",
+	"id": "vita-bleach-dias2023",
+	"illuminant": "Device LED illumination; measured in a dark chamber (illuminant not stated in the paper)",
+	"manufacturer": "VITA Zahnfabrik",
+	"name": "Bleach shades (3D-Master 0M1 to 0M3)",
+	"observer": "Not stated",
+	"sources": [
+		{
+			"citation": "Dias S., Dias J., Pereira R., Silveira J., Mata A., Marques D. Different Methods for Assessing Tooth Colour: In Vitro Study. Biomimetics 2023;8(5):384. Table 4, SpectroShade Micro (SS) column, rows 0M1, 0M2, 0M3 (the VITA Bleached Shades included in the 3D-Master guide).",
+			"device": "SpectroShade Micro (MHT Medical High Technologies, Bologna, Italy), serial HDL3973",
+			"id": "dias-2023-ss",
+			"method": "102 measurements per tab (34 consecutive measurements across 3 guide batches) by one calibrated operator, optical piece at 90 degrees on the tab"
+		}
+	],
+	"tabs": [
+		{ "lab": [81.1, -0.3, 6.7], "name": "0M1", "source": "dias-2023-ss", "valueRank": 1 },
+		{ "lab": [79.8, -0.5, 8.0], "name": "0M2", "source": "dias-2023-ss", "valueRank": 2 },
+		{ "lab": [79.2, -0.7, 9.4], "name": "0M3", "source": "dias-2023-ss", "valueRank": 3 }
+	],
+	"valueRankNote": "Lightest to darkest by the measured L* values below (descending). Only the three bleach tabs of the 3D-Master guide carry a citable published table in this source; per shade-calibration.md section 5, no values are invented for other bleach designations.",
+	"version": 1
+}

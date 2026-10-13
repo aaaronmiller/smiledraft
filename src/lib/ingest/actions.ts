@@ -14,6 +14,7 @@ import type { IngestSource } from '$lib/ingest/types';
 import { appState } from '$lib/stores/appState';
 import { clearPhoto, ingestFailure, mirrorQuestionOpen, photo } from '$lib/stores/photo';
 import { resetAdjust } from '$lib/stores/adjust';
+import { resetShade } from '$lib/stores/shade';
 import { clearVariants } from '$lib/stores/variants';
 
 function viewportLongEdge(): number {
@@ -28,6 +29,7 @@ export async function acceptPhoto(
 ): Promise<void> {
 	clearPhoto();
 	resetAdjust();
+	resetShade();
 	clearVariants();
 	appState.go('loading');
 	try {

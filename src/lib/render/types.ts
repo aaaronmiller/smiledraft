@@ -13,6 +13,7 @@
  */
 
 import type { Lab } from '$lib/shade/color';
+import type { ShadeShift } from '$lib/shade/types';
 import type { AdvancedSettings } from '$lib/adjust/advanced';
 
 /** Dial values, each in [-1, 1]; 0 is neutral (SPEC-030). */
@@ -29,6 +30,13 @@ export interface RenderParams {
 	 * (SPEC-030) requires all advanced controls neutral too.
 	 */
 	advanced?: AdvancedSettings;
+	/**
+	 * Shade-target shift (WP-13, SPEC-071): added to the whiteness
+	 * uniforms so the teeth render toward the chosen shade tab's colour.
+	 * Optional: absent means no shade target. Part of the SPEC-030
+	 * neutral short-circuit and the colour-pass gate.
+	 */
+	shade?: ShadeShift;
 }
 
 /** Quadratic curve y = a*x^2 + b*x + c in ROI-render coordinates. */

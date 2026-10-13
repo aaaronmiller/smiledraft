@@ -571,3 +571,53 @@ export const compareScreen = {
 	historyCurrent: 'Current',
 	goBackToStep: 'Go back to this step'
 } as const;
+
+/**
+ * WP-13: shade guides and calibration copy (SPEC-070 to SPEC-075).
+ * Sentence case, no banned terms, no em dashes.
+ */
+export const shade = {
+	heading: 'Tooth shade',
+	detail:
+		'Pick a shade guide to preview your teeth in that shade. Names are approximate unless you add a reference.',
+	libraryLabel: 'Shade guide',
+	noLibrary: 'No shade guide',
+	orderingOnlyNote:
+		'This guide ships with the shade order only, so closest-shade names are unavailable.',
+	targetLabel: 'Shade to try',
+	noTarget: 'No shade chosen',
+	closestShade: 'Closest shade',
+	/** SPEC-073. */
+	greyCardButton: 'Use a grey card',
+	greyCardDetail:
+		'Place a neutral grey card next to the teeth in the photo, then tap the card below.',
+	greyCardTapHint: 'Tap the grey card in the photo',
+	greyCardSet: 'Grey card set',
+	greyCardRemove: 'Remove grey card',
+	greyCardNotGrey: 'That does not look like a grey card. Tap the middle of the card and try again.',
+	greyCardTooSmall: 'Tap a larger area of the card so it can be measured.',
+	/** SPEC-074. */
+	tabButton: 'Use a shade tab',
+	tabDetail:
+		'Hold a real shade tab next to the teeth, include it in the photo, then tap the tab below and tell us which one it is.',
+	tabTapHint: 'Tap the shade tab in the photo',
+	tabNameLabel: 'Which tab is this?',
+	tabSet: 'Shade tab set',
+	tabRemove: 'Remove shade tab',
+	/** Shared tap flow. */
+	tapMissed: 'Nothing found there. Tap the middle of the card or tab.',
+	confirmTap: 'Use this area',
+	tapAgain: 'Tap again',
+	cancel: 'Cancel',
+	/** SPEC-075. */
+	importButton: 'Load a clinic guide',
+	importHint: 'Your clinic can send you its measured shade guide as a file.',
+	importLoaded: 'Clinic guide loaded',
+	importFailed: 'That guide could not be loaded',
+	chooseFile: 'Choose file',
+	/** Accuracy explainer shown under the readout. */
+	approximateNote:
+		'Approximate: phone photos shift colour with the light, so this name is a rough guide only.',
+	lightCorrectedNote: 'Light-corrected: measured against the grey card in this photo.',
+	tabCalibratedNote: 'Calibrated: measured against the shade tab in this photo.'
+} as const;
