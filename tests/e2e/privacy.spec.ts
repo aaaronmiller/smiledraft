@@ -9,7 +9,7 @@ test('SPEC-220 the start screen makes no off-device network requests', async ({ 
 	const offDevice: string[] = [];
 	await page.route('**/*', (route) => {
 		const url = new URL(route.request().url());
-		if (url.origin !== 'http://127.0.0.1:5177') offDevice.push(route.request().url());
+		if (url.origin !== 'http://127.0.0.1:5183') offDevice.push(route.request().url());
 		return route.continue();
 	});
 	await page.goto('/');

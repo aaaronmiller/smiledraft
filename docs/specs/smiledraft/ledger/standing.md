@@ -10,7 +10,7 @@ tags: [smiledraft, standing, continuity, strata]
 
 ## Where this is
 
-SmileDraft is a complete specification pack in STRATA 2.1 form. Phase 1 build is underway on branch `phase-1` (master untouched per decision 0023): WP-00 feasibility is closed by owner waiver (decision 0022, SPEC-011). Merged: WP-03 colour math (SPEC-031/SPEC-070), WP-01 app shell (SPEC-090/093/100/102/210/220/231/240/242/243), WP-04 ingest (SPEC-001/002/007/104), WP-06 segment worker (SPEC-011/014/220), WP-02 dial component (SPEC-035/036/241), WP-05 vision (SPEC-010/012/013/014/015/016) — all 2026-10-13.
+SmileDraft is a complete specification pack in STRATA 2.1 form. Phase 1 build is underway on branch `phase-1` (master untouched per decision 0023): WP-00 feasibility is closed by owner waiver (decision 0022, SPEC-011). Merged: WP-03 colour math (SPEC-031/SPEC-070), WP-01 app shell (SPEC-090/093/100/102/210/220/231/240/242/243), WP-04 ingest (SPEC-001/002/007/104), WP-06 segment worker (SPEC-011/014/220), WP-02 dial component (SPEC-035/036/241), WP-05 vision (SPEC-010/012/013/014/015/016), WP-07 renderer + AdjustScreen (SPEC-030/031/032/033/034/037/039/040/103/202/250) — all 2026-10-13.
 
 ## Last decisions that matter
 
@@ -37,4 +37,4 @@ SmileDraft is a complete specification pack in STRATA 2.1 form. Phase 1 build is
 
 ## Next
 
-WP-01, WP-02, WP-03, WP-04, WP-05, WP-06 merged (all 2026-10-13). WP-07 renderer complete on `feature/wp-07-renderer`, awaiting coordinator merge (base 4ffd954). Work queue: WP-08..WP-12 → WP-13, WP-14 → WP-15 → stretch goals in owner order. HALT only on quota or owner stop.
+WP-01 through WP-07 merged (all 2026-10-13). WP-12 advanced controls + presets complete on `feature/wp-12-advanced` (base 024d2f3, ledger 0061–0068 provisional), awaiting coordinator merge. Work queue: WP-08..WP-11 → WP-13, WP-14 → WP-15 → stretch goals in owner order. HALT only on quota or owner stop.

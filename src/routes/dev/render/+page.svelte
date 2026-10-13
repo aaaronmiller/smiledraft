@@ -4,10 +4,12 @@
 	import { Renderer, RendererUnsupportedError } from '$lib/render/renderer';
 	import { srgbToLab } from '$lib/shade/color';
 	import type { RenderTimings } from '$lib/render/types';
+	import { NEUTRAL_ADVANCED, PRESETS, type AdvancedSettings } from '$lib/adjust/advanced';
+	import { applyPreset, resetAdjust, snapshotAdjust, undoAdjust } from '$lib/stores/adjust';
 
 	/**
-	 * Dev-only render bench (WP-07). Builds the deterministic analytic
-	 * teeth scene (no photos, no ML) and drives the real WebGL2
+	 * Dev-only render bench (WP-07, WP-12). Builds the deterministic
+	 * analytic teeth scene (no photos, no ML) and drives the real WebGL2
 	 * renderer. Kept out of the product flow: no route in the app links
 	 * here. Exists so the Playwright render specs and the blind review
 	 * sheet generator can exercise the renderer, and for manual checks.
@@ -59,6 +61,63 @@
 				timings = out.timings;
 				params = { w, s, g };
 				return out.timings;
+			},
+			/**
+			 * WP-12: render with advanced settings (SPEC-060). adv is a
+			 * plain AdvancedSettings object; absent means neutral.
+			 */
+			renderAdvanced(
+				w: number,
+				s: number,
+				g: number,
+				adv: AdvancedSettings = NEUTRAL_ADVANCED
+			): RenderTimings {
+				if (!renderer) throw new Error('renderer not ready');
+				const out = renderer.render({ w, s, g, advanced: adv });
+				lastOutput = out.image;
+				timings = out.timings;
+				params = { w, s, g };
+				return out.timings;
+			},
+			/** WP-12: the curated preset definitions (SPEC-062). */
+			presetDefs(): typeof PRESETS {
+				return PRESETS;
+			},
+			/** WP-12: apply a preset through the real store, one undo step (SPEC-062). */
+			presetApply(id: string): ReturnType<typeof snapshotAdjust> {
+				applyPreset(id);
+				return snapshotAdjust();
+			},
+			/** WP-12: current store snapshot (dials + advanced + preset). */
+			presetSnapshot(): ReturnType<typeof snapshotAdjust> {
+				return snapshotAdjust();
+			},
+			/** WP-12: undo through the real store, then snapshot. */
+			presetUndo(): ReturnType<typeof snapshotAdjust> {
+				undoAdjust();
+				return snapshotAdjust();
+			},
+			/** WP-12: reset all adjust state (test isolation). */
+			adjustReset(): void {
+				resetAdjust();
+			},
+			/**
+			 * WP-12 (SPEC-060): changed samples where the gum weight is
+			 * above 0.5. The gum tint must move these and nothing else.
+			 */
+			gumChanged(): number {
+				if (!scene || !lastOutput) throw new Error('no output yet');
+				const inp = scene.inputs;
+				const d = lastOutput.data;
+				const src = inp.source.data;
+				let n = 0;
+				for (let i = 0; i < inp.gumMask.length; i++) {
+					if (inp.gumMask[i]! > 0.5) {
+						const j = i * 4;
+						if (d[j] !== src[j] || d[j + 1] !== src[j + 1] || d[j + 2] !== src[j + 2]) n++;
+					}
+				}
+				return n;
 			},
 			output(): Uint8ClampedArray {
 				if (!lastOutput) throw new Error('no output yet');
