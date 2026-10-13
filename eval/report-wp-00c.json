@@ -1,0 +1,203 @@
+{
+  "generatedAt": "2026-10-13T05:44:52.000Z",
+  "spike": "wp-00c",
+  "note": "Synthetic faces + agent-produced labels: IoU is a self-consistency signal, NOT a real accuracy claim. The 0.88-on-30-real-photos gate must be re-run by the owner with real fixtures.",
+  "environment": "onnxruntime 1.31.0 CPU (Python) on 2-vCPU VM, no GPU. EasyPortrait run fully in Node/Python \u2014 no browser needed (face parsing is whole-image).",
+  "easyportrait": {
+    "model": "sadzip/EasyPortrait-ONNX fpn_resnet50_fp_512.onnx (community ONNX export of hukenovs/easyportrait FPN+ResNet50 face parsing, verified by loading + running)",
+    "classes": [
+      "background",
+      "skin",
+      "left brow",
+      "right brow",
+      "left eye",
+      "right eye",
+      "lips",
+      "teeth"
+    ],
+    "teethClass": 7,
+    "preprocess": "PIL BILINEAR resize to 512x512 (square), RGB, (x-mean)/std with EasyPortrait means/stds, NCHW float32; argmax over 8 classes; teeth mask resized to full res with NEAREST",
+    "license": "CC BY-SA 4.0 variant (upstream easyportrait) \u2014 private experiment use"
+  },
+  "nPhotos": 16,
+  "meanIou": 0.615218609286079,
+  "perPhoto": [
+    {
+      "image": "synthetic-01.jpg",
+      "ok": true,
+      "iou": 0.636325296970549,
+      "teethPx": 20010,
+      "timings": {
+        "preMs": 124.45592880249023,
+        "inferMs": 615.455150604248,
+        "postMs": 23.324012756347656
+      }
+    },
+    {
+      "image": "synthetic-02.jpg",
+      "ok": true,
+      "iou": 0.5585680190930787,
+      "teethPx": 14896,
+      "timings": {
+        "preMs": 72.90816307067871,
+        "inferMs": 678.8666248321533,
+        "postMs": 18.00847053527832
+      }
+    },
+    {
+      "image": "synthetic-03.jpg",
+      "ok": true,
+      "iou": 0.5959235952553322,
+      "teethPx": 25296,
+      "timings": {
+        "preMs": 119.44293975830078,
+        "inferMs": 1693.4690475463867,
+        "postMs": 144.81186866760254
+      }
+    },
+    {
+      "image": "synthetic-04.jpg",
+      "ok": true,
+      "iou": 0.6961337513061651,
+      "teethPx": 11967,
+      "timings": {
+        "preMs": 115.18573760986328,
+        "inferMs": 1118.2746887207031,
+        "postMs": 15.818595886230469
+      }
+    },
+    {
+      "image": "synthetic-05.jpg",
+      "ok": true,
+      "iou": 0.6642058637418267,
+      "teethPx": 23201,
+      "timings": {
+        "preMs": 80.00802993774414,
+        "inferMs": 900.5427360534668,
+        "postMs": 32.83858299255371
+      }
+    },
+    {
+      "image": "synthetic-06.jpg",
+      "ok": true,
+      "iou": 0.6837308301042405,
+      "teethPx": 14043,
+      "timings": {
+        "preMs": 128.5700798034668,
+        "inferMs": 726.9830703735352,
+        "postMs": 17.018795013427734
+      }
+    },
+    {
+      "image": "synthetic-07.jpg",
+      "ok": true,
+      "iou": 0.6442216758085871,
+      "teethPx": 28283,
+      "timings": {
+        "preMs": 45.97663879394531,
+        "inferMs": 838.5376930236816,
+        "postMs": 34.19971466064453
+      }
+    },
+    {
+      "image": "synthetic-08.jpg",
+      "ok": true,
+      "iou": 0.5592397095631056,
+      "teethPx": 30427,
+      "timings": {
+        "preMs": 109.90071296691895,
+        "inferMs": 691.7526721954346,
+        "postMs": 39.66832160949707
+      }
+    },
+    {
+      "image": "synthetic-09.jpg",
+      "ok": true,
+      "iou": 0.6567320894919635,
+      "teethPx": 8879,
+      "timings": {
+        "preMs": 77.73303985595703,
+        "inferMs": 904.0980339050293,
+        "postMs": 43.85042190551758
+      }
+    },
+    {
+      "image": "synthetic-10.jpg",
+      "ok": true,
+      "iou": 0.6289161727349704,
+      "teethPx": 17100,
+      "timings": {
+        "preMs": 57.19137191772461,
+        "inferMs": 881.8726539611816,
+        "postMs": 54.72922325134277
+      }
+    },
+    {
+      "image": "synthetic-11.jpg",
+      "ok": true,
+      "iou": 0.38229056203605516,
+      "teethPx": 3419,
+      "timings": {
+        "preMs": 61.43474578857422,
+        "inferMs": 887.4900341033936,
+        "postMs": 19.678354263305664
+      }
+    },
+    {
+      "image": "synthetic-12.jpg",
+      "ok": true,
+      "iou": 0.653870761356366,
+      "teethPx": 26796,
+      "timings": {
+        "preMs": 156.599760055542,
+        "inferMs": 1125.779628753662,
+        "postMs": 23.331880569458008
+      }
+    },
+    {
+      "image": "synthetic-13.jpg",
+      "ok": true,
+      "iou": 0.6656952098346757,
+      "teethPx": 15059,
+      "timings": {
+        "preMs": 63.07816505432129,
+        "inferMs": 629.3208599090576,
+        "postMs": 52.72841453552246
+      }
+    },
+    {
+      "image": "synthetic-14.jpg",
+      "ok": true,
+      "iou": 0.5812096029547553,
+      "teethPx": 16896,
+      "timings": {
+        "preMs": 56.980133056640625,
+        "inferMs": 1135.185718536377,
+        "postMs": 56.890249252319336
+      }
+    },
+    {
+      "image": "synthetic-15.jpg",
+      "ok": true,
+      "iou": 0.5975903614457831,
+      "teethPx": 11442,
+      "timings": {
+        "preMs": 63.16661834716797,
+        "inferMs": 637.0303630828857,
+        "postMs": 37.548065185546875
+      }
+    },
+    {
+      "image": "synthetic-16.jpg",
+      "ok": true,
+      "iou": 0.6388442468798086,
+      "teethPx": 25273,
+      "timings": {
+        "preMs": 95.54481506347656,
+        "inferMs": 753.3173561096191,
+        "postMs": 20.898818969726562
+      }
+    }
+  ],
+  "pairs": []
+}

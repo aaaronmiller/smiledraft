@@ -1,0 +1,137 @@
+{
+  "image": "synthetic-25.jpg",
+  "width": 1600,
+  "height": 1600,
+  "synthetic": true,
+  "extension": "wp-00e",
+  "labelledBy": "agent (Muse subagent): traced by eye from coordinate-grid mouth crops (wp-00e extension set)",
+  "teeth": [
+    {
+      "arch": "upper",
+      "points": [
+        [
+          595,
+          955
+        ],
+        [
+          630,
+          945
+        ],
+        [
+          670,
+          938
+        ],
+        [
+          710,
+          935
+        ],
+        [
+          750,
+          935
+        ],
+        [
+          790,
+          937
+        ],
+        [
+          830,
+          940
+        ],
+        [
+          870,
+          945
+        ],
+        [
+          910,
+          953
+        ],
+        [
+          945,
+          963
+        ],
+        [
+          935,
+          985
+        ],
+        [
+          895,
+          995
+        ],
+        [
+          855,
+          1000
+        ],
+        [
+          815,
+          1002
+        ],
+        [
+          775,
+          1002
+        ],
+        [
+          735,
+          1000
+        ],
+        [
+          695,
+          995
+        ],
+        [
+          655,
+          987
+        ],
+        [
+          620,
+          975
+        ]
+      ]
+    },
+    {
+      "arch": "lower",
+      "points": [
+        [
+          690,
+          1005
+        ],
+        [
+          730,
+          1003
+        ],
+        [
+          770,
+          1003
+        ],
+        [
+          810,
+          1005
+        ],
+        [
+          845,
+          1009
+        ],
+        [
+          835,
+          1022
+        ],
+        [
+          795,
+          1025
+        ],
+        [
+          755,
+          1025
+        ],
+        [
+          720,
+          1022
+        ],
+        [
+          695,
+          1015
+        ]
+      ]
+    }
+  ],
+  "notes": "Synthetic faces; agent-produced labels = self-consistency signal only, NOT a real accuracy claim. New in wp-00e (axis 2 extension set). broad smile, both arches; dramatic low-key lighting"
+}

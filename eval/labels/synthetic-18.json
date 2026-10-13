@@ -1,0 +1,157 @@
+{
+  "image": "synthetic-18.jpg",
+  "width": 1600,
+  "height": 1600,
+  "synthetic": true,
+  "extension": "wp-00e",
+  "labelledBy": "agent (Muse subagent): traced by eye from coordinate-grid mouth crops (wp-00e extension set)",
+  "teeth": [
+    {
+      "arch": "upper",
+      "points": [
+        [
+          610,
+          1005
+        ],
+        [
+          650,
+          1000
+        ],
+        [
+          690,
+          997
+        ],
+        [
+          730,
+          995
+        ],
+        [
+          770,
+          995
+        ],
+        [
+          810,
+          997
+        ],
+        [
+          850,
+          1000
+        ],
+        [
+          890,
+          1005
+        ],
+        [
+          930,
+          1012
+        ],
+        [
+          965,
+          1020
+        ],
+        [
+          960,
+          1045
+        ],
+        [
+          920,
+          1058
+        ],
+        [
+          880,
+          1065
+        ],
+        [
+          840,
+          1068
+        ],
+        [
+          800,
+          1068
+        ],
+        [
+          760,
+          1067
+        ],
+        [
+          720,
+          1064
+        ],
+        [
+          680,
+          1060
+        ],
+        [
+          640,
+          1052
+        ],
+        [
+          612,
+          1035
+        ]
+      ]
+    },
+    {
+      "arch": "lower",
+      "points": [
+        [
+          655,
+          1078
+        ],
+        [
+          690,
+          1073
+        ],
+        [
+          730,
+          1072
+        ],
+        [
+          770,
+          1074
+        ],
+        [
+          810,
+          1078
+        ],
+        [
+          850,
+          1084
+        ],
+        [
+          880,
+          1092
+        ],
+        [
+          875,
+          1108
+        ],
+        [
+          840,
+          1115
+        ],
+        [
+          800,
+          1118
+        ],
+        [
+          760,
+          1118
+        ],
+        [
+          720,
+          1115
+        ],
+        [
+          685,
+          1110
+        ],
+        [
+          660,
+          1100
+        ]
+      ]
+    }
+  ],
+  "notes": "Synthetic faces; agent-produced labels = self-consistency signal only, NOT a real accuracy claim. New in wp-00e (axis 2 extension set). metal braces upper+lower; tooth band includes brackets"
+}

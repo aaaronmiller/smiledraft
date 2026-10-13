@@ -1,0 +1,129 @@
+{
+  "image": "synthetic-27.jpg",
+  "width": 1600,
+  "height": 1600,
+  "synthetic": true,
+  "extension": "wp-00e",
+  "labelledBy": "agent (Muse subagent): traced by eye from coordinate-grid mouth crops (wp-00e extension set)",
+  "teeth": [
+    {
+      "arch": "upper",
+      "points": [
+        [
+          840,
+          908
+        ],
+        [
+          875,
+          902
+        ],
+        [
+          915,
+          897
+        ],
+        [
+          955,
+          895
+        ],
+        [
+          995,
+          896
+        ],
+        [
+          1035,
+          900
+        ],
+        [
+          1070,
+          908
+        ],
+        [
+          1100,
+          915
+        ],
+        [
+          1095,
+          935
+        ],
+        [
+          1055,
+          948
+        ],
+        [
+          1015,
+          955
+        ],
+        [
+          975,
+          958
+        ],
+        [
+          935,
+          957
+        ],
+        [
+          895,
+          952
+        ],
+        [
+          860,
+          943
+        ]
+      ]
+    },
+    {
+      "arch": "lower",
+      "points": [
+        [
+          880,
+          965
+        ],
+        [
+          920,
+          962
+        ],
+        [
+          960,
+          962
+        ],
+        [
+          1000,
+          965
+        ],
+        [
+          1040,
+          970
+        ],
+        [
+          1075,
+          978
+        ],
+        [
+          1065,
+          995
+        ],
+        [
+          1025,
+          1000
+        ],
+        [
+          985,
+          1002
+        ],
+        [
+          945,
+          1000
+        ],
+        [
+          910,
+          995
+        ],
+        [
+          885,
+          985
+        ]
+      ]
+    }
+  ],
+  "notes": "Synthetic faces; agent-produced labels = self-consistency signal only, NOT a real accuracy claim. New in wp-00e (axis 2 extension set). metal braces, 3/4 angle; tooth band includes brackets"
+}

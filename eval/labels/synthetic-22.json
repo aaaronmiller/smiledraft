@@ -1,0 +1,145 @@
+{
+  "image": "synthetic-22.jpg",
+  "width": 1600,
+  "height": 1600,
+  "synthetic": true,
+  "extension": "wp-00e",
+  "labelledBy": "agent (Muse subagent): traced by eye from coordinate-grid mouth crops (wp-00e extension set)",
+  "teeth": [
+    {
+      "arch": "upper",
+      "points": [
+        [
+          575,
+          905
+        ],
+        [
+          610,
+          898
+        ],
+        [
+          650,
+          893
+        ],
+        [
+          690,
+          890
+        ],
+        [
+          730,
+          888
+        ],
+        [
+          770,
+          888
+        ],
+        [
+          810,
+          890
+        ],
+        [
+          850,
+          893
+        ],
+        [
+          890,
+          898
+        ],
+        [
+          925,
+          905
+        ],
+        [
+          915,
+          930
+        ],
+        [
+          875,
+          943
+        ],
+        [
+          835,
+          950
+        ],
+        [
+          795,
+          953
+        ],
+        [
+          755,
+          953
+        ],
+        [
+          715,
+          950
+        ],
+        [
+          675,
+          943
+        ],
+        [
+          635,
+          933
+        ],
+        [
+          600,
+          920
+        ]
+      ]
+    },
+    {
+      "arch": "lower",
+      "points": [
+        [
+          660,
+          955
+        ],
+        [
+          700,
+          952
+        ],
+        [
+          740,
+          952
+        ],
+        [
+          780,
+          954
+        ],
+        [
+          820,
+          958
+        ],
+        [
+          855,
+          963
+        ],
+        [
+          845,
+          975
+        ],
+        [
+          805,
+          980
+        ],
+        [
+          765,
+          982
+        ],
+        [
+          725,
+          980
+        ],
+        [
+          690,
+          975
+        ],
+        [
+          665,
+          967
+        ]
+      ]
+    }
+  ],
+  "notes": "Synthetic faces; agent-produced labels = self-consistency signal only, NOT a real accuracy claim. New in wp-00e (axis 2 extension set). diastema gap upper front; both arches"
+}
