@@ -14,8 +14,11 @@ feasibility spike has been built and measured on branch `spike/wp-00`, and the
 segmentation gate **FAILS** (ledger outcome 0012). The three WP-00 warp defects
 (SPEC-032/SPEC-033) have now been fixed on branch `spike/wp-00c` (ledger
 outcome 0018): 36/40 variants acceptable, 7/10 faces fully acceptable (was
-7/40, 0/10). There is still no application shell; Phase 1 must not start
-until the owner decides among the options in the spike report.
+7/40, 0/10). A SAMRefiner-style refinement experiment (WP-00h, ledger outcome
+0020) measured **no gain**: 0.605 refined vs 0.615 coarse (delta -0.010);
+refining the coarse mask is closed as a direction. There is still no
+application shell; Phase 1 must not start until the owner decides among the
+options in the spike report.
 
 ## Last decisions that matter
 - 0002: teeth finding is layered and gated; the gate is mean intersection-over-union of at least 0.88 on 30 or more photos.
@@ -31,6 +34,7 @@ until the owner decides among the options in the spike report.
 - Whether the public deployment includes restyle on an operator-paid key (intent section 12, item 2).
 - The working name (intent section 12, item 3).
 - **Owner decision after WP-00b:** SAM path measured +0.030 IoU (0.415 vs 0.385) — still far from the bar. Options: (a) try stronger SAM prompts / larger SAM model, (b) re-scope the gate with owner intent input, (c) stop. Warp fixes are now done (0018) independent of the segmentation decision.
+- 0019/0020: WP-00h outcome — SAMRefiner-style refinement (ICLR 2025 recipe: CEBox + distance-guided points + box/mask prompts, SAM 2.1 tiny, IoU-adaption selection, one cascade) measured on branch `spike/wp-00h`, GATE STILL FAILS and refinement CLOSED as a direction. Measured: mean IoU **0.605** (per-photo deltas -0.076 to +0.028) vs **0.615** coarse baseline; boundary-band IoU 0.346 -> 0.324 (no boundary gain). The recipe's IoU-adaption selection caps divergence from the coarse mask by construction — at 0.615 coarse it is a ceiling, not a refinement. ~21 s/image CPU unloaded.
 - **Owner decision after WP-00c (2026-10-12 ~22:40 PDT):** owner said "push, and move forward with the best plan." WP-00c measured EasyPortrait at mean IoU 0.615 — best single-model result, still below 0.88. Next candidate per the model-options comparison: SAM 3 (local on owner's 6GB RTX 4050, or fal API at $0.005/image), then labeled-data finetuning as the only clear path past 0.88. Awaiting owner direction on which to attempt next.
 
 ## Next
