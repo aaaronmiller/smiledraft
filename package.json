@@ -1,0 +1,43 @@
+{
+	"name": "smiledraft",
+	"private": true,
+	"version": "0.1.0",
+	"type": "module",
+	"scripts": {
+		"dev": "vite dev --port 5173",
+		"build": "vite build",
+		"preview": "vite preview",
+		"prepare": "svelte-kit sync || true",
+		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json && eslint . && bun scripts/copy-check.ts",
+		"test": "vitest run",
+		"test:e2e": "bun x playwright test",
+		"eval": "bun scripts/eval.ts",
+		"trace": "bun scripts/trace.ts",
+		"format": "bun x prettier --write ."
+	},
+	"devDependencies": {
+		"@axe-core/playwright": "^4.10.0",
+		"@fontsource/atkinson-hyperlegible-next": "^5.3.0",
+		"@playwright/test": "^1.55.0",
+		"@sveltejs/adapter-static": "^3.0.1",
+		"@sveltejs/kit": "^2.22.0",
+		"@sveltejs/vite-plugin-svelte": "^5.1.0",
+		"@tailwindcss/vite": "^4.1.0",
+		"@types/node": "^24.0.0",
+		"eslint": "^9.32.0",
+		"eslint-config-prettier": "^10.1.0",
+		"eslint-plugin-svelte": "^3.9.0",
+		"globals": "^15.15.0",
+		"happy-dom": "^21.0.1",
+		"lefthook": "^1.12.0",
+		"prettier": "^3.6.0",
+		"prettier-plugin-svelte": "^3.4.0",
+		"svelte": "^5.28.0",
+		"svelte-check": "^4.3.0",
+		"tailwindcss": "^4.1.0",
+		"typescript": "^5.9.0",
+		"typescript-eslint": "^8.71.2",
+		"vite": "^7.1.0",
+		"vitest": "^3.2.0"
+	}
+}

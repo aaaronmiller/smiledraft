@@ -1,0 +1,338 @@
+/* Design tokens copied exactly from mockup/index.html :root (design.md 6.2). */
+/* WP-01 serves SPEC-090, SPEC-093, SPEC-231, SPEC-240, SPEC-242, SPEC-243. */
+
+@import 'tailwindcss';
+
+:root {
+	--bg: #0f1e26;
+	--bg-glow: #163240;
+	--surface: #162a34;
+	--raised: #1f3844;
+	--line: #2c4755;
+	--text: #ede7da;
+	--text-2: #b8b2a5;
+	--accent: #e58c9b;
+	--accent-ink: #2a0f16;
+	--ok: #8fd3c1;
+	--knob-hi: #fbf7ee;
+	--knob-lo: #cbc2ae;
+	--knob-rim: #0b161c;
+	--knob-ink: #1c2b33;
+	--track: #2c4755;
+	--stage-bg: #0b171d;
+	--scrim: rgba(6, 14, 18, 0.72);
+	--fs: 1;
+	--radius-panel: 14px;
+	--radius-btn: 10px;
+	--radius-stage: 18px;
+	color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+	--bg: #eef2f0;
+	--bg-glow: #ffffff;
+	--surface: #ffffff;
+	--raised: #e3e9e6;
+	--line: #c3cec9;
+	--text: #14242c;
+	--text-2: #45565d;
+	--accent: #b03f58;
+	--accent-ink: #ffffff;
+	--ok: #1f7a66;
+	--knob-rim: #8e9a95;
+	--track: #c3cec9;
+	--stage-bg: #dce3e0;
+	--scrim: rgba(238, 242, 240, 0.8);
+	color-scheme: light;
+}
+
+:root[data-textsize='large'] {
+	--fs: 1.25;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+html {
+	font-size: calc(17px * var(--fs));
+}
+
+body {
+	margin: 0;
+	min-height: 100vh;
+	font-family: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', system-ui, sans-serif;
+	color: var(--text);
+	background:
+		radial-gradient(1200px 700px at 30% -10%, var(--bg-glow), var(--bg) 60%) fixed,
+		var(--bg);
+	line-height: 1.5;
+	-webkit-font-smoothing: antialiased;
+}
+
+button,
+input {
+	font: inherit;
+	color: inherit;
+}
+
+button {
+	cursor: pointer;
+	touch-action: manipulation;
+}
+
+:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 3px;
+	border-radius: 6px;
+}
+
+.sr {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+}
+
+/* Buttons: every interactive control is at least 44x44 CSS px (SPEC-242). */
+.btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	min-height: 44px;
+	min-width: 44px;
+	padding: 10px 18px;
+	border-radius: var(--radius-btn);
+	border: 1px solid var(--line);
+	background: var(--raised);
+	font-weight: 700;
+	text-decoration: none;
+}
+
+.btn.primary {
+	background: var(--accent);
+	border-color: var(--accent);
+	color: var(--accent-ink);
+}
+
+/* Top bar */
+.topbar {
+	position: sticky;
+	top: 10px;
+	z-index: 20;
+	margin: 10px 14px 0;
+	padding: 10px 14px;
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	background: color-mix(in oklab, var(--surface) 88%, transparent);
+	backdrop-filter: blur(10px);
+	border: 1px solid var(--line);
+	border-radius: var(--radius-panel);
+}
+
+.brand {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	font-weight: 800;
+	font-size: 1.1rem;
+	letter-spacing: -0.01em;
+}
+
+.brand svg {
+	width: 28px;
+	height: 28px;
+	flex: none;
+}
+
+.iconbtn {
+	display: inline-grid;
+	place-items: center;
+	min-width: 44px;
+	min-height: 44px;
+	padding: 8px;
+	border-radius: var(--radius-btn);
+	border: 1px solid transparent;
+	background: none;
+	color: var(--text-2);
+}
+
+.iconbtn:hover {
+	color: var(--text);
+	background: var(--raised);
+}
+
+.iconbtn svg {
+	width: 22px;
+	height: 22px;
+}
+
+/* Stepper: Photo, Adjust, Save (real sequence, so numbered steps are justified). */
+.steps {
+	display: flex;
+	gap: 6px;
+	margin: 0 auto;
+	padding: 0;
+	list-style: none;
+}
+
+.steps button {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 44px;
+	padding: 6px 14px;
+	border-radius: 999px;
+	border: 1px solid transparent;
+	background: none;
+	color: var(--text-2);
+	font-weight: 500;
+}
+
+.steps button .n {
+	display: grid;
+	place-items: center;
+	width: 24px;
+	height: 24px;
+	border-radius: 50%;
+	border: 1.5px solid currentColor;
+	font-size: 0.8rem;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+}
+
+.steps button[aria-current='step'] {
+	color: var(--text);
+	border-color: var(--line);
+	background: var(--raised);
+}
+
+.steps button[aria-current='step'] .n {
+	background: var(--accent);
+	border-color: var(--accent);
+	color: var(--accent-ink);
+}
+
+/* Start screen */
+.start-wrap {
+	display: grid;
+	place-items: center;
+	padding: 28px 16px 48px;
+}
+
+.start {
+	max-width: 640px;
+	width: 100%;
+	background: var(--surface);
+	border: 1px solid var(--line);
+	border-radius: var(--radius-stage);
+	padding: clamp(20px, 4vw, 36px);
+	box-shadow: none;
+}
+
+.start h1 {
+	margin: 0 0 8px;
+	font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.2rem);
+	line-height: 1.15;
+	letter-spacing: -0.015em;
+	font-weight: 800;
+}
+
+.start p {
+	margin: 0 0 14px;
+	color: var(--text-2);
+	max-width: 60ch;
+}
+
+.start .privacy {
+	display: flex;
+	gap: 10px;
+	align-items: flex-start;
+	color: var(--text);
+}
+
+.start .privacy svg {
+	flex: none;
+	width: 20px;
+	height: 20px;
+	margin-top: 3px;
+	color: var(--ok);
+}
+
+.start .actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin: 18px 0;
+}
+
+.start .actions .btn {
+	flex: 1 1 200px;
+	justify-content: center;
+	min-height: 56px;
+	font-size: 1.05rem;
+}
+
+.tips {
+	list-style: none;
+	margin: 18px 0 0;
+	padding: 14px 16px;
+	display: grid;
+	gap: 10px;
+	border: 1px dashed var(--line);
+	border-radius: var(--radius-panel);
+	background: color-mix(in oklab, var(--stage-bg) 55%, transparent);
+}
+
+.tips li {
+	display: grid;
+	grid-template-columns: 24px 1fr;
+	gap: 10px;
+	align-items: start;
+}
+
+.tips li svg {
+	width: 20px;
+	height: 20px;
+	margin-top: 2px;
+	color: var(--ok);
+	flex: none;
+}
+
+.tips li strong {
+	display: block;
+	color: var(--text);
+}
+
+.tips li span {
+	color: var(--text-2);
+}
+
+/* Reduced motion: panel transitions become instant (SPEC-243). */
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
+}
+
+/* Narrow screens: per design.md 6.1 the phone top bar shows the brand and the
+   two toggles only; the stepper is hidden (SPEC-231). */
+@media (max-width: 640px) {
+	.steps {
+		display: none;
+	}
+	.topbar {
+		gap: 8px;
+		margin: 8px 8px 0;
+		padding: 8px 10px;
+	}
+}
