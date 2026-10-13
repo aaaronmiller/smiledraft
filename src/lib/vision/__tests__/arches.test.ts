@@ -31,7 +31,8 @@ test('SPEC-012 two visible arches label as both with a bite curve', () => {
 	const w = 200;
 	const h = 100;
 	const { alpha, lum } = twoArchField(w, h);
-	const { arch, divisions } = splitArches(alpha, lum, w, h, 100, 180, 35);
+	const mOpen = new Uint8Array(w * h).fill(1);
+	const { arch, divisions } = splitArches(alpha, lum, w, h, 100, 180, 35, mOpen);
 	expect(arch.arches).toBe('both');
 	expect(arch.bite).not.toBeNull();
 	// Bite curve sits in the dark gap around y = 55.
@@ -54,9 +55,44 @@ test('SPEC-012 a single arch labels as upper with no bite curve', () => {
 	const alpha = new Float32Array(w * h);
 	const lum = new Float32Array(w * h).fill(200);
 	for (let y = 20; y <= 50; y++) for (let x = 0; x < w; x++) alpha[y * w + x] = 1;
-	const { arch } = splitArches(alpha, lum, w, h, 100, 180, 35);
+	const mOpen = new Uint8Array(w * h).fill(1);
+	const { arch } = splitArches(alpha, lum, w, h, 100, 180, 35, mOpen);
 	expect(arch.arches).toBe('upper');
 	expect(arch.bite).toBeNull();
+});
+
+test('SPEC-012 luminance fallback finds a lower band the seed missed', () => {
+	const w = 200;
+	const h = 100;
+	// Seed covers only the upper teeth (rows 20..50); the lower teeth are
+	// a darker band (rows 62..80) the seed under-segments.
+	const alpha = new Float32Array(w * h);
+	const lum = new Float32Array(w * h).fill(200);
+	for (let y = 20; y <= 50; y++) for (let x = 0; x < w; x++) alpha[y * w + x] = 1;
+	for (let y = 51; y <= 60; y++) for (let x = 0; x < w; x++) lum[y * w + x] = 70; // dark gap
+	for (let y = 62; y <= 80; y++) for (let x = 0; x < w; x++) lum[y * w + x] = 130; // lower teeth
+	for (let y = 81; y < h; y++) for (let x = 0; x < w; x++) lum[y * w + x] = 90; // lip
+	const mOpen = new Uint8Array(w * h).fill(1);
+	const { arch } = splitArches(alpha, lum, w, h, 100, 180, 35, mOpen);
+	expect(arch.arches).toBe('both');
+	expect(arch.bite).not.toBeNull();
+	// Bite curve sits in the dark gap around y = 56.
+	const y = arch.bite!.a * 100 * 100 + arch.bite!.b * 100 + arch.bite!.c;
+	expect(y).toBeGreaterThan(50);
+	expect(y).toBeLessThan(62);
+});
+
+test('SPEC-012 luminance fallback stays quiet without a lower ridge', () => {
+	const w = 200;
+	const h = 100;
+	const alpha = new Float32Array(w * h);
+	// Upper teeth, then flat darkness (mouth interior, no lower teeth).
+	const lum = new Float32Array(w * h).fill(200);
+	for (let y = 20; y <= 50; y++) for (let x = 0; x < w; x++) alpha[y * w + x] = 1;
+	for (let y = 52; y < h; y++) for (let x = 0; x < w; x++) lum[y * w + x] = 70;
+	const mOpen = new Uint8Array(w * h).fill(1);
+	const { arch } = splitArches(alpha, lum, w, h, 100, 180, 35, mOpen);
+	expect(arch.arches).toBe('upper');
 });
 
 test('SPEC-012 fitQuad recovers a quadratic', () => {

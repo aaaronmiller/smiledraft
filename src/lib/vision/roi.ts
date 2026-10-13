@@ -160,11 +160,22 @@ export function buildRoi(analysis: HTMLCanvasElement, landmarks: Point[]): Mouth
 	};
 }
 
+export interface AlphaRenderTarget {
+	w: number;
+	h: number;
+	toImage: (u: number, v: number) => [number, number];
+	analysisW: number;
+	analysisH: number;
+}
+
 /**
  * Draw a ROI-resolution alpha mask back onto an analysis-sized canvas via
  * the inverse ROI transform (for rendering the outline over the photo).
  */
-export function renderAlphaToImage(alphaRoi: Float32Array, roi: MouthRoi): HTMLCanvasElement {
+export function renderAlphaToImage(
+	alphaRoi: Float32Array,
+	roi: AlphaRenderTarget
+): HTMLCanvasElement {
 	const aCanvas = document.createElement('canvas');
 	aCanvas.width = roi.w;
 	aCanvas.height = roi.h;

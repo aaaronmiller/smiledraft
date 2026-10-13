@@ -16,3 +16,7 @@ playwright-report/
 static/models/
 static/vision-wasm/
 static/eval-images/
+
+# WP-05: eval labels and reports (derived from git-ignored images)
+eval/labels/
+eval/report-wp05.json

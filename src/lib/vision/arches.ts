@@ -106,6 +106,8 @@ export interface ArchResult {
 /**
  * Split arches from the seed alpha plus ROI luminance (0..255).
  * midX: facial midline x in ROI coords. lCav: cavity L* threshold.
+ * mOpen: binary mouth-opening mask at ROI resolution; bounds the
+ * luminance fallback that finds lower arches the seed under-segments.
  * SPEC-012.
  */
 export function splitArches(
@@ -115,7 +117,8 @@ export function splitArches(
 	h: number,
 	midX: number,
 	mouthW: number,
-	lCav: number
+	lCav: number,
+	mOpen: Uint8Array
 ): ArchResult {
 	const gapY: Array<[number, number]> = [];
 	const topEdge: Array<[number, number]> = [];
@@ -138,8 +141,18 @@ export function splitArches(
 			}
 		}
 		if (inRun) runs.push([rs, h - 1]);
-		if (runs.length === 0) continue;
+		// Mouth opening extent in this column (bounds the luminance search).
+		let openTop = -1;
+		let openBot = -1;
+		for (let y = 0; y < h; y++) {
+			if (mOpen[y * w + x]) {
+				if (openTop < 0) openTop = y;
+				openBot = y;
+			}
+		}
+		if (openTop < 0) continue;
 		cols++;
+		if (runs.length === 0) continue;
 		const first = runs[0] as [number, number];
 		const last = runs[runs.length - 1] as [number, number];
 		topEdge.push([x, first[0]]);
@@ -170,6 +183,75 @@ export function splitArches(
 				}
 				gapY.push([x, bestY]);
 				lowerPresent++;
+			}
+		} else {
+			// Single run. Two cases:
+			// (a) Merged arches: the run is tall and hides a strong
+			//     internal luminance edge (the bite line). Split it.
+			// (b) Missing lower band: the seed missed darker lower teeth.
+			//     Look for a dark valley followed by a distinct bright
+			//     bump (ridge with a decline after it, so a mere
+			//     brightening toward the lip does not count).
+			const re = first[1];
+			const runH = first[1] - first[0];
+			let splitDone = false;
+			if (runH > 0.08 * mouthW) {
+				const y0 = Math.ceil(first[0] + 0.2 * runH);
+				const y1 = Math.floor(first[1] - 0.2 * runH);
+				let edgeY = -1;
+				let edgeG = 7;
+				for (let y = Math.max(1, y0); y <= Math.min(h - 2, y1); y++) {
+					const g = Math.abs((lum[(y + 1) * w + x] as number) - (lum[(y - 1) * w + x] as number));
+					if (g > edgeG) {
+						edgeG = g;
+						edgeY = y;
+					}
+				}
+				if (edgeY > 0) {
+					gapY.push([x, edgeY]);
+					lowerPresent++;
+					splitDone = true;
+				}
+			}
+			if (!splitDone && openBot - re >= 8) {
+				let bMax = -1;
+				let bMaxV = -Infinity;
+				for (let y = re + 1; y <= openBot; y++) {
+					const v = (lum[y * w + x] as number) / 2.55;
+					if (v > bMaxV) {
+						bMaxV = v;
+						bMax = y;
+					}
+				}
+				let dMinV = Infinity;
+				for (let y = re + 1; y < bMax; y++) {
+					const v = (lum[y * w + x] as number) / 2.55;
+					if (v < dMinV) dMinV = v;
+				}
+				let declineV = Infinity;
+				for (let y = bMax + 1; y <= openBot; y++) {
+					const v = (lum[y * w + x] as number) / 2.55;
+					if (v < declineV) declineV = v;
+				}
+				if (bMax > re + 2 && bMax < openBot - 2 && bMaxV - dMinV > 5 && bMaxV - declineV > 5) {
+					let dMin = re + 1;
+					for (let y = re + 1; y < bMax; y++) {
+						if ((lum[y * w + x] as number) / 2.55 === dMinV) {
+							dMin = y;
+							break;
+						}
+					}
+					gapY.push([x, dMin]);
+					lowerPresent++;
+					let lowerBot = openBot;
+					for (let y = bMax + 1; y <= openBot; y++) {
+						if ((lum[y * w + x] as number) / 2.55 < bMaxV - 5) {
+							lowerBot = y;
+							break;
+						}
+					}
+					botEdge.push([x, lowerBot]);
+				}
 			}
 		}
 	}

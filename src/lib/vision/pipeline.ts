@@ -156,7 +156,8 @@ export async function runVision(
 		roi.h,
 		midX,
 		roi.mouthW,
-		seedRes.stats.L_CAV as number
+		seedRes.stats.L_CAV as number,
+		roi.mOpen
 	);
 	timings.archMs = performance.now() - t;
 
