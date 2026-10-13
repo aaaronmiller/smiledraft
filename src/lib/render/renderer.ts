@@ -244,6 +244,10 @@ export class Renderer {
 
 		// Source: RGBA8, bilinear (the warp resamples it).
 		gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+		// WP-08 fix: single-byte R8 uploads (mOpen) fail with
+		// INVALID_OPERATION when the row pitch is not a multiple of
+		// the default unpack alignment of 4 (e.g. 819 px wide).
+		gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
 		gl.bindTexture(gl.TEXTURE_2D, this.texSrc);
 		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
 		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
