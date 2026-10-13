@@ -109,3 +109,145 @@ export const mirrorQuestion = {
 	yes: 'Yes, front camera',
 	no: 'No, back camera'
 } as const;
+
+export interface GateCopy {
+	title: string;
+	message: string;
+	action: string;
+}
+
+/**
+ * WP-05 quality-gate copy (SPEC-015). Every QualityCode maps to a
+ * plain-language title, what happened plus the next step, and the action
+ * label. Sentence case, no banned terms, no em dashes. Codes that can
+ * fire at both severities carry both variants.
+ */
+export const qualityGates: Record<string, { block: GateCopy; warn?: GateCopy }> = {
+	NO_FACE: {
+		block: {
+			title: 'No face found',
+			message: 'We could not find a face in this photo.',
+			action: 'Choose another photo'
+		}
+	},
+	MULTIPLE_FACES: {
+		block: {
+			title: 'More than one face',
+			message: 'This photo shows more than one face. We will use the largest face.',
+			action: 'Continue'
+		},
+		warn: {
+			title: 'More than one face',
+			message: 'This photo shows more than one face. We will use the largest face.',
+			action: 'Continue'
+		}
+	},
+	MOUTH_CLOSED: {
+		block: {
+			title: 'Mouth looks closed',
+			message: 'We could not see teeth in this photo. Choose a photo with an open smile.',
+			action: 'Choose another photo'
+		}
+	},
+	TEETH_NOT_VISIBLE: {
+		block: {
+			title: 'Teeth not clear',
+			message:
+				'We could not see your teeth clearly enough. Try a brighter photo with an open smile.',
+			action: 'Choose another photo'
+		}
+	},
+	HEAD_TURNED: {
+		block: {
+			title: 'Head turned too far',
+			message: 'Please face the camera straight on so both sides of your smile show.',
+			action: 'Choose another photo'
+		},
+		warn: {
+			title: 'Head slightly turned',
+			message: 'Your head is turned a little. Facing the camera straight on gives a better result.',
+			action: 'Continue'
+		}
+	},
+	TOO_DARK: {
+		block: {
+			title: 'Photo is dark',
+			message: 'This photo is too dark to work with. Try a brighter photo.',
+			action: 'Choose another photo'
+		},
+		warn: {
+			title: 'Photo is dark',
+			message: 'This photo is quite dark, so the result may be less accurate.',
+			action: 'Continue'
+		}
+	},
+	TOO_BRIGHT: {
+		block: {
+			title: 'Photo is very bright',
+			message: 'Bright spots hide detail in this photo. Try a photo without harsh light.',
+			action: 'Choose another photo'
+		},
+		warn: {
+			title: 'Photo is very bright',
+			message: 'Bright spots may hide detail. A photo without harsh light works best.',
+			action: 'Continue'
+		}
+	},
+	TOO_BLURRY: {
+		block: {
+			title: 'Photo is blurry',
+			message: 'This photo is too blurry to work with. Try a sharper photo.',
+			action: 'Choose another photo'
+		},
+		warn: {
+			title: 'Photo is blurry',
+			message: 'A sharper photo gives a better result.',
+			action: 'Continue'
+		}
+	},
+	MOUTH_TOO_SMALL: {
+		block: {
+			title: 'Smile is too small',
+			message: 'Your smile is too small in this photo to work with. Choose a closer photo.',
+			action: 'Choose another photo'
+		},
+		warn: {
+			title: 'Smile is small',
+			message: 'Your smile is small in this photo, so the result may be rough.',
+			action: 'Continue'
+		}
+	}
+} as const;
+
+/** SPEC-014: shown when the outline or division confidence is low. */
+export const reviewPrompt = {
+	heading: 'Please check the outline',
+	outlineDetail: 'We are not sure we found your teeth correctly. Take a look before continuing.',
+	divisionsDetail: 'We are not sure where each tooth ends. Take a look before continuing.',
+	action: 'Review outline'
+} as const;
+
+/** SPEC-016: captions for the one-time detection reveal frames. */
+export const revealCaptions = {
+	face: 'Your face, with the mouth area marked.',
+	roi: 'The mouth area, straightened for measuring.',
+	seed: 'The teeth we found.',
+	arches: 'Upper and lower teeth, with each tooth marked.'
+} as const;
+
+/** WP-05: plain-language stage names for the analysing screen progress. */
+export const visionProgressStages = {
+	findingFace: 'Finding your face',
+	levellingMouth: 'Straightening the mouth area',
+	findingTeeth: 'Finding your teeth',
+	splittingArches: 'Separating upper and lower teeth',
+	findingDivisions: 'Finding each tooth',
+	finishing: 'Finishing up'
+} as const;
+
+/** WP-05: unexpected analysis failure (not a quality gate). */
+export const visionError = {
+	title: 'Something went wrong',
+	message: 'We could not analyse this photo. Please try again or choose a different photo.',
+	action: 'Choose another photo'
+} as const;

@@ -11,3 +11,8 @@ eval/models/
 tests/fixtures/private/
 test-results/
 playwright-report/
+
+# WP-05: on-device vision binaries (never commit)
+static/models/
+static/vision-wasm/
+static/eval-images/
