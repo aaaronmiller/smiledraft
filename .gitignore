@@ -13,3 +13,4 @@ __pycache__/
 gpu-tests/out/
 gpu-tests/models/
 gpu-tests/.venv/
+spike/public/wasm/

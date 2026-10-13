@@ -141,6 +141,17 @@ function buildSpacingMap(
     return uMin + (lo + t) * du;
   };
 
+  // SPEC-033: closing (g<0) can fold the forward map when the cumulative gap
+  // closure exceeds the grid step (c*gapW > du), which breaks the binary
+  // search inversion and collapses teeth into a blob. Enforce a minimum
+  // positive slope so the map stays monotone; folds are ironed into mild
+  // local compression instead of inversion. (Opening jumps are upward, so
+  // this is a no-op for g>0; identity for g=0.)
+  for (let i = 1; i < N; i++) {
+    const minStep = du * 0.2;
+    if (grid[i] < grid[i - 1] + minStep) grid[i] = grid[i - 1] + minStep;
+  }
+
   return { grid, uMin, du, invert };
 }
 
@@ -183,6 +194,61 @@ export function renderWarp(inp: WarpInputs, params: WarpParams): ImageData {
   const scaleW = scale, scaleL = scale;
   const rand = mulberry32(12345);
 
+  // SPEC-032/033: when arch.bite is null (single-arch smile), the bite line
+  // must come from the teeth alpha, NOT from the ROI height. Falling back to
+  // h extends the arch influence region to the ROI bottom (stripes down the
+  // chin on spacing-open) and makes measureGaps sample below the teeth
+  // (huge gaps -> folding map -> collapse on spacing-close). Precompute the
+  // bottom edge of the UPPER teeth alpha per column: scan down from the gum
+  // line and stop at the first sustained alpha gap (the inter-arch space),
+  // so lower teeth (if present in alpha but undetected as an arch) are not
+  // pulled into the upper arch's warp. Columns without teeth are filled from
+  // neighbours.
+  const colBottom = new Int16Array(w);
+  const gumTopY = arch.gumUpper
+    ? Math.max(0, Math.floor(Math.min(
+        arch.gumUpper.a * 0 + arch.gumUpper.b * 0 + arch.gumUpper.c,
+        arch.gumUpper.a * w * w + arch.gumUpper.b * w + arch.gumUpper.c)))
+    : 0;
+  for (let x = 0; x < w; x++) {
+    const gy = arch.gumUpper
+      ? Math.max(0, Math.floor(arch.gumUpper.a * x * x + arch.gumUpper.b * x + arch.gumUpper.c))
+      : gumTopY;
+    let bot = -1, gapRun = 0;
+    for (let y = gy; y < h; y++) {
+      if (alpha[y * w + x] > 0.5) { bot = y; gapRun = 0; }
+      else if (++gapRun >= 6) break; // inter-arch gap: stop
+    }
+    colBottom[x] = bot;
+  }
+  // Fill columns without teeth from the nearest column with teeth.
+  let lastGood = -1;
+  for (let x = 0; x < w; x++) {
+    if (colBottom[x] >= 0) lastGood = colBottom[x];
+    else if (lastGood >= 0) colBottom[x] = lastGood;
+  }
+  lastGood = -1;
+  for (let x = w - 1; x >= 0; x--) {
+    if (colBottom[x] >= 0) lastGood = colBottom[x];
+    else if (lastGood >= 0) colBottom[x] = lastGood;
+  }
+  // Global fallback if no teeth alpha at all.
+  let globalBottom = h - 1;
+  {
+    let found = -1;
+    for (let x = 0; x < w; x++) if (colBottom[x] >= 0) { found = colBottom[x]; break; }
+    if (found >= 0) {
+      let mx = 0;
+      for (let x = 0; x < w; x++) mx = Math.max(mx, colBottom[x]);
+      globalBottom = mx;
+    }
+  }
+  const alphaBiteY = (x: number): number => {
+    const xi = Math.max(0, Math.min(w - 1, Math.round(x)));
+    const b = colBottom[xi];
+    return b >= 0 ? b : globalBottom;
+  };
+
   // Process each arch.
   const archList: Array<{
     gumY: (x: number) => number;
@@ -196,7 +262,9 @@ export function renderWarp(inp: WarpInputs, params: WarpParams): ImageData {
     const bite = arch.bite;
     archList.push({
       gumY: (x) => gum.a * x * x + gum.b * x + gum.c,
-      biteY: (x) => bite ? bite.a * x * x + bite.b * x + bite.c : h,
+      // When bite is null (single arch), use the alpha-derived teeth bottom
+      // instead of the ROI height (see colBottom above).
+      biteY: (x) => bite ? bite.a * x * x + bite.b * x + bite.c : alphaBiteY(x),
       isUpper: true,
       divs: divisions.upper,
     });
@@ -262,8 +330,10 @@ export function renderWarp(inp: WarpInputs, params: WarpParams): ImageData {
         const ySrc = a.isUpper ? yg + v1 : yg - v1;
 
         let r: number, gg: number, b: number, outA: number;
-        if (inGap) {
+        const mOpenV = mOpen[idx] ? 1 : 0;
+        if (inGap && mOpenV > 0) {
           // Inserted gap: embrasure shading (cavity colour, triangular toward bite).
+          // SPEC 9.4: never draw outside the mouth opening.
           const vFrac = Math.max(0, Math.min(1, v1 / Math.max(1, Math.abs(yb - yg))));
           // triangular: wider/darker toward bite edge
           const shade = 0.35 + 0.65 * vFrac;
@@ -273,11 +343,14 @@ export function renderWarp(inp: WarpInputs, params: WarpParams): ImageData {
           gg = fc[1] * taper * shade + 12 * (1 - shade);
           b = fc[2] * taper * shade + 12 * (1 - shade);
           outA = 1;
+        } else if (inGap) {
+          // Inserted gap outside the mouth opening: keep original pixel.
+          r = srcData[idx * 4]; gg = srcData[idx * 4 + 1]; b = srcData[idx * 4 + 2];
+          outA = 1;
         } else {
           const [sr, sg2, sb, sa] = sampleBilinear(roiImage, xSrc, ySrc);
           const srcA = sampleField(alpha, w, h, xSrc, ySrc);
           void sa;
-          const mOpenV = mOpen[idx] ? 1 : 0;
           outA = Math.max(0, Math.min(1, srcA)) * mOpenV;
           if (outA >= 0.5) {
             r = sr; gg = sg2; b = sb;
@@ -285,9 +358,14 @@ export function renderWarp(inp: WarpInputs, params: WarpParams): ImageData {
             // Revealed area? (was teeth, now not covered, inside mouth opening)
             const origA = alpha[idx];
             if (mOpenV > 0 && origA > 0.5) {
-              const vFrac = Math.max(0, Math.min(1, v1 / Math.max(1, Math.abs(yb - yg))));
-              const fc = fillCache[Math.min(64, Math.floor(vFrac * 64))];
-              r = fc[0]; gg = fc[1]; b = fc[2];
+              // SPEC-032: the source pixel is outside the teeth alpha but
+              // inside the mouth — it already contains real mouth interior
+              // (gum, shadow, buccal corridor). Sample it directly instead of
+              // synthesising a fill: synthesising a flat gum->cavity blend
+              // paints visible brown/pink splotches (the size-minus artefact).
+              // The alpha gate above already prevents lip/skin smear into
+              // teeth; here the output is background, so sampling is correct.
+              r = sr; gg = sg2; b = sb;
               outA = 1;
             } else {
               // Outside teeth influence: keep original pixel.
