@@ -34,6 +34,15 @@ function createAppState() {
 				return to;
 			});
 		},
+		/**
+		 * Session restore (WP-14, SPEC-091): land directly in a photo-bearing
+		 * state after the persistence layer rebuilt the stores. This is app
+		 * initialisation, not a user action, so the machine's declared exits
+		 * are untouched — only the persistence module may call this.
+		 */
+		restoreTo(state: 'review' | 'adjust'): void {
+			set(state);
+		},
 		/** Test and storybook escape hatch; not used by app code. */
 		reset(state: AppState = 'start'): void {
 			if (!APP_STATES.includes(state)) throw new Error(`Unknown app state: ${state}`);

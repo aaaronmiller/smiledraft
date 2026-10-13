@@ -4,7 +4,7 @@
 	"version": "0.1.0",
 	"type": "module",
 	"scripts": {
-		"dev": "vite dev --port 5181",
+		"dev": "vite dev --port 5185",
 		"build": "vite build",
 		"preview": "vite preview",
 		"prepare": "svelte-kit sync || true",
@@ -34,6 +34,7 @@
 		"eslint": "^9.32.0",
 		"eslint-config-prettier": "^10.1.0",
 		"eslint-plugin-svelte": "^3.9.0",
+		"fake-indexeddb": "^6.2.5",
 		"globals": "^15.15.0",
 		"happy-dom": "^21.0.1",
 		"lefthook": "^1.12.0",

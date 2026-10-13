@@ -21,6 +21,7 @@
 	import { canShare, shareFiles } from '$lib/export/share';
 	import { cardDate } from '$lib/export/card';
 	import type { ExportFormat } from '$lib/export/types';
+	import { prefGet, prefSet } from '$lib/persist/prefs';
 
 	const VISUAL_AID_KEY = 'smiledraft.visualAidSeen.v1';
 
@@ -34,9 +35,7 @@
 	let photoDims = $state<string | null>(null);
 	let cardUrl = $state<string | null>(null);
 	let cardKind = $state<string | null>(null);
-	let showVisualAid = $state(
-		typeof localStorage !== 'undefined' && localStorage.getItem(VISUAL_AID_KEY) !== '1'
-	);
+	let showVisualAid = $state(prefGet(VISUAL_AID_KEY) !== '1');
 
 	let client: ExportClient | null = null;
 	let exportedPhotoId: string | null = null;
@@ -49,11 +48,10 @@
 
 	function dismissVisualAid(): void {
 		showVisualAid = false;
-		try {
-			localStorage.setItem(VISUAL_AID_KEY, '1');
-		} catch {
-			/* storage unavailable: the note simply shows again next time */
-		}
+		// WP-14: through the prefs gate, so "don't keep my photo" also
+		// keeps this note in memory only. A failed write just shows the
+		// note again next time.
+		prefSet(VISUAL_AID_KEY, '1');
 	}
 
 	function fail(): void {
