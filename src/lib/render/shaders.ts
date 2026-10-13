@@ -168,6 +168,8 @@ ${WARP_UNIFORMS}
 uniform sampler2D u_src;
 uniform sampler2D u_alpha;
 uniform sampler2D u_open;
+uniform sampler2D u_gumMask;
+uniform float u_gumActive;
 uniform vec3 u_gumLab;
 uniform vec3 u_cavityLab;
 uniform float u_archH0;
@@ -202,6 +204,15 @@ void main() {
 	float alphaOut;
 	float fillFlag = 0.0;
 	float warpedFlag = 0.0;
+
+	// Gum-region flag for the tint control (10.4, SPEC-060): soft weights
+	// inside the mouth opening; the colour pass applies the tint where this
+	// is set. Zero unless the gum tint is active, so the SPEC-031
+	// exactness short-circuit is untouched otherwise.
+	float gumFlag = 0.0;
+	if (u_gumActive > 0.5 && mOpen > 0.5) {
+		gumFlag = clamp(texelFetch(u_gumMask, ipx, 0).r, 0.0, 1.0);
+	}
 
 	if (!hit) {
 		// Outside every arch influence region: original texel, exactly.
@@ -244,7 +255,7 @@ void main() {
 		}
 	}
 	outColor = vec4(rgb, alphaOut);
-	outFlags = vec4(fillFlag, warpedFlag, 0.0, 1.0);
+	outFlags = vec4(fillFlag, warpedFlag, gumFlag, 1.0);
 }
 `;
 
@@ -260,6 +271,19 @@ uniform float u_db;
 uniform float u_da;
 uniform float u_detailGain;
 uniform float u_lmax;
+// Advanced colour (10.4, SPEC-060).
+uniform float u_hueDeg;
+uniform float u_sat;
+uniform float u_bright;
+uniform float u_contrast;
+uniform float u_tra;
+uniform float u_warmth;
+uniform float u_gloss;
+uniform float u_glossT;
+// Gum tint (10.4, SPEC-060): LCh shifts on the gum region only.
+uniform float u_gumHue;
+uniform float u_gumSat;
+uniform float u_gumLight;
 layout(location = 0) out vec4 outColor;
 layout(location = 1) out vec4 outFlags;
 ${COLOR_GLSL}
@@ -280,7 +304,7 @@ void main() {
 	vec4 fl = texelFetch(u_flags, fuv, 0);
 	ivec2 ipx = ivec2(int(px.x), int(px.y));
 
-	if (g.a == 0.0 && fl.r == 0.0) {
+	if (g.a == 0.0 && fl.r == 0.0 && fl.b == 0.0) {
 		// SPEC-030/031 exactness: pixels the warp did not touch return the
 		// original texel with no colour-space round trip.
 		outColor = vec4(texelFetch(u_src, ipx, 0).rgb, 0.0);
@@ -289,29 +313,71 @@ void main() {
 	}
 
 	vec3 rgb = g.rgb;
-	if (fl.r < 0.5 && fl.g < 0.5) {
-		// Whiteness (10.3): adjust the base, keep the detail. Recompute the
-		// source sample position so the base layer is looked up in source
-		// space. Synthesised fill and motion-revealed background keep their
-		// colours: whiteness applies to tooth content only (SPEC-031).
+	if (fl.b > 0.0) {
+		// Gum tint (10.4): hue, saturation and lightness shifts in LCh on
+		// gum-region pixels only, weighted by the soft gum flag. g.rgb is
+		// the untouched source texel here.
+		vec3 lab = sd_srgb_to_lab(g.rgb);
+		float C = length(lab.yz);
+		float hh = atan(lab.z, lab.y);
+		float L2 = lab.x + u_gumLight * fl.b;
+		float C2 = max(0.0, C * (1.0 + u_gumSat * fl.b));
+		float h2 = hh + radians(u_gumHue) * fl.b;
+		rgb = sd_lab_to_srgb(vec3(L2, C2 * cos(h2), C2 * sin(h2)));
+	} else if (fl.r < 0.5 && fl.g < 0.5) {
+		// Whiteness (10.3) + advanced colour (10.4): adjust the base, keep
+		// the detail. Recompute the source sample position so the base
+		// layer is looked up in source space. Synthesised fill and
+		// motion-revealed background keep their colours: these adjustments
+		// apply to tooth content only (SPEC-031).
 		vec2 srcP; vec2 gumBite;
 		bool hit = false;
+		float upHit = 1.0;
+		vec2 gbHit = vec2(0.0);
 		if (u_archCount > 0) {
 			hit = archWarp(u_res, px, u_midX, u_mouthW, u_scaleW, u_scaleL, u_gapG,
 				u_archGum0, u_archUpper0, u_archBite0, u_gapMap0, u_gapUMin, u_gapDu,
 				srcP, gumBite);
+			if (hit) { upHit = u_archUpper0; gbHit = gumBite; }
 		}
 		if (!hit && u_archCount > 1) {
 			hit = archWarp(u_res, px, u_midX, u_mouthW, u_scaleW, u_scaleL, u_gapG,
 				u_archGum1, u_archUpper1, u_archBite1, u_gapMap1, u_gapUMin, u_gapDu,
 				srcP, gumBite);
+			if (hit) { upHit = u_archUpper1; gbHit = gumBite; }
 		}
 		if (hit && srcP.x < 1e29) {
 			vec3 base = sampleBilinearF3(u_base, u_res, srcP);
 			vec3 lab = sd_srgb_to_lab(rgb);
+			// Arch-local fraction gum -> bite for the band effects.
+			float vOut = mix(gbHit.x - px.y, px.y - gbHit.x, upHit);
+			float vFrac = clamp(vOut / max(1.0, abs(gbHit.y - gbHit.x)), 0.0, 1.0);
+
 			float s = clamp(base.r / u_lmax, 0.0, 1.0);
-			float l1 = softKnee(base.r + u_dL * s);
-			vec3 labOut = vec3(l1, base.g + u_da, base.b + u_db) + (lab - base) * u_detailGain;
+			float bL = base.r + u_dL * s + u_bright * 10.0;
+			vec2 bAB = vec2(base.g + u_da, base.b + u_db);
+			// Translucency: incisal fifth toward a translucent tone.
+			float tra = u_tra * smoothstep(0.8, 1.0, vFrac);
+			bL = mix(bL, bL - 6.0, tra);
+			bAB = mix(bAB, bAB + vec2(-1.0, -6.0), tra);
+			// Warmth: cervical third, smoothstep-faded from the gum line.
+			float wf = 1.0 - smoothstep(0.0, 0.33, vFrac);
+			bAB += vec2(u_warmth * 2.0, u_warmth * 6.0) * wf;
+			// Hue rotate, then chroma scale.
+			float hr = radians(u_hueDeg);
+			float ch = cos(hr);
+			float sh = sin(hr);
+			// Column-major: mat2(ch, sh, -sh, ch) * v rotates v by +hr.
+			bAB = mat2(ch, sh, -sh, ch) * bAB;
+			bAB *= (1.0 + u_sat);
+			vec3 baseAdj = vec3(softKnee(bL), bAB);
+			vec3 d = lab - base;
+			vec3 labOut = baseAdj + vec3(
+				d.x * u_detailGain * (1.0 + 0.5 * u_contrast),
+				d.y * u_detailGain,
+				d.z * u_detailGain);
+			// Gloss: specular lift where detail L* tops the 98th percentile.
+			if (d.x > u_glossT) labOut.x += u_gloss * 6.0;
 			rgb = sd_lab_to_srgb(labOut);
 		}
 	}
@@ -360,11 +426,14 @@ void main() {
 	vec3 src = texelFetch(u_src, ipx, 0).rgb;
 
 	vec3 rgb;
-	if (c.a == 0.0 && fl.r == 0.0) {
+	if (c.a == 0.0 && fl.r == 0.0 && fl.b == 0.0) {
 		// Exactness: untouched pixels are the original texel, bit for bit.
 		rgb = src;
 	} else {
-		rgb = mix(src, c.rgb, clamp(c.a, 0.0, 1.0));
+		// Gum-tinted pixels (fl.b) carry their adjustment with zero alpha,
+		// so the mix weight takes the stronger of alpha and the gum flag.
+		float aMix = max(clamp(c.a, 0.0, 1.0), clamp(fl.b, 0.0, 1.0));
+		rgb = mix(src, c.rgb, aMix);
 		// Light-wrap (11): soften the soft edge toward the surrounding
 		// colour so teeth never look cut out along the lip line.
 		float edge = smoothstep(0.0, 0.35, c.a) * (1.0 - smoothstep(0.65, 1.0, c.a));

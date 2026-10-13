@@ -13,7 +13,12 @@
 
 import { labToSrgb, srgbToLab, type Lab } from '$lib/shade/color';
 import { alphaBiteColumns, measureGaps } from './maps';
-import { computeBaseLayer, estimateNoiseSigma, whitenessStats } from './whiteness';
+import {
+	computeBaseLayer,
+	estimateNoiseSigma,
+	glossDetailThreshold,
+	whitenessStats
+} from './whiteness';
 import type { RenderInputs } from './types';
 
 export const SCENE_W = 640;
@@ -157,6 +162,19 @@ export function buildAnalyticScene(): AnalyticScene {
 	const baseLab = computeBaseLayer(img, alpha, w, h);
 	const stats = whitenessStats(baseLab, alpha, w, h);
 
+	// Gum band above the gum line, inside the mouth opening (SPEC-060
+	// test support for the gum tint; soft weights like the product path).
+	const gumMask = new Float32Array(w * h);
+	const band = 0.06 * 256;
+	for (let y = 0; y < h; y++) {
+		for (let x = 0; x < w; x++) {
+			const i = y * w + x;
+			if (!mOpen[i] || alpha[i]! > 0.25) continue;
+			const dist = gumY(x) - y;
+			if (dist > 0 && dist < band) gumMask[i] = 1;
+		}
+	}
+
 	const inputs: RenderInputs = {
 		source: new ImageData(img, w, h),
 		alpha,
@@ -172,7 +190,9 @@ export function buildAnalyticScene(): AnalyticScene {
 		baseBMean: stats.bMean,
 		baseAMean: stats.aMean,
 		baseLMax: stats.lMax,
-		gapWidths: [gapWidths]
+		gapWidths: [gapWidths],
+		gumMask,
+		glossThreshold: glossDetailThreshold(img, baseLab, alpha, w, h)
 	};
 	return { inputs, gum };
 }
