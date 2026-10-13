@@ -50,6 +50,7 @@
 		"vitest": "^3.2.0"
 	},
 	"dependencies": {
+		"@mediapipe/tasks-vision": "^1.1.0",
 		"heic-to": "^1.6.6",
 		"onnxruntime-web": "1.18.0"
 	}
