@@ -9,6 +9,10 @@ export interface SeedResult {
   seed: Uint8Array;
   /** Toothness map 0..1. */
   t: Float32Array;
+  /** Gum candidate mask (a* > A_GUM) — SAM negative prompts. */
+  gum: Uint8Array;
+  /** Cavity candidate mask (L* < L_CAV) — SAM negative prompts. */
+  cavity: Uint8Array;
   meanLab: Lab;
   gumLab: Lab;
   cavityLab: Lab;
@@ -116,6 +120,8 @@ export function colourSeed(
   return {
     seed,
     t,
+    gum,
+    cavity,
     meanLab,
     gumLab,
     cavityLab,

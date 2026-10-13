@@ -5,6 +5,7 @@
 import { initFace, analyzeFace } from './face';
 import { buildRoi, type RoiResult } from './roi';
 import { colourSeed } from './seed';
+import { samRefine, fuseSamMask, initSam, samAvailable } from './sam';
 import { refineSeedOnly } from './refine';
 import { softMatte } from './matte';
 import { splitArches } from './arches';
@@ -54,8 +55,21 @@ function getCachedImage(url: string): Promise<CachedImage> {
   return p;
 }
 
-export async function initPipeline(modelUrl: string, wasmUrl: string): Promise<void> {
+export async function initPipeline(
+  modelUrl: string,
+  wasmUrl: string,
+  samEncoderUrl: string,
+  samDecoderUrl: string
+): Promise<void> {
   await initFace(wasmUrl, modelUrl);
+  // SAM is optional in the browser: if onnxruntime-web fails (e.g. no
+  // SharedArrayBuffer over file://), the pipeline falls back to seed-only
+  // and the eval harness uses the Node SAM backend instead.
+  try {
+    await initSam(samEncoderUrl, samDecoderUrl);
+  } catch (e) {
+    console.warn('[pipeline] SAM init failed, using seed-only fallback:', (e as Error).message);
+  }
 }
 
 interface RunState {
@@ -68,6 +82,129 @@ interface RunState {
 
 /** Per-image pipeline state (so renderVariant reuses the analysis). */
 const stateCache = new Map<string, Promise<RunState>>();
+
+/** Seed-stage intermediates for SAM refinement (also used by the Node eval backend).
+ * Binary data is base64-encoded: Playwright's structured clone of large
+ * typed arrays is pathologically slow (~100s for 8MB); base64 strings
+ * transfer in <1s. */
+export interface SeedIntermediates {
+  ok: boolean;
+  /** ROI RGB pixels as base64 (w*h*3 bytes). */
+  roiRgbB64: string;
+  w: number;
+  h: number;
+  /** Binary masks as base64. */
+  seedB64: string;
+  /** Toothness as base64 of Uint8 (t*255). */
+  tB64: string;
+  gumB64: string;
+  cavityB64: string;
+  mOpenB64: string;
+  mLipB64: string;
+}
+
+function u8ToB64(u8: Uint8Array): string {
+  let bin = '';
+  const chunk = 8192;
+  for (let i = 0; i < u8.length; i += chunk) {
+    bin += String.fromCharCode(...u8.subarray(i, i + chunk));
+  }
+  return btoa(bin);
+}
+
+/** Cached ROI for renderSamAlpha (set by runToSeed). */
+let cachedRoi: RoiResult | null = null;
+
+function b64ToU8(b64: string): Uint8Array {
+  const bin = atob(b64);
+  const u8 = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  return u8;
+}
+
+/**
+ * Render a ROI-resolution hard alpha back to analysis resolution.
+ * Takes base64-encoded Float32 alpha (see runToSeed note on transfer).
+ * Used by the SAM eval path (Node computes the mask, browser maps it).
+ */
+export function renderSamAlpha(alphaHardB64: string): { alphaB64: string; w: number; h: number } {
+  if (!cachedRoi) throw new Error('renderSamAlpha: no cached ROI (call runToSeed first)');
+  const f32 = new Float32Array(b64ToU8(alphaHardB64).buffer);
+  const canvas = cachedRoi.renderAlphaToImage(f32);
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
+  const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+  const alpha = new Float32Array(canvas.width * canvas.height);
+  for (let i = 0; i < alpha.length; i++) alpha[i] = data[i * 4] / 255;
+  return { alphaB64: u8ToB64(new Uint8Array(alpha.buffer)), w: canvas.width, h: canvas.height };
+}
+export interface SeedIntermediates {
+  ok: boolean;
+  /** ROI RGB pixels (Uint8, w*h*3). */
+  roiRgb: Uint8Array;
+  w: number;
+  h: number;
+  seed: Uint8Array;
+  t: Float32Array;
+  gum: Uint8Array;
+  cavity: Uint8Array;
+  mOpen: Uint8Array;
+  mLip: Uint8Array;
+}
+
+/**
+ * Run pipeline steps 1-4 (load, face, ROI, seed) and return intermediates.
+ * Used by the SAM refinement path.
+ */
+export async function runToSeed(imageUrl: string): Promise<SeedIntermediates> {
+  const fail = (): SeedIntermediates => ({
+    ok: false, roiRgbB64: '', w: 0, h: 0,
+    seedB64: '', tB64: '', gumB64: '', cavityB64: '', mOpenB64: '', mLipB64: '',
+  });
+  try {
+    // 1-2. Load + face analyse (same as getRunState).
+    const cached = await getCachedImage(imageUrl);
+    const { analysis, analysisW, analysisH } = cached;
+    const face = analyzeFace(analysis, analysisW, analysisH);
+    // (analyzeFace throws on NO_FACE; caught below -> fail())
+
+    // 3. ROI.
+    const roi = buildRoi(analysis, face.landmarks);
+    const rw = roi.w, rh = roi.h;
+    const mOpen = roi.mOpen;
+    const mLip = roi.mLip;
+    cachedRoi = roi;
+
+    // ROI RGB pixels.
+    const roiCtx = roi.canvas.getContext('2d', { willReadFrequently: true })!;
+    const roiData = roiCtx.getImageData(0, 0, rw, rh).data;
+    const roiRgb = new Uint8Array(rw * rh * 3);
+    for (let i = 0; i < rw * rh; i++) {
+      roiRgb[i * 3] = roiData[i * 4];
+      roiRgb[i * 3 + 1] = roiData[i * 4 + 1];
+      roiRgb[i * 3 + 2] = roiData[i * 4 + 2];
+    }
+
+    // 4. Seed.
+    const seedRes = colourSeed(roi.imageData, mOpen, mLip, rw, rh);
+    // Quantize toothness to Uint8 for transfer (thresholds 0.8/0.35 survive).
+    const tQuant = new Uint8Array(rw * rh);
+    for (let i = 0; i < tQuant.length; i++) tQuant[i] = Math.round(seedRes.t[i] * 255);
+
+    return {
+      ok: true,
+      roiRgbB64: u8ToB64(roiRgb),
+      w: rw, h: rh,
+      seedB64: u8ToB64(seedRes.seed),
+      tB64: u8ToB64(tQuant),
+      gumB64: u8ToB64(seedRes.gum),
+      cavityB64: u8ToB64(seedRes.cavity),
+      mOpenB64: u8ToB64(mOpen),
+      mLipB64: u8ToB64(mLip),
+    };
+  } catch {
+    return fail();
+  }
+}
 
 export async function runPipeline(imageUrl: string): Promise<PipelineResult> {
   const st = await getRunState(imageUrl);
@@ -135,10 +272,41 @@ async function getRunState(imageUrl: string): Promise<RunState> {
         throw Object.assign(new Error('blocked: TEETH_NOT_VISIBLE'), { gates, timings });
       }
 
-      // 5. Refine (seed-only).
+      // 5. Refine (SAM 2.1 tiny if available, else seed-only fallback).
       t = performance.now();
-      const ref = refineSeedOnly(seedRes.seed, seedRes.t, rw, rh);
-      timings.refineMs = performance.now() - t;
+      let ref: {
+        alphaHard: Float32Array; confidence: number; source: string;
+        tier?: string; agreement?: number; maskIndex?: number; predictedIou?: number;
+      };
+      if (samAvailable()) {
+        const samDec = await samRefine(
+          imageUrl, roi.canvas,
+          seedRes.seed, seedRes.t, seedRes.gum, seedRes.cavity,
+          mOpen, mLip, rw, rh
+        );
+        const fused = fuseSamMask(samDec.mask, samDec.agreement, seedRes.seed, seedRes.t, mOpen, rw, rh);
+        const samMs = (samRefine as unknown as { lastMs?: { encMs: number; decMs: number } }).lastMs;
+        timings.refineMs = performance.now() - t;
+        timings.samEncMs = samMs?.encMs ?? 0;
+        timings.samDecMs = samMs?.decMs ?? 0;
+        ref = {
+          alphaHard: fused.alphaHard,
+          confidence: fused.confidence,
+          source: fused.source,
+          tier: fused.tier,
+          agreement: samDec.agreement,
+          maskIndex: samDec.maskIndex,
+          predictedIou: samDec.predictedIou,
+        };
+      } else {
+        const seedRef = refineSeedOnly(seedRes.seed, seedRes.t, rw, rh);
+        timings.refineMs = performance.now() - t;
+        ref = {
+          alphaHard: seedRef.alphaHard,
+          confidence: seedRef.confidence,
+          source: 'auto+seed-only',
+        };
+      }
 
       // 6. Soft matte.
       t = performance.now();
@@ -180,9 +348,10 @@ async function getRunState(imageUrl: string): Promise<RunState> {
           seedFraction: seedRes.seedFraction,
         },
         debug: {
-          compactness: ref.compactness,
-          tHighFraction: ref.tHighFraction,
-          samWouldTrigger: ref.samWouldTrigger,
+          samTier: ref.tier ?? 'n/a',
+          samAgreement: ref.agreement ?? -1,
+          samMaskIndex: ref.maskIndex ?? -1,
+          samPredictedIou: ref.predictedIou ?? -1,
           mouthW: face.mouthW,
           yawDeg: face.yawDeg,
           pitchDeg: face.pitchDeg,

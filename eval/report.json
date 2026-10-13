@@ -1,377 +1,238 @@
 {
-  "generatedAt": "2026-10-12T22:02:24.242Z",
-  "spike": "wp-00",
+  "generatedAt": "2026-10-13T01:37:45.019Z",
+  "spike": "wp-00b",
   "note": "Synthetic faces + agent-produced labels: IoU is a self-consistency signal, NOT a real accuracy claim. The 0.88-on-30-real-photos gate must be re-run by the owner with real fixtures.",
-  "environment": "Chromium 152 headless via file:// (localhost HTTP blocked by Local Network Access checks in this build); CPU/WASM only, no GPU.",
+  "environment": "Chromium 152 headless via file:// (localhost HTTP blocked by Local Network Access checks in this build); SAM 2.1 tiny via onnxruntime-node (CPU) in the eval harness — browser onnxruntime-web blocked by missing SharedArrayBuffer over file://; no GPU.",
+  "sam": {
+    "model": "SharpAI/sam2-hiera-tiny-onnx (community export, verified by loading + running)",
+    "prompts": "imaging-pipeline.md §5: box (M_open bbox dilated) + k-means medoids (t>0.8, per arch) + negatives (gum above upper teeth, cavity, 2 lip corners); multimask select 0.5*IoU+0.5*pred_iou; fusion tiers 0.8/0.6"
+  },
   "nPhotos": 16,
-  "meanIou": 0.38452947242711527,
+  "meanIou": 0.4146801390295481,
   "perPhoto": [
     {
       "image": "synthetic-01.jpg",
       "ok": true,
-      "iou": 0.3974094312892127,
-      "confidence": 0.7353403216760599,
-      "gates": [
-        {
-          "code": "TOO_BLURRY",
-          "severity": "warn",
-          "detail": "Laplacian variance 27."
-        }
-      ],
+      "iou": 0.5487847696328951,
+      "confidence": 0.6,
+      "gates": [],
       "timings": {
-        "faceMs": 442.8999999985099,
-        "roiMs": 47.600000001490116,
-        "seedMs": 565.7000000011176,
-        "refineMs": 23.899999998509884,
-        "matteMs": 233.40000000037253,
-        "archMs": 32.20000000111759,
-        "remapMs": 81.69999999925494,
-        "totalMs": 1345.7000000011176
-      }
+        "samEncMs": 3834.6620030000004,
+        "samDecMs": 165.10886199999914,
+        "samTotalMs": 4354.888730000001
+      },
+      "samTier": "union",
+      "samAgreement": 0.6259747890182673
     },
     {
       "image": "synthetic-02.jpg",
       "ok": true,
-      "iou": 0.21973939878843296,
-      "confidence": 0.4629455536599356,
-      "gates": [
-        {
-          "code": "TOO_BLURRY",
-          "severity": "warn",
-          "detail": "Laplacian variance 39."
-        }
-      ],
+      "iou": 0.22265423980787924,
+      "confidence": 0.4,
+      "gates": [],
       "timings": {
-        "faceMs": 92.80000000074506,
-        "roiMs": 39.09999999962747,
-        "seedMs": 493.5,
-        "refineMs": 20,
-        "matteMs": 98.5,
-        "archMs": 73.90000000037253,
-        "remapMs": 87.69999999925494,
-        "totalMs": 817.8000000007451
-      }
+        "samEncMs": 3112.190332000002,
+        "samDecMs": 196.1469990000005,
+        "samTotalMs": 3444.9456119999995
+      },
+      "samTier": "seed",
+      "samAgreement": 0.46075839482302805
     },
     {
       "image": "synthetic-03.jpg",
       "ok": true,
-      "iou": 0.3396374582815261,
-      "confidence": 0.6094690937945866,
-      "gates": [
-        {
-          "code": "TOO_BLURRY",
-          "severity": "warn",
-          "detail": "Laplacian variance 41."
-        }
-      ],
+      "iou": 0.33464334839850657,
+      "confidence": 0.4,
+      "gates": [],
       "timings": {
-        "faceMs": 84.59999999962747,
-        "roiMs": 35.59999999962747,
-        "seedMs": 628.4000000003725,
-        "refineMs": 29.09999999962747,
-        "matteMs": 137.2000000011176,
-        "archMs": 11.299999998882413,
-        "remapMs": 72.40000000037253,
-        "totalMs": 926.1999999992549
-      }
+        "samEncMs": 2821.1064579999984,
+        "samDecMs": 182.48482499999955,
+        "samTotalMs": 3194.3705410000002
+      },
+      "samTier": "seed",
+      "samAgreement": 0.48049206440593395
     },
     {
       "image": "synthetic-04.jpg",
       "ok": true,
-      "iou": 0.40801593228777694,
-      "confidence": 0.6660033496931935,
-      "gates": [
-        {
-          "code": "TOO_BLURRY",
-          "severity": "warn",
-          "detail": "Laplacian variance 22."
-        }
-      ],
+      "iou": 0.5823223570190641,
+      "confidence": 0.6,
+      "gates": [],
       "timings": {
-        "faceMs": 110.40000000037253,
-        "roiMs": 45,
-        "seedMs": 485.5,
-        "refineMs": 18.200000001117587,
-        "matteMs": 156.69999999925494,
-        "archMs": 90.09999999962747,
-        "remapMs": 94.09999999962747,
-        "totalMs": 905.9000000003725
-      }
+        "samEncMs": 2817.795422000003,
+        "samDecMs": 189.50537700000132,
+        "samTotalMs": 3095.643200999999
+      },
+      "samTier": "union",
+      "samAgreement": 0.6172332672171226
     },
     {
       "image": "synthetic-05.jpg",
       "ok": true,
-      "iou": 0.32446879003401513,
-      "confidence": 0.423626593821284,
+      "iou": 0.3237108858527986,
+      "confidence": 0.4,
       "gates": [],
       "timings": {
-        "faceMs": 123.59999999962747,
-        "roiMs": 22.800000000745058,
-        "seedMs": 413.69999999925494,
-        "refineMs": 9.900000000372529,
-        "matteMs": 123.40000000037253,
-        "archMs": 6.099999999627471,
-        "remapMs": 40.69999999925494,
-        "totalMs": 699.5
-      }
+        "samEncMs": 3094.2593350000025,
+        "samDecMs": 142.949142999998,
+        "samTotalMs": 3395.360574999999
+      },
+      "samTier": "seed",
+      "samAgreement": 0.37012906684260444
     },
     {
       "image": "synthetic-06.jpg",
       "ok": true,
-      "iou": 0.1959376415033314,
-      "confidence": 0.34119214693336136,
-      "gates": [
-        {
-          "code": "TOO_BLURRY",
-          "severity": "warn",
-          "detail": "Laplacian variance 23."
-        }
-      ],
+      "iou": 0.1946438967591694,
+      "confidence": 0.4,
+      "gates": [],
       "timings": {
-        "faceMs": 84.09999999962747,
-        "roiMs": 19,
-        "seedMs": 374.80000000074506,
-        "refineMs": 5.199999999254942,
-        "matteMs": 107.90000000037253,
-        "archMs": 13.5,
-        "remapMs": 57.5,
-        "totalMs": 604.5
-      }
+        "samEncMs": 2795.768350999999,
+        "samDecMs": 183.50581699999748,
+        "samTotalMs": 3031.9599270000035
+      },
+      "samTier": "seed",
+      "samAgreement": 0.31129827444535746
     },
     {
       "image": "synthetic-07.jpg",
       "ok": true,
-      "iou": 0.37211178520717697,
-      "confidence": 0.48593668861593386,
-      "gates": [
-        {
-          "code": "TOO_BLURRY",
-          "severity": "warn",
-          "detail": "Laplacian variance 25."
-        }
-      ],
+      "iou": 0.43171148100725565,
+      "confidence": 0.6,
+      "gates": [],
       "timings": {
-        "faceMs": 85,
-        "roiMs": 21.299999998882413,
-        "seedMs": 573.5999999996275,
-        "refineMs": 9.400000000372529,
-        "matteMs": 122.80000000074506,
-        "archMs": 11,
-        "remapMs": 57.19999999925494,
-        "totalMs": 823.0999999996275
-      }
+        "samEncMs": 2767.164775999998,
+        "samDecMs": 288.47352800000226,
+        "samTotalMs": 3258.8083470000056
+      },
+      "samTier": "union",
+      "samAgreement": 0.6218109297857334
     },
     {
       "image": "synthetic-08.jpg",
       "ok": true,
-      "iou": 0.46197245951804156,
-      "confidence": 0.32947196218459396,
-      "gates": [
-        {
-          "code": "TOO_DARK",
-          "severity": "warn",
-          "detail": "Median L* 17 in mouth."
-        },
-        {
-          "code": "TOO_BLURRY",
-          "severity": "warn",
-          "detail": "Laplacian variance 23."
-        }
-      ],
+      "iou": 0.4564553093964859,
+      "confidence": 0.4,
+      "gates": [],
       "timings": {
-        "faceMs": 81.80000000074506,
-        "roiMs": 17.5,
-        "seedMs": 593.8999999985099,
-        "refineMs": 10.700000001117587,
-        "matteMs": 163.19999999925494,
-        "archMs": 28.59999999962747,
-        "remapMs": 35.80000000074506,
-        "totalMs": 895.6999999992549
-      }
+        "samEncMs": 3276.452262999999,
+        "samDecMs": 149.37150599999586,
+        "samTotalMs": 3518.242607
+      },
+      "samTier": "seed",
+      "samAgreement": 0.42783818464239887
     },
     {
       "image": "synthetic-09.jpg",
       "ok": true,
-      "iou": 0.37115905482394695,
-      "confidence": 0.6546524484445282,
-      "gates": [
-        {
-          "code": "TOO_BLURRY",
-          "severity": "warn",
-          "detail": "Laplacian variance 17."
-        }
-      ],
+      "iou": 0.4251574657280474,
+      "confidence": 0.6,
+      "gates": [],
       "timings": {
-        "faceMs": 84.30000000074506,
-        "roiMs": 18.09999999962747,
-        "seedMs": 339.40000000037253,
-        "refineMs": 8.299999998882413,
-        "matteMs": 95.90000000037253,
-        "archMs": 24,
-        "remapMs": 48.30000000074506,
-        "totalMs": 570
-      }
+        "samEncMs": 2781.701409999994,
+        "samDecMs": 171.69588199999998,
+        "samTotalMs": 2995.604813999991
+      },
+      "samTier": "union",
+      "samAgreement": 0.7619581989058773
     },
     {
       "image": "synthetic-10.jpg",
       "ok": true,
-      "iou": 0.40792994405254196,
-      "confidence": 0.7369696496615663,
-      "gates": [
-        {
-          "code": "TOO_BLURRY",
-          "severity": "warn",
-          "detail": "Laplacian variance 22."
-        }
-      ],
+      "iou": 0.40483604164639486,
+      "confidence": 0.4,
+      "gates": [],
       "timings": {
-        "faceMs": 86.19999999925494,
-        "roiMs": 22.40000000037253,
-        "seedMs": 438.69999999925494,
-        "refineMs": 9,
-        "matteMs": 89.20000000111759,
-        "archMs": 12.699999999254942,
-        "remapMs": 50.30000000074506,
-        "totalMs": 658.1999999992549
-      }
+        "samEncMs": 2822.749893,
+        "samDecMs": 122.86621800001012,
+        "samTotalMs": 3066.973595999996
+      },
+      "samTier": "seed",
+      "samAgreement": 0.5568847995866537
     },
     {
       "image": "synthetic-11.jpg",
       "ok": true,
-      "iou": 0.27130354675264856,
-      "confidence": 0.3344289245720063,
-      "gates": [
-        {
-          "code": "TOO_BLURRY",
-          "severity": "warn",
-          "detail": "Laplacian variance 17."
-        }
-      ],
+      "iou": 0.2634161300214658,
+      "confidence": 0.4,
+      "gates": [],
       "timings": {
-        "faceMs": 83.5,
-        "roiMs": 16.90000000037253,
-        "seedMs": 342.90000000037253,
-        "refineMs": 5.200000001117587,
-        "matteMs": 86.09999999962747,
-        "archMs": 14.299999998882413,
-        "remapMs": 36.100000001490116,
-        "totalMs": 548.9000000003725
-      }
+        "samEncMs": 2988.038864999995,
+        "samDecMs": 164.69255700000213,
+        "samTotalMs": 3217.1496789999946
+      },
+      "samTier": "seed",
+      "samAgreement": 0.5531058089197624
     },
     {
       "image": "synthetic-12.jpg",
       "ok": true,
-      "iou": 0.4774097453720122,
-      "confidence": 0.5061975318914861,
-      "gates": [
-        {
-          "code": "TOO_BLURRY",
-          "severity": "warn",
-          "detail": "Laplacian variance 39."
-        }
-      ],
+      "iou": 0.47121588089330024,
+      "confidence": 0.4,
+      "gates": [],
       "timings": {
-        "faceMs": 81.29999999888241,
-        "roiMs": 17.300000000745058,
-        "seedMs": 466.80000000074506,
-        "refineMs": 9.599999999627471,
-        "matteMs": 86.90000000037253,
-        "archMs": 14.199999999254942,
-        "remapMs": 55.5,
-        "totalMs": 676.0999999996275
-      }
+        "samEncMs": 2947.1737580000045,
+        "samDecMs": 167.92033900000388,
+        "samTotalMs": 3244.621207000004
+      },
+      "samTier": "seed",
+      "samAgreement": 0.5139802497347589
     },
     {
       "image": "synthetic-13.jpg",
       "ok": true,
-      "iou": 0.4442105263157895,
-      "confidence": 0.6728309278972987,
-      "gates": [
-        {
-          "code": "TOO_BLURRY",
-          "severity": "warn",
-          "detail": "Laplacian variance 19."
-        }
-      ],
+      "iou": 0.4401149792398595,
+      "confidence": 0.4,
+      "gates": [],
       "timings": {
-        "faceMs": 85.69999999925494,
-        "roiMs": 19.90000000037253,
-        "seedMs": 381.09999999962747,
-        "refineMs": 7.200000001117587,
-        "matteMs": 91.29999999888241,
-        "archMs": 23,
-        "remapMs": 39.40000000037253,
-        "totalMs": 608.1999999992549
-      }
+        "samEncMs": 2865.884004000007,
+        "samDecMs": 164.5849659999949,
+        "samTotalMs": 3072.083111
+      },
+      "samTier": "seed",
+      "samAgreement": 0.538712661189401
     },
     {
       "image": "synthetic-14.jpg",
       "ok": true,
-      "iou": 0.3929440389294404,
-      "confidence": 0.7203220397236828,
-      "gates": [
-        {
-          "code": "TOO_BLURRY",
-          "severity": "warn",
-          "detail": "Laplacian variance 25."
-        }
-      ],
+      "iou": 0.41057551526072755,
+      "confidence": 0.6,
+      "gates": [],
       "timings": {
-        "faceMs": 107.40000000037253,
-        "roiMs": 20.300000000745058,
-        "seedMs": 415.19999999925494,
-        "refineMs": 7.699999999254942,
-        "matteMs": 92.10000000149012,
-        "archMs": 25.899999998509884,
-        "remapMs": 51.5,
-        "totalMs": 668.5999999996275
-      }
+        "samEncMs": 2832.1669589999947,
+        "samDecMs": 147.001030000014,
+        "samTotalMs": 3054.3377029999974
+      },
+      "samTier": "union",
+      "samAgreement": 0.7511065554675488
     },
     {
       "image": "synthetic-15.jpg",
       "ok": true,
-      "iou": 0.5355479035851732,
-      "confidence": 0.5994234970634549,
-      "gates": [
-        {
-          "code": "TOO_BLURRY",
-          "severity": "warn",
-          "detail": "Laplacian variance 18."
-        }
-      ],
+      "iou": 0.5963700752545374,
+      "confidence": 0.6,
+      "gates": [],
       "timings": {
-        "faceMs": 87.69999999925494,
-        "roiMs": 17.90000000037253,
-        "seedMs": 415.09999999962747,
-        "refineMs": 7.300000000745058,
-        "matteMs": 143.5,
-        "archMs": 23.09999999962747,
-        "remapMs": 51.69999999925494,
-        "totalMs": 694.5999999996275
-      }
+        "samEncMs": 3114.9874770000024,
+        "samDecMs": 128.25362000000314,
+        "samTotalMs": 3326.068916999997
+      },
+      "samTier": "union",
+      "samAgreement": 0.663733357650921
     },
     {
       "image": "synthetic-16.jpg",
       "ok": true,
-      "iou": 0.5326739020927783,
-      "confidence": 0.67153506465012,
-      "gates": [
-        {
-          "code": "TOO_BLURRY",
-          "severity": "warn",
-          "detail": "Laplacian variance 28."
-        }
-      ],
+      "iou": 0.5282698485543827,
+      "confidence": 0.4,
+      "gates": [],
       "timings": {
-        "faceMs": 89.10000000149012,
-        "roiMs": 23.09999999962747,
-        "seedMs": 442.59999999962747,
-        "refineMs": 8.699999999254942,
-        "matteMs": 92,
-        "archMs": 9.600000001490116,
-        "remapMs": 35.19999999925494,
-        "totalMs": 665.1000000014901
-      }
+        "samEncMs": 2848.439256999991,
+        "samDecMs": 143.80991399999766,
+        "samTotalMs": 3110.2040320000087
+      },
+      "samTier": "seed",
+      "samAgreement": 0.5245971853966959
     }
   ],
   "pairs": [

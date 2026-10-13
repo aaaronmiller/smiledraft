@@ -1,8 +1,10 @@
 // WP-00 spike main page: minimal UI over the pipeline.
-import { initPipeline, runPipeline, renderVariant } from './pipeline/pipeline';
+import { initPipeline, runPipeline, runToSeed, renderSamAlpha, renderVariant } from './pipeline/pipeline';
 
 const MODEL_URL = new URL('model/face_landmarker.task', document.baseURI).href;
 const WASM_URL = new URL('wasm/', document.baseURI).href;
+const SAM_ENCODER_URL = new URL('model/sam2-tiny-encoder.onnx', document.baseURI).href;
+const SAM_DECODER_URL = new URL('model/sam2-tiny-decoder.onnx', document.baseURI).href;
 
 const fileInput = document.getElementById('file') as HTMLInputElement;
 const runBtn = document.getElementById('run') as HTMLButtonElement;
@@ -131,8 +133,10 @@ overlayChk.addEventListener('change', scheduleRender);
 
 // Headless eval hooks.
 (window as unknown as { __spike: unknown }).__spike = {
-  init: () => initPipeline(MODEL_URL, WASM_URL),
+  init: () => initPipeline(MODEL_URL, WASM_URL, SAM_ENCODER_URL, SAM_DECODER_URL),
   runPipeline,
+  runToSeed,
+  renderSamAlpha,
   renderVariant,
   setImage: (url: string) => { currentUrl = url; },
 };
