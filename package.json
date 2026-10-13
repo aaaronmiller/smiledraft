@@ -12,6 +12,7 @@
 		"gen:glsl": "bun scripts/gen-color-glsl.ts",
 		"test": "vitest run",
 		"test:e2e": "bun x playwright test",
+		"test:e2e:fixtools": "bun x playwright test --config playwright.fixtools.config.ts",
 		"eval": "bun scripts/eval.ts",
 		"trace": "bun scripts/trace.ts",
 		"format": "bun x prettier --write .",
