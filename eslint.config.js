@@ -34,6 +34,7 @@ export default ts.config(
 			'svelte.config.js',
 			'vitest.config.ts',
 			'playwright.config.ts',
+			'playwright.fixtools.config.ts',
 			'scripts/**/*.ts',
 			'tests/**/*.ts'
 		],

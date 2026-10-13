@@ -9,6 +9,7 @@
 	import LoadingScreen from '$lib/components/LoadingScreen.svelte';
 	import AnalysingScreen from '$lib/components/AnalysingScreen.svelte';
 	import ReviewScreen from '$lib/components/ReviewScreen.svelte';
+	import FixToolsScreen from '$lib/components/FixToolsScreen.svelte';
 	import AdjustScreen from '$lib/components/AdjustScreen.svelte';
 	import ErrorScreen from '$lib/components/ErrorScreen.svelte';
 	import { appState } from '$lib/stores/appState';
@@ -38,6 +39,8 @@
 		<AnalysingScreen />
 	{:else if $appState === 'review'}
 		<ReviewScreen />
+	{:else if $appState === 'fix'}
+		<FixToolsScreen />
 	{:else if $appState === 'adjust'}
 		<AdjustScreen />
 	{:else if $appState === 'error'}

@@ -57,6 +57,9 @@
 	<canvas bind:this={canvas} data-testid="review-canvas"></canvas>
 	<div class="actions">
 		<button onclick={() => appState.go('adjust')}>{reviewScreen.continue}</button>
+		<button data-testid="fix-outline" onclick={() => appState.go('fix')}>
+			{reviewScreen.fixOutline}
+		</button>
 		<button onclick={() => appState.go('capture')}>{reviewScreen.chooseAnother}</button>
 	</div>
 </section>

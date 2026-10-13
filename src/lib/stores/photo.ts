@@ -8,6 +8,7 @@
  */
 
 import { writable } from 'svelte/store';
+import { resetOutline } from '$lib/stores/outline';
 import type { IngestedPhoto } from '$lib/ingest/types';
 import type { IngestErrorCode } from '$lib/ingest/errors';
 
@@ -40,6 +41,7 @@ export function answerMirrorQuestion(mirrored: boolean): void {
 
 /** Clear photo state when starting over or choosing another photo. */
 export function clearPhoto(): void {
+	resetOutline();
 	photo.set(null);
 	ingestFailure.set(null);
 	mirrorQuestionOpen.set(false);

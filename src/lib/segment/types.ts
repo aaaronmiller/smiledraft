@@ -79,7 +79,9 @@ export type SegmentSource =
 	| 'refined' // weights and seed agree (>= 0.8): weights win
 	| 'combined' // partial agreement: union of both
 	| 'seed' // low agreement: seed kept, review offered
-	| 'weights-only'; // no seed available at all
+	| 'weights-only' // no seed available at all
+	| 'edited' // WP-08: the user edited the automatic outline with fix tools
+	| 'manual'; // WP-08: the user marked the teeth by hand (SPEC-017)
 
 export interface SegmentTimings {
 	readMs: number;

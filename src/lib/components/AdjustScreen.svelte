@@ -1,6 +1,8 @@
 <script lang="ts">
 	/* eslint-disable @typescript-eslint/no-unsafe-argument -- Svelte 5 $state runes report as any to eslint; values are typed number */
 	import { onMount, onDestroy } from 'svelte';
+	import { get } from 'svelte/store';
+	import type { VisionResult } from '$lib/vision/types';
 	import Dial from './Dial.svelte';
 	import { Renderer, RendererUnsupportedError } from '$lib/render/renderer';
 	import { prepareRenderInputs, type PreparedRender, type Affine2D } from '$lib/render/prepare';
@@ -20,6 +22,7 @@
 	import { photo } from '$lib/stores/photo';
 	import { visionResult } from '$lib/stores/vision';
 	import { segmentResult } from '$lib/stores/segment';
+	import { fixStartInEdgeMode, outlineDivisions } from '$lib/stores/outline';
 	import { appState } from '$lib/stores/appState';
 	import { adjustScreen } from '$lib/copy/strings';
 
@@ -173,7 +176,12 @@
 			return;
 		}
 		try {
-			prepared = prepareRenderInputs(p, v, seg);
+			// WP-08: division edits from the fix tools override vision's.
+			const divs = get(outlineDivisions);
+			const vision: VisionResult = divs
+				? { ...v, divisions: { ...v.divisions, upper: divs.upper, lower: divs.lower } }
+				: v;
+			prepared = prepareRenderInputs(p, vision, seg);
 			renderer = new Renderer(canvas);
 			renderer.setInputs(prepared.inputs);
 			render();
@@ -263,6 +271,14 @@
 				<p>{adjustScreen.spacingUncertainDetail}</p>
 				<button onclick={() => (showEdges = !showEdges)}>
 					{showEdges ? adjustScreen.hideToothEdges : adjustScreen.showToothEdges}
+				</button>
+				<button
+					onclick={() => {
+						fixStartInEdgeMode.set(true);
+						appState.go('fix');
+					}}
+				>
+					{adjustScreen.markToothEdges}
 				</button>
 			</div>
 		{/if}

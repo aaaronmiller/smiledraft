@@ -137,6 +137,12 @@ export interface VisionResult {
 	needsReview: boolean;
 	/** Plain-language reason shown with the review prompt. */
 	reviewReason: string | null;
+	/**
+	 * WP-08 (SPEC-017): true when this result was fabricated from a manual
+	 * marking instead of the vision worker. Optional and additive; the
+	 * vision worker never sets it.
+	 */
+	manual?: boolean;
 	/** Frames for the one-time detection reveal (SPEC-016). */
 	reveal: DetectionReveal;
 	timings: VisionTimings;

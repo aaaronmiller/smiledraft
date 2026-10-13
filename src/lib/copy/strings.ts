@@ -84,7 +84,9 @@ export const errors = {
 	photoUnreadable: {
 		message: 'This photo could not be opened. Try a different photo.',
 		action: 'Choose another photo'
-	}
+	},
+	/** SPEC-017: the second recovery action on the error screen. */
+	markMyTeeth: 'Mark my teeth myself'
 } as const;
 
 /**
@@ -299,7 +301,9 @@ export const reviewScreen = {
 	heading: 'Found your teeth',
 	detail: 'Turn a dial to try a new look.',
 	continue: 'Adjust my smile',
-	chooseAnother: 'Choose a different photo'
+	chooseAnother: 'Choose a different photo',
+	/** WP-08: entry to the fix tools (SPEC-020/021/022/023). */
+	fixOutline: 'Fix the outline'
 } as const;
 
 /**
@@ -321,6 +325,8 @@ export const adjustScreen = {
 		'We are not sure where each tooth ends, so spacing could look wrong. Take a look at the tooth edges first.',
 	showToothEdges: 'Show tooth edges',
 	hideToothEdges: 'Hide tooth edges',
+	/** WP-08: SPEC-039 one-step path into edge marking (SPEC-023). */
+	markToothEdges: 'Mark tooth edges',
 	/** SPEC-103: size growth mostly hidden by the lips, once per session. */
 	sizeHiddenTitle: 'Lips cover the extra length',
 	sizeHiddenDetail:
@@ -335,4 +341,49 @@ export const adjustScreen = {
 	noOutlineDetail:
 		'We could not find your teeth clearly enough to adjust them. Try a brighter photo with an open smile.',
 	chooseAnotherPhoto: 'Choose another photo'
+} as const;
+
+/**
+ * WP-08: fix tools screen copy (SPEC-020, SPEC-021, SPEC-022, SPEC-023).
+ * Sentence case, no banned terms, no em dashes.
+ */
+export const fixTools = {
+	heading: 'Fix the outline',
+	detail: 'Tap or brush to correct the teeth outline. Every change can be undone.',
+	toolTap: 'Tap',
+	toolBrush: 'Brush',
+	toolPan: 'Move',
+	tapAdd: 'Add',
+	tapRemove: 'Remove',
+	tapHintAdd: 'Tap a tooth area the outline missed.',
+	tapHintRemove: 'Tap an outline area that is not teeth.',
+	brushAdd: 'Add',
+	brushErase: 'Erase',
+	brushSize: 'Brush size',
+	brushSoftness: 'Soft edge',
+	zoomIn: 'Zoom in',
+	zoomOut: 'Zoom out',
+	zoomReset: 'Reset view',
+	zoomLevel: 'Zoom',
+	undo: 'Undo',
+	redo: 'Redo',
+	restoreAutomatic: 'Restore automatic outline',
+	done: 'Done',
+	editToothEdges: 'Edit tooth edges',
+	toothEdgesHint:
+		'Drag an edge line to move it. Tap between two edges to add one. Double tap an edge to remove it.',
+	previewHeading: 'Preview'
+} as const;
+
+/**
+ * WP-08: manual marking copy (SPEC-017).
+ * Sentence case, no banned terms, no em dashes.
+ */
+export const manualMark = {
+	heading: 'Mark your teeth',
+	detail:
+		'Tap once on your teeth. Add more taps if the outline misses teeth, then continue when it looks right.',
+	continue: 'Continue',
+	startOver: 'Start over',
+	tapsUsed: 'Taps so far'
 } as const;

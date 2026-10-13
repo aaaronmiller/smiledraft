@@ -15,6 +15,7 @@
 import type { IngestedPhoto } from '$lib/ingest/types';
 import { appState } from '$lib/stores/appState';
 import { resetSegment, segmentError, segmentResult } from '$lib/stores/segment';
+import { resetOutline } from '$lib/stores/outline';
 import { runSegmentation } from '$lib/segment/run';
 import {
 	analysedPhotoId,
@@ -34,6 +35,7 @@ import { VisionBlockedError } from '$lib/vision/types';
 export async function analysePhoto(photo: IngestedPhoto): Promise<void> {
 	resetVision();
 	resetSegment();
+	resetOutline();
 	try {
 		const result = await runVision(photo.analysis, {
 			originalW: photo.width,

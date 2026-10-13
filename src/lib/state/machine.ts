@@ -1,6 +1,8 @@
 /**
  * Finite-state machine skeleton (design.md section 4, component "App state").
- * States: start | capture | loading | analysing | review | adjust | export | error.
+ * States: start | capture | loading | analysing | review | fix | adjust |
+ * export | error. The `fix` state (WP-08) hosts the outline fix tools
+ * (SPEC-020/021/022/023); SPEC-017 manual marking runs inside `error`.
  *
  * SPEC-210: no user action leaves the app in a state without a visible next
  * step, so every state has at least one exit; `exits` enumerates them and a
@@ -12,6 +14,7 @@ export const APP_STATES = [
 	'loading',
 	'analysing',
 	'review',
+	'fix',
 	'adjust',
 	'export',
 	'error'
@@ -42,6 +45,13 @@ export const STATE_EXITS: Record<AppState, Array<[AppState, string]>> = {
 	],
 	review: [
 		['adjust', 'Adjust'],
+		['fix', 'Fix the outline'],
+		['capture', 'Choose a different photo'],
+		['start', 'Start over']
+	],
+	fix: [
+		['review', 'Back to review'],
+		['adjust', 'Continue to adjust'],
 		['capture', 'Choose a different photo'],
 		['start', 'Start over']
 	],
@@ -56,7 +66,8 @@ export const STATE_EXITS: Record<AppState, Array<[AppState, string]>> = {
 	],
 	error: [
 		['start', 'Start over'],
-		['capture', 'Choose another photo']
+		['capture', 'Choose another photo'],
+		['review', 'Teeth marked by hand']
 	]
 };
 
