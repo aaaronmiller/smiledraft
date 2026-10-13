@@ -293,3 +293,46 @@ export const visionError = {
 	message: 'We could not analyse this photo. Please try again or choose a different photo.',
 	action: 'Choose another photo'
 } as const;
+
+/** WP-07: minimal review screen (analyse -> review -> adjust). */
+export const reviewScreen = {
+	heading: 'Found your teeth',
+	detail: 'Turn a dial to try a new look.',
+	continue: 'Adjust my smile',
+	chooseAnother: 'Choose a different photo'
+} as const;
+
+/**
+ * WP-07: adjust screen copy (SPEC-030 to SPEC-040, SPEC-103).
+ * Sentence case, no banned terms, no em dashes.
+ */
+export const adjustScreen = {
+	heading: 'Adjust your smile',
+	undo: 'Undo',
+	redo: 'Redo',
+	resetDials: 'Reset dials',
+	holdToCompare: 'Hold to compare',
+	showOriginal: 'Show original',
+	save: 'Save picture',
+	backToReview: 'Back to review',
+	/** SPEC-039: spacing unavailable while tooth edges are uncertain. */
+	spacingUncertainTitle: 'Spacing is unavailable',
+	spacingUncertainDetail:
+		'We are not sure where each tooth ends, so spacing could look wrong. Take a look at the tooth edges first.',
+	showToothEdges: 'Show tooth edges',
+	hideToothEdges: 'Hide tooth edges',
+	/** SPEC-103: size growth mostly hidden by the lips, once per session. */
+	sizeHiddenTitle: 'Lips cover the extra length',
+	sizeHiddenDetail:
+		'Your lips cover most of the added length, like they would in real life. Try the split view or a photo with a wider smile.',
+	sizeHiddenDismiss: 'Got it',
+	/** Renderer could not start on this device. */
+	renderUnsupportedTitle: 'Preview is unavailable',
+	renderUnsupportedDetail:
+		'This device could not start the photo preview. Try a newer browser or a different device.',
+	/** No teeth outline available (segment worker failed). */
+	noOutlineTitle: 'Teeth outline missing',
+	noOutlineDetail:
+		'We could not find your teeth clearly enough to adjust them. Try a brighter photo with an open smile.',
+	chooseAnotherPhoto: 'Choose another photo'
+} as const;
