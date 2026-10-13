@@ -16,7 +16,12 @@ import type { VisionResult } from '$lib/vision/types';
 import type { SegmentResult } from '$lib/segment/types';
 import type { IngestedPhoto } from '$lib/ingest/types';
 import { alphaBiteColumns, measureGaps } from './maps';
-import { computeBaseLayer, estimateNoiseSigma, whitenessStats } from './whiteness';
+import {
+	computeBaseLayer,
+	estimateNoiseSigma,
+	glossDetailThreshold,
+	whitenessStats
+} from './whiteness';
 import type { Lab } from '$lib/shade/color';
 import type { RenderArch, RenderCurve, RenderInputs } from './types';
 
@@ -122,6 +127,60 @@ export interface PreparedRender {
 	toPreview: Affine2D;
 	/** Render ROI size (square). */
 	size: number;
+}
+
+/**
+ * Gum-region weights (WP-12, SPEC-060, imaging-pipeline.md 10.4): soft 0..1
+ * weights for pixels inside the mouth opening that sit next to the gum
+ * curve but outside the teeth alpha. The pipeline defines the region from
+ * vision's gum candidates; here it is approximated from the arch geometry
+ * (gum curve band, 6% of the mouth width) because the candidate mask does
+ * not cross the vision worker boundary. One 3x3 blur pass feathers the
+ * edge so the tint blends instead of cutting.
+ */
+export function buildGumMask(
+	alpha: Float32Array,
+	mOpen: Uint8Array,
+	arches: RenderArch[],
+	size: number,
+	mouthW: number
+): Float32Array {
+	const mask = new Float32Array(size * size);
+	const band = 0.06 * mouthW;
+	for (let y = 0; y < size; y++) {
+		for (let x = 0; x < size; x++) {
+			const i = y * size + x;
+			if (!mOpen[i] || alpha[i]! > 0.25) continue;
+			for (const arch of arches) {
+				const gy = arch.gum.a * x * x + arch.gum.b * x + arch.gum.c;
+				// Upper arch: gum tissue sits above the gum line; lower
+				// arch mirrors with the gum line at the bottom.
+				const dist = arch.isUpper ? gy - y : y - gy;
+				if (dist > 0 && dist < band) {
+					mask[i] = 1;
+					break;
+				}
+			}
+		}
+	}
+	// Feather with one 3x3 box blur.
+	const out = new Float32Array(size * size);
+	for (let y = 0; y < size; y++) {
+		for (let x = 0; x < size; x++) {
+			let acc = 0;
+			let n = 0;
+			for (let dy = -1; dy <= 1; dy++) {
+				for (let dx = -1; dx <= 1; dx++) {
+					const xx = Math.max(0, Math.min(size - 1, x + dx));
+					const yy = Math.max(0, Math.min(size - 1, y + dy));
+					acc += mask[yy * size + xx]!;
+					n++;
+				}
+			}
+			out[y * size + x] = acc / n;
+		}
+	}
+	return out;
 }
 
 /**
@@ -252,7 +311,9 @@ export function prepareRenderInputs(
 		baseBMean: stats.bMean,
 		baseAMean: stats.aMean,
 		baseLMax: stats.lMax,
-		gapWidths
+		gapWidths,
+		gumMask: buildGumMask(alpha, mOpen, arches, size, mouthW),
+		glossThreshold: glossDetailThreshold(source.data, baseLab, alpha, size, size)
 	};
 	return { inputs, toPreview, size };
 }

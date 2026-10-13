@@ -13,6 +13,7 @@
  */
 
 import type { Lab } from '$lib/shade/color';
+import type { AdvancedSettings } from '$lib/adjust/advanced';
 
 /** Dial values, each in [-1, 1]; 0 is neutral (SPEC-030). */
 export interface RenderParams {
@@ -22,6 +23,12 @@ export interface RenderParams {
 	s: number;
 	/** Spacing: -1 closed, +1 opened (SPEC-033, pipeline 9.2). */
 	g: number;
+	/**
+	 * Advanced fine tune (SPEC-060, pipeline 9.1/10.4). Optional: absent
+	 * means every advanced control is neutral. The neutral short-circuit
+	 * (SPEC-030) requires all advanced controls neutral too.
+	 */
+	advanced?: AdvancedSettings;
 }
 
 /** Quadratic curve y = a*x^2 + b*x + c in ROI-render coordinates. */
@@ -77,6 +84,18 @@ export interface RenderInputs {
 	baseLMax: number;
 	/** Measured gap width per arch per division, in ROI-render px (9.2). */
 	gapWidths: number[][];
+	/**
+	 * Soft gum-region weights 0..1 at ROI resolution (SPEC-060, pipeline
+	 * 10.4): inside the mouth opening, adjacent to the gum curve, outside
+	 * the teeth. The gum tint touches these weights only.
+	 */
+	gumMask: Float32Array;
+	/**
+	 * 98th percentile of detail L* over teeth (pipeline 10.4): the gloss
+	 * control lifts pixels above this value. A very large value disables
+	 * the gloss lift when the statistic is unavailable.
+	 */
+	glossThreshold: number;
 	/**
 	 * Fraction of warped teeth area hidden behind the lips at a given size;
 	 * computed on demand by `hiddenFractionAtSize` in maps.ts (SPEC-103).

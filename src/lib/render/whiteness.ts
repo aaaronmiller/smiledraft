@@ -280,3 +280,155 @@ export function whitenPixelReference(
 		b: Math.max(0, Math.min(255, Math.round(rgb.b * 255)))
 	};
 }
+
+/**
+ * Advanced colour controls, CPU reference (imaging-pipeline.md 10.4,
+ * SPEC-060). Mirrors the colour shader's advanced branch exactly: the
+ * whiteness-adjusted base is graded by translucency, warmth, hue and
+ * saturation, then the detail is recombined with the contrast-scaled L
+ * channel and the gloss lift. Unit tests assert per-control independence
+ * and combination with the whiteness dial against this reference.
+ */
+export interface AdvancedColourReference {
+	/** -20..20 degrees of (a*, b*) rotation. */
+	hueDeg: number;
+	/** -1..1 base chroma scale. */
+	saturation: number;
+	/** -1..1; adds brightness * 10 to base L*. */
+	brightness: number;
+	/** -1..1; scales detail L* by 1 + 0.5 * contrast. */
+	contrast: number;
+	/** 0..1 translucency blend at the biting edge. */
+	translucency: number;
+	/** -1..1 warmth near the gum line. */
+	warmth: number;
+	/** 0..1 specular lift on the brightest detail. */
+	gloss: number;
+}
+
+export const NEUTRAL_ADVANCED_COLOUR: AdvancedColourReference = {
+	hueDeg: 0,
+	saturation: 0,
+	brightness: 0,
+	contrast: 0,
+	translucency: 0,
+	warmth: 0,
+	gloss: 0
+};
+
+function smoothstep(edge0: number, edge1: number, x: number): number {
+	const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+	return t * t * (3 - 2 * t);
+}
+
+/**
+ * Apply whiteness + advanced colour to one tooth pixel.
+ *
+ * @param vFrac arch-local fraction from gum (0) to bite (1), for the
+ *   translucency and warmth bands.
+ * @param glossT 98th percentile of detail L*: gloss lifts pixels above it.
+ */
+export function advancedPixelReference(
+	srgb: { r: number; g: number; b: number },
+	base: Lab,
+	uniforms: WhitenessUniforms,
+	lMax: number,
+	adv: AdvancedColourReference,
+	vFrac: number,
+	glossT: number
+): { r: number; g: number; b: number } {
+	const lab = srgbToLab({ r: srgb.r / 255, g: srgb.g / 255, b: srgb.b / 255 });
+	const s = Math.max(0, Math.min(1, base.L / lMax));
+	let bL = base.L + uniforms.dL * s + adv.brightness * 10;
+	let bA = base.a + uniforms.da;
+	let bB = base.b + uniforms.db;
+	// Translucency: incisal fifth toward a translucent tone (L-6, a-1, b-6).
+	const tra = adv.translucency * smoothstep(0.8, 1.0, vFrac);
+	bL = bL + (bL - 6 - bL) * tra;
+	bA = bA + (bA - 1 - bA) * tra;
+	bB = bB + (bB - 6 - bB) * tra;
+	// Warmth: cervical third, smoothstep-faded from the gum line.
+	const wf = 1 - smoothstep(0.0, 0.33, vFrac);
+	bA += adv.warmth * 2 * wf;
+	bB += adv.warmth * 6 * wf;
+	// Hue rotate, then chroma scale.
+	const hr = (adv.hueDeg * Math.PI) / 180;
+	const ch = Math.cos(hr);
+	const sh = Math.sin(hr);
+	const rA = ch * bA - sh * bB;
+	const rB = sh * bA + ch * bB;
+	bA = rA * (1 + adv.saturation);
+	bB = rB * (1 + adv.saturation);
+	const baseAdj: Lab = { L: softKnee(bL), a: bA, b: bB };
+	const dL = lab.L - base.L;
+	const dA = lab.a - base.a;
+	const dB = lab.b - base.b;
+	const gain = uniforms.detailGain;
+	let outL = baseAdj.L + dL * gain * (1 + 0.5 * adv.contrast);
+	if (dL > glossT) outL += adv.gloss * 6;
+	const out: Lab = {
+		L: outL,
+		a: baseAdj.a + dA * gain,
+		b: baseAdj.b + dB * gain
+	};
+	const rgb = labToSrgb(out);
+	return {
+		r: Math.max(0, Math.min(255, Math.round(rgb.r * 255))),
+		g: Math.max(0, Math.min(255, Math.round(rgb.g * 255))),
+		b: Math.max(0, Math.min(255, Math.round(rgb.b * 255)))
+	};
+}
+
+/**
+ * Gum tint, CPU reference (imaging-pipeline.md 10.4, SPEC-060): LCh
+ * shifts on gum-region pixels only, weighted by the soft gum weight.
+ */
+export function gumTintPixelReference(
+	srgb: { r: number; g: number; b: number },
+	tint: { hueDeg: number; saturation: number; lightness: number },
+	weight: number
+): { r: number; g: number; b: number } {
+	const lab = srgbToLab({ r: srgb.r / 255, g: srgb.g / 255, b: srgb.b / 255 });
+	const c = Math.hypot(lab.a, lab.b);
+	const h = Math.atan2(lab.b, lab.a);
+	const l2 = lab.L + tint.lightness * weight;
+	const c2 = Math.max(0, c * (1 + tint.saturation * weight));
+	const h2 = h + ((tint.hueDeg * Math.PI) / 180) * weight;
+	const out: Lab = { L: l2, a: c2 * Math.cos(h2), b: c2 * Math.sin(h2) };
+	const rgb = labToSrgb(out);
+	return {
+		r: Math.max(0, Math.min(255, Math.round(rgb.r * 255))),
+		g: Math.max(0, Math.min(255, Math.round(rgb.g * 255))),
+		b: Math.max(0, Math.min(255, Math.round(rgb.b * 255)))
+	};
+}
+
+/**
+ * 98th percentile of detail L* (pixel L* minus base L*) over the teeth
+ * region (imaging-pipeline.md 10.4: the gloss control lifts pixels above
+ * this value). Returns a very large value when there are no teeth, which
+ * disables the gloss lift.
+ */
+export function glossDetailThreshold(
+	image: Uint8ClampedArray,
+	baseLab: Float32Array,
+	alpha: Float32Array,
+	w: number,
+	h: number
+): number {
+	const n = w * h;
+	const ds: number[] = [];
+	for (let i = 0; i < n; i++) {
+		if (alpha[i]! > 0.5) {
+			const lab = srgbToLab({
+				r: image[i * 4]! / 255,
+				g: image[i * 4 + 1]! / 255,
+				b: image[i * 4 + 2]! / 255
+			});
+			ds.push(lab.L - baseLab[i * 3]!);
+		}
+	}
+	if (ds.length === 0) return 1e9;
+	ds.sort((a, b) => a - b);
+	return ds[Math.min(ds.length - 1, Math.floor(ds.length * 0.98))]!;
+}

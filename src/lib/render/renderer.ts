@@ -1,21 +1,26 @@
 /**
- * WebGL2 renderer (WP-07).
+ * WebGL2 renderer (WP-07, advanced controls WP-12).
  *
  * Three-pass pipeline over the levelled mouth ROI (imaging-pipeline.md
- * sections 9, 10.3, 11): geometry warp -> whiteness colour -> composite.
- * SPEC-030, SPEC-031, SPEC-032, SPEC-033, SPEC-034, SPEC-202, SPEC-251.
+ * sections 9, 10.3/10.4, 11): geometry warp -> colour -> composite.
+ * SPEC-030, SPEC-031, SPEC-032, SPEC-033, SPEC-034, SPEC-060, SPEC-061,
+ * SPEC-202, SPEC-251.
  *
- * Exactness rules (decision 0053):
- * - All dials neutral: no GL call at all; the source pixels are returned
- *   untouched (pipeline section 11 exactness rule, SPEC-030).
- * - w == 0: the colour pass is skipped; the geometry output feeds the
- *   composite directly, so no Lab round trip touches any pixel.
- * - s == g == 0: the geometry warp is the identity (scale 1, identity
- *   spacing map) and samples texel centres exactly; teeth pixels reach the
- *   colour pass unblurred.
+ * Exactness rules (decision 0053, extended by WP-12):
+ * - All dials and all advanced controls neutral: no GL call at all; the
+ *   source pixels are returned untouched (pipeline section 11 exactness
+ *   rule, SPEC-030).
+ * - w == 0 and no advanced colour control active: the colour pass is
+ *   skipped; the geometry output feeds the composite directly, so no Lab
+ *   round trip touches any pixel.
+ * - s == g == 0 and length/width unset: the geometry warp is the identity
+ *   (scale 1, identity spacing map) and samples texel centres exactly;
+ *   teeth pixels reach the colour pass unblurred.
  * - Every shader short-circuits fragments with zero alpha and zero fill
- *   flags to the original texel via texelFetch (SPEC-031: lips, gums and
- *   skin unchanged; outside-mouth diff zero at every dial extreme).
+ *   and zero gum flags to the original texel via texelFetch (SPEC-031:
+ *   lips, gums and skin unchanged; outside-mouth diff zero at every dial
+ *   extreme). The gum tint is the only control that touches gum-region
+ *   pixels, and only where its own flag is set.
  *
  * No image data leaves the device: all textures are local, no network
  * calls (SPEC-220).
@@ -23,6 +28,15 @@
 
 import { buildSpacingMap, SPACING_TEXELS } from './maps';
 import { whitenessUniforms } from './whiteness';
+import {
+	advancedColourActive,
+	effectiveScaleL,
+	effectiveScaleW,
+	isAdvancedNeutral,
+	isGumTintNeutral,
+	NEUTRAL_ADVANCED,
+	type AdvancedSettings
+} from '$lib/adjust/advanced';
 import { COLOUR_FRAG_SRC, COMPOSITE_FRAG_SRC, GEOM_FRAG_SRC, VERT_SRC } from './shaders';
 import type { RenderInputs, RenderOutput, RenderParams, RenderTimings } from './types';
 
@@ -95,6 +109,8 @@ export class Renderer {
 	private texGap: WebGLTexture[] = [];
 	/** 1x1 zero texture used as the flags input for drawSource(). */
 	private texZero: WebGLTexture;
+	/** Soft gum-region weights (SPEC-060, pipeline 10.4); uploaded per photo. */
+	private texGum: WebGLTexture;
 
 	private fboGeom: WebGLFramebuffer;
 	private fboColour: WebGLFramebuffer;
@@ -156,6 +172,7 @@ export class Renderer {
 		this.texAlpha = mkTex();
 		this.texOpen = mkTex();
 		this.texBase = mkTex();
+		this.texGum = mkTex();
 		this.texZero = mkTex();
 		gl.bindTexture(gl.TEXTURE_2D, this.texZero);
 		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
@@ -279,6 +296,17 @@ export class Renderer {
 			gl.NEAREST,
 			'base'
 		);
+		upload(
+			this.texGum,
+			gl.R32F,
+			gl.RED,
+			gl.FLOAT,
+			this.w,
+			this.h,
+			inputs.gumMask,
+			gl.NEAREST,
+			'gumMask'
+		);
 
 		// Per-arch bite-column and gap-map textures.
 		for (const t of this.texBite) gl.deleteTexture(t);
@@ -355,11 +383,14 @@ export class Renderer {
 		const gl = this.gl;
 		const inp = this.inputs;
 		if (!inp) return;
+		const adv: AdvancedSettings = params.advanced ?? NEUTRAL_ADVANCED;
 		gl.uniform2f(this.loc(prog, 'u_res'), this.w, this.h);
 		gl.uniform1f(this.loc(prog, 'u_midX'), inp.midX);
 		gl.uniform1f(this.loc(prog, 'u_mouthW'), inp.mouthW);
-		gl.uniform1f(this.loc(prog, 'u_scaleW'), 1 + 0.12 * params.s);
-		gl.uniform1f(this.loc(prog, 'u_scaleL'), 1 + 0.12 * params.s);
+		// Pipeline 9.1 (SPEC-060): advanced length/width override the size
+		// dial on their axis when set.
+		gl.uniform1f(this.loc(prog, 'u_scaleW'), effectiveScaleW(adv.width, params.s));
+		gl.uniform1f(this.loc(prog, 'u_scaleL'), effectiveScaleL(adv.length, params.s));
 		gl.uniform1f(this.loc(prog, 'u_gapG'), params.g);
 		gl.uniform1i(this.loc(prog, 'u_archCount'), inp.arches.length);
 		const gum = (i: number): [number, number, number] => {
@@ -405,9 +436,11 @@ export class Renderer {
 		const w = Math.max(-1, Math.min(1, params.w));
 		const s = Math.max(-1, Math.min(1, params.s));
 		const g = Math.max(-1, Math.min(1, params.g));
+		const adv: AdvancedSettings = params.advanced ?? NEUTRAL_ADVANCED;
 
 		// SPEC-030: neutral short-circuit — no GL, source pixels untouched.
-		if (w === 0 && s === 0 && g === 0) {
+		// Every advanced control must be neutral too (SPEC-060).
+		if (w === 0 && s === 0 && g === 0 && isAdvancedNeutral(adv)) {
 			const copy = new ImageData(
 				new Uint8ClampedArray(inp.source.data),
 				inp.source.width,
@@ -418,18 +451,22 @@ export class Renderer {
 
 		this.ensureGapMaps(g);
 		const timings: RenderTimings = { geomMs: 0, colourMs: 0, compositeMs: 0, totalMs: 0 };
+		const gumOn = !isGumTintNeutral(adv.gumTint);
 
 		// Pass 1: geometry warp -> fboGeom (colour + flags).
 		let t0 = performance.now();
 		gl.bindFramebuffer(gl.FRAMEBUFFER, this.fboGeom);
 		gl.useProgram(this.progGeom);
-		this.setWarpUniforms(this.progGeom, { w, s, g });
+		this.setWarpUniforms(this.progGeom, { w, s, g, advanced: adv });
 		gl.uniform1i(this.loc(this.progGeom, 'u_src'), 0);
 		gl.uniform1i(this.loc(this.progGeom, 'u_alpha'), 1);
 		gl.uniform1i(this.loc(this.progGeom, 'u_open'), 2);
 		this.bindTex(0, this.texSrc);
 		this.bindTex(1, this.texAlpha);
 		this.bindTex(2, this.texOpen);
+		gl.uniform1i(this.loc(this.progGeom, 'u_gumMask'), 4);
+		this.bindTex(4, this.texGum);
+		gl.uniform1f(this.loc(this.progGeom, 'u_gumActive'), gumOn ? 1 : 0);
 		gl.uniform3f(this.loc(this.progGeom, 'u_gumLab'), inp.gumLab.L, inp.gumLab.a, inp.gumLab.b);
 		gl.uniform3f(
 			this.loc(this.progGeom, 'u_cavityLab'),
@@ -450,15 +487,16 @@ export class Renderer {
 		gl.finish();
 		timings.geomMs = performance.now() - t0;
 
-		// Pass 2: whiteness -> fboColour. Skipped when w == 0 so no Lab
-		// round trip touches any pixel; the geometry output feeds pass 3.
+		// Pass 2: colour -> fboColour. Runs when whiteness or any advanced
+		// colour/gum control is active; skipped otherwise so no Lab round
+		// trip touches any pixel (SPEC-030/031 exactness).
 		let colourTex = this.geomTex;
 		let colourFlagsTex = this.geomFlagsTex;
-		if (w !== 0) {
+		if (w !== 0 || advancedColourActive(adv) || gumOn) {
 			t0 = performance.now();
 			gl.bindFramebuffer(gl.FRAMEBUFFER, this.fboColour);
 			gl.useProgram(this.progColour);
-			this.setWarpUniforms(this.progColour, { w, s, g });
+			this.setWarpUniforms(this.progColour, { w, s, g, advanced: adv });
 			gl.uniform1i(this.loc(this.progColour, 'u_geom'), 0);
 			gl.uniform1i(this.loc(this.progColour, 'u_flags'), 1);
 			gl.uniform1i(this.loc(this.progColour, 'u_src'), 2);
@@ -479,6 +517,18 @@ export class Renderer {
 			gl.uniform1f(this.loc(this.progColour, 'u_da'), u.da);
 			gl.uniform1f(this.loc(this.progColour, 'u_detailGain'), u.detailGain);
 			gl.uniform1f(this.loc(this.progColour, 'u_lmax'), stats.lMax);
+			// Advanced colour uniforms (10.4, SPEC-060).
+			gl.uniform1f(this.loc(this.progColour, 'u_hueDeg'), adv.hueDeg);
+			gl.uniform1f(this.loc(this.progColour, 'u_sat'), adv.saturation);
+			gl.uniform1f(this.loc(this.progColour, 'u_bright'), adv.brightness);
+			gl.uniform1f(this.loc(this.progColour, 'u_contrast'), adv.contrast);
+			gl.uniform1f(this.loc(this.progColour, 'u_tra'), adv.translucency);
+			gl.uniform1f(this.loc(this.progColour, 'u_warmth'), adv.warmth);
+			gl.uniform1f(this.loc(this.progColour, 'u_gloss'), adv.gloss);
+			gl.uniform1f(this.loc(this.progColour, 'u_glossT'), inp.glossThreshold);
+			gl.uniform1f(this.loc(this.progColour, 'u_gumHue'), adv.gumTint.hueDeg);
+			gl.uniform1f(this.loc(this.progColour, 'u_gumSat'), adv.gumTint.saturation);
+			gl.uniform1f(this.loc(this.progColour, 'u_gumLight'), adv.gumTint.lightness);
 			this.draw();
 			gl.finish();
 			timings.colourMs = performance.now() - t0;
@@ -555,6 +605,7 @@ export class Renderer {
 			this.texAlpha,
 			this.texOpen,
 			this.texBase,
+			this.texGum,
 			this.texZero,
 			...this.texBite,
 			...this.texGap,
