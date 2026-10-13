@@ -8,3 +8,8 @@ spike/dist/
 dist/
 .DS_Store
 *.log
+__pycache__/
+# local-GPU test scripts (spike/wp-00c): outputs and caches stay local
+gpu-tests/out/
+gpu-tests/models/
+gpu-tests/.venv/

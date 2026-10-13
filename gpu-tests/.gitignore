@@ -1,0 +1,5 @@
+# GPU-test outputs and downloaded models stay out of git.
+# (Repo rule: real photos never enter git; eval/images is already git-ignored.)
+out/
+models/
+__pycache__/
