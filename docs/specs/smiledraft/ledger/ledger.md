@@ -105,3 +105,19 @@ tags: [smiledraft, ledger, continuity, strata, append-only]
 - Remaining (documented, not fixed — deeper than focused fix): spacing-open gaps bleed through on wide-open both-arch mouths (synthetic-07, 08); spacing-close pink blob on braces (synthetic-05). These involve arch-interaction and complex segmentation (braces), beyond the 1–2 day estimate.
 - Verification: 40 pairs re-rendered via new `spike/eval/render-pairs.ts` (pairs-only; does not touch report.json, preserving wp-00c EasyPortrait results). Ratings updated in eval/ratings/ratings.json with by-eye plausibility signal (synthetic faces only).
 - Commits reference SPEC-032/SPEC-033. Branch `spike/wp-00c`; main and `spike/wp-00` untouched; held-out evals never sought.
+
+## 2026-10-13 — WP-00g kickoff: cheap eval-side IoU gains (ROI crop + TTA)
+- Decision 0019: try two eval-side-only, no-retraining experiments against the verified 0.615 EasyPortrait baseline (branch `spike/wp-00g`, dedicated worktree). (1) Mouth-ROI crop: MediaPipe FaceLandmarker mouth corners (78/308), square crop pad 0.35 at native res, same fixed-512 ONNX on the crop, paste mask back to full frame — motivated by EasyPortrait paper Table 2 (teeth IoU 74.09 @512 -> 83.97 @1024). (2) TTA: average 8-class logits over horizontal flip x zoom crops {1.0, 0.85, 0.7} (6 views), then argmax. Landmarks dumped via the repo's own @mediapipe/tasks-vision bundle in Chromium (spike/eval/landmarks-dump.ts; page.route interception serves all resources from disk — sandbox Chromium cannot reach localhost HTTP, and file:// module import is CORS-blocked). Constraint noted: the community ONNX input is fixed 512x512, so "native resolution" = crop at native res then resize to 512 (teeth fill the input instead of a sliver). Held-out evals never sought.
+
+## 2026-10-13 — WP-00g outcome: both experiments HURT; baseline stands (HALT)
+- Outcome 0020: measured on the same 16 synthetic faces + agent-traced polygons (self-consistency signal only, NOT real accuracy). Mean IoU:
+  - baseline rerun 0.6152 (+0.0002 vs published 0.615 — driver verified)
+  - roi (tight mouth crop) 0.0341 (-0.581)
+  - tta (flip + 3 zooms) 0.5906 (-0.024)
+  - combined 0.0001 (-0.615)
+  - tta-flip (follow-up diagnostic, flip only) 0.6151 (+0.0001, neutral)
+  - roi-wide (follow-up diagnostic, pad 1.0, side=3x mouthW, keeps nose/eyes) 0.4739 (-0.141)
+- Diagnosis (verified visually on synthetic-01/11 overlays): the mouth crop is geometrically CORRECT (landmarks reliable, mouthW 306-421px, box contains the teeth label polygon) — the model itself collapses on crops: on the crop it predicts ~86% background, 370 teeth px of 262144. EasyPortrait face parsing needs whole-face context for the teeth class; roi-wide (more context) recovers to 0.474 but still trails far behind. The paper's @1024 gain does not transfer: the ONNX is fixed-512 and cropping destroys the context the teeth class depends on.
+- TTA: flip-only is exactly neutral; the zoom scales are the harmful part (zoomed views lack training-scale context; averaged logits blur the argmax decision). No boundary-precision gain observed anywhere — TTA degradation is dilution, not sharpening.
+- Conclusion: no cheap eval-side gain available on this model. The only viable paths remain those already on the table: SAM 3 (owner GPU / fal API) or labeled-data finetuning (WP-00d reached 0.6312). Gate still fails (0.88 required).
+- Implementation: spike/eval/easyportrait-wp00g.py (4 variants, 224 ONNX runs) + spike/eval/easyportrait-wp00g-followup.py (2 diagnostics, 48 runs); eval/report.json now carries spike=wp-00g with all 6 variants per photo. eval/landmarks/ git-ignored (derived data). Commits reference SPEC-011. Branch `spike/wp-00g`; main and other spike branches untouched; held-out evals never sought.

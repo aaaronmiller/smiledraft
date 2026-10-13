@@ -14,3 +14,5 @@ gpu-tests/out/
 gpu-tests/models/
 gpu-tests/.venv/
 spike/public/wasm/
+
+eval/landmarks/

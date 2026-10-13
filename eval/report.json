@@ -1,201 +1,585 @@
 {
-  "generatedAt": "2026-10-13T05:44:52.000Z",
-  "spike": "wp-00c",
+  "generatedAt": "2026-10-13T11:56:11.000Z",
+  "spike": "wp-00g",
   "note": "Synthetic faces + agent-produced labels: IoU is a self-consistency signal, NOT a real accuracy claim. The 0.88-on-30-real-photos gate must be re-run by the owner with real fixtures.",
-  "environment": "onnxruntime 1.31.0 CPU (Python) on 2-vCPU VM, no GPU. EasyPortrait run fully in Node/Python \u2014 no browser needed (face parsing is whole-image).",
+  "environment": "onnxruntime 1.31.0 CPU (Python) on 2-vCPU VM, no GPU. Landmarks from MediaPipe FaceLandmarker (browser, repo bundle) dumped to eval/landmarks/.",
+  "reference": {
+    "wp00cMeanIou": 0.615
+  },
   "easyportrait": {
     "model": "sadzip/EasyPortrait-ONNX fpn_resnet50_fp_512.onnx (community ONNX export of hukenovs/easyportrait FPN+ResNet50 face parsing, verified by loading + running)",
-    "classes": [
-      "background",
-      "skin",
-      "left brow",
-      "right brow",
-      "left eye",
-      "right eye",
-      "lips",
-      "teeth"
-    ],
     "teethClass": 7,
-    "preprocess": "PIL BILINEAR resize to 512x512 (square), RGB, (x-mean)/std with EasyPortrait means/stds, NCHW float32; argmax over 8 classes; teeth mask resized to full res with NEAREST",
+    "inputNote": "ONNX input is fixed 512x512; \"native resolution\" = mouth ROI cropped at native res, then resized to 512 (teeth occupy the full input instead of a sliver)",
     "license": "CC BY-SA 4.0 variant (upstream easyportrait) \u2014 private experiment use"
   },
+  "variants": {
+    "baseline": "wp-00c rerun: whole frame -> 512x512, argmax, NEAREST upsample",
+    "roi": "mouth ROI (landmarks 78/308, pad 0.35, square, clamped) cropped at native res -> 512x512 -> argmax -> paste into full frame",
+    "tta": "full frame; zoom crops {1.0, 0.85, 0.7} x h-flip (6 views); 8-class logits averaged on common grid, then argmax",
+    "combined": "TTA (same 6 views) applied to the mouth ROI crop, pasted back to full frame",
+    "tta-flip": "full frame; horizontal flip only (2 views); logits averaged, then argmax",
+    "roi-wide": "mouth ROI with pad 1.0 (side=3x mouthW, keeps nose/eyes context) -> 512 -> paste back"
+  },
   "nPhotos": 16,
-  "meanIou": 0.615218609286079,
+  "means": {
+    "baseline": {
+      "meanIou": 0.615218609286079,
+      "deltaVsRef": 0.00021860928607897456,
+      "deltaVsRerun": 0.0
+    },
+    "roi": {
+      "meanIou": 0.034066009056915314,
+      "deltaVsRef": -0.5809339909430846,
+      "deltaVsRerun": -0.5811526002291636
+    },
+    "tta": {
+      "meanIou": 0.5905838948644371,
+      "deltaVsRef": -0.024416105135562916,
+      "deltaVsRerun": -0.02463471442164189
+    },
+    "combined": {
+      "meanIou": 0.00010700527892709374,
+      "deltaVsRef": -0.614892994721073,
+      "deltaVsRerun": -0.6151116040071519
+    },
+    "tta-flip": {
+      "meanIou": 0.6151123735792063,
+      "deltaVsRef": 0.0001123735792063485,
+      "deltaVsRerun": -0.00010623570687262607
+    },
+    "roi-wide": {
+      "meanIou": 0.4738518680034129,
+      "deltaVsRef": -0.1411481319965871,
+      "deltaVsRerun": -0.14136674128266608
+    }
+  },
   "perPhoto": [
     {
       "image": "synthetic-01.jpg",
       "ok": true,
-      "iou": 0.636325296970549,
-      "teethPx": 20010,
-      "timings": {
-        "preMs": 124.45592880249023,
-        "inferMs": 615.455150604248,
-        "postMs": 23.324012756347656
+      "mouthWpx": 341.0,
+      "roiSide": 580,
+      "variants": {
+        "baseline": {
+          "iou": 0.636325296970549,
+          "teethPx": 20010
+        },
+        "roi": {
+          "iou": 0.010808587029695565,
+          "teethPx": 477
+        },
+        "tta": {
+          "iou": 0.597718201405814,
+          "teethPx": 18683
+        },
+        "combined": {
+          "iou": 0.0,
+          "teethPx": 0
+        },
+        "tta-flip": {
+          "iou": 0.6317884060012678,
+          "teethPx": 19783
+        },
+        "roi-wide": {
+          "iou": 0.42275285934530854,
+          "teethPx": 13132,
+          "roiSide": 1023
+        }
       }
     },
     {
       "image": "synthetic-02.jpg",
       "ok": true,
-      "iou": 0.5585680190930787,
-      "teethPx": 14896,
-      "timings": {
-        "preMs": 72.90816307067871,
-        "inferMs": 678.8666248321533,
-        "postMs": 18.00847053527832
+      "mouthWpx": 356.9,
+      "roiSide": 607,
+      "variants": {
+        "baseline": {
+          "iou": 0.5585680190930787,
+          "teethPx": 14896
+        },
+        "roi": {
+          "iou": 0.0,
+          "teethPx": 202
+        },
+        "tta": {
+          "iou": 0.5515859766277128,
+          "teethPx": 14773
+        },
+        "combined": {
+          "iou": 0.0,
+          "teethPx": 0
+        },
+        "tta-flip": {
+          "iou": 0.5627142857142857,
+          "teethPx": 15061
+        },
+        "roi-wide": {
+          "iou": 0.46984672682996703,
+          "teethPx": 13027,
+          "roiSide": 1071
+        }
       }
     },
     {
       "image": "synthetic-03.jpg",
       "ok": true,
-      "iou": 0.5959235952553322,
-      "teethPx": 25296,
-      "timings": {
-        "preMs": 119.44293975830078,
-        "inferMs": 1693.4690475463867,
-        "postMs": 144.81186866760254
+      "mouthWpx": 358.2,
+      "roiSide": 610,
+      "variants": {
+        "baseline": {
+          "iou": 0.5959235952553322,
+          "teethPx": 25296
+        },
+        "roi": {
+          "iou": 0.005555728955335685,
+          "teethPx": 197
+        },
+        "tta": {
+          "iou": 0.5401735520512008,
+          "teethPx": 21404
+        },
+        "combined": {
+          "iou": 0.0,
+          "teethPx": 0
+        },
+        "tta-flip": {
+          "iou": 0.593235039028621,
+          "teethPx": 24927
+        },
+        "roi-wide": {
+          "iou": 0.41529879081722065,
+          "teethPx": 16437,
+          "roiSide": 1075
+        }
       }
     },
     {
       "image": "synthetic-04.jpg",
       "ok": true,
-      "iou": 0.6961337513061651,
-      "teethPx": 11967,
-      "timings": {
-        "preMs": 115.18573760986328,
-        "inferMs": 1118.2746887207031,
-        "postMs": 15.818595886230469
+      "mouthWpx": 337.7,
+      "roiSide": 575,
+      "variants": {
+        "baseline": {
+          "iou": 0.6961337513061651,
+          "teethPx": 11967
+        },
+        "roi": {
+          "iou": 0.019790014351537124,
+          "teethPx": 1120
+        },
+        "tta": {
+          "iou": 0.6904109589041096,
+          "teethPx": 11682
+        },
+        "combined": {
+          "iou": 0.0,
+          "teethPx": 134
+        },
+        "tta-flip": {
+          "iou": 0.6984226252518936,
+          "teethPx": 12061
+        },
+        "roi-wide": {
+          "iou": 0.6479163703598351,
+          "teethPx": 10792,
+          "roiSide": 1014
+        }
       }
     },
     {
       "image": "synthetic-05.jpg",
       "ok": true,
-      "iou": 0.6642058637418267,
-      "teethPx": 23201,
-      "timings": {
-        "preMs": 80.00802993774414,
-        "inferMs": 900.5427360534668,
-        "postMs": 32.83858299255371
+      "mouthWpx": 351.2,
+      "roiSide": 598,
+      "variants": {
+        "baseline": {
+          "iou": 0.6642058637418267,
+          "teethPx": 23201
+        },
+        "roi": {
+          "iou": 0.0030346524502768094,
+          "teethPx": 320
+        },
+        "tta": {
+          "iou": 0.5878826575857543,
+          "teethPx": 20625
+        },
+        "combined": {
+          "iou": 0.0,
+          "teethPx": 0
+        },
+        "tta-flip": {
+          "iou": 0.6716554888810449,
+          "teethPx": 23219
+        },
+        "roi-wide": {
+          "iou": 0.31429101019462463,
+          "teethPx": 11314,
+          "roiSide": 1054
+        }
       }
     },
     {
       "image": "synthetic-06.jpg",
       "ok": true,
-      "iou": 0.6837308301042405,
-      "teethPx": 14043,
-      "timings": {
-        "preMs": 128.5700798034668,
-        "inferMs": 726.9830703735352,
-        "postMs": 17.018795013427734
+      "mouthWpx": 332.6,
+      "roiSide": 566,
+      "variants": {
+        "baseline": {
+          "iou": 0.6837308301042405,
+          "teethPx": 14043
+        },
+        "roi": {
+          "iou": 0.0054473325833382675,
+          "teethPx": 173
+        },
+        "tta": {
+          "iou": 0.6665581950319991,
+          "teethPx": 13920
+        },
+        "combined": {
+          "iou": 0.0,
+          "teethPx": 0
+        },
+        "tta-flip": {
+          "iou": 0.6746510238444409,
+          "teethPx": 14024
+        },
+        "roi-wide": {
+          "iou": 0.5114973844812555,
+          "teethPx": 10931,
+          "roiSide": 998
+        }
       }
     },
     {
       "image": "synthetic-07.jpg",
       "ok": true,
-      "iou": 0.6442216758085871,
-      "teethPx": 28283,
-      "timings": {
-        "preMs": 45.97663879394531,
-        "inferMs": 838.5376930236816,
-        "postMs": 34.19971466064453
+      "mouthWpx": 343.0,
+      "roiSide": 584,
+      "variants": {
+        "baseline": {
+          "iou": 0.6442216758085871,
+          "teethPx": 28283
+        },
+        "roi": {
+          "iou": 0.03617429432721293,
+          "teethPx": 1461
+        },
+        "tta": {
+          "iou": 0.5704839918620838,
+          "teethPx": 26099
+        },
+        "combined": {
+          "iou": 0.0,
+          "teethPx": 0
+        },
+        "tta-flip": {
+          "iou": 0.6386847610363139,
+          "teethPx": 28532
+        },
+        "roi-wide": {
+          "iou": 0.4434575029145617,
+          "teethPx": 19434,
+          "roiSide": 1030
+        }
       }
     },
     {
       "image": "synthetic-08.jpg",
       "ok": true,
-      "iou": 0.5592397095631056,
-      "teethPx": 30427,
-      "timings": {
-        "preMs": 109.90071296691895,
-        "inferMs": 691.7526721954346,
-        "postMs": 39.66832160949707
+      "mouthWpx": 421.2,
+      "roiSide": 717,
+      "variants": {
+        "baseline": {
+          "iou": 0.5592397095631056,
+          "teethPx": 30427
+        },
+        "roi": {
+          "iou": 0.00968604901448295,
+          "teethPx": 343
+        },
+        "tta": {
+          "iou": 0.46250944822373397,
+          "teethPx": 25554
+        },
+        "combined": {
+          "iou": 0.0,
+          "teethPx": 0
+        },
+        "tta-flip": {
+          "iou": 0.5632218091697646,
+          "teethPx": 30583
+        },
+        "roi-wide": {
+          "iou": 0.4073273695848829,
+          "teethPx": 23513,
+          "roiSide": 1264
+        }
       }
     },
     {
       "image": "synthetic-09.jpg",
       "ok": true,
-      "iou": 0.6567320894919635,
-      "teethPx": 8879,
-      "timings": {
-        "preMs": 77.73303985595703,
-        "inferMs": 904.0980339050293,
-        "postMs": 43.85042190551758
+      "mouthWpx": 305.6,
+      "roiSide": 520,
+      "variants": {
+        "baseline": {
+          "iou": 0.6567320894919635,
+          "teethPx": 8879
+        },
+        "roi": {
+          "iou": 0.05640982784556243,
+          "teethPx": 1008
+        },
+        "tta": {
+          "iou": 0.6701047413448469,
+          "teethPx": 9255
+        },
+        "combined": {
+          "iou": 0.0,
+          "teethPx": 0
+        },
+        "tta-flip": {
+          "iou": 0.6541576457381124,
+          "teethPx": 8996
+        },
+        "roi-wide": {
+          "iou": 0.6613696862144067,
+          "teethPx": 8963,
+          "roiSide": 917
+        }
       }
     },
     {
       "image": "synthetic-10.jpg",
       "ok": true,
-      "iou": 0.6289161727349704,
-      "teethPx": 17100,
-      "timings": {
-        "preMs": 57.19137191772461,
-        "inferMs": 881.8726539611816,
-        "postMs": 54.72922325134277
+      "mouthWpx": 306.8,
+      "roiSide": 522,
+      "variants": {
+        "baseline": {
+          "iou": 0.6289161727349704,
+          "teethPx": 17100
+        },
+        "roi": {
+          "iou": 0.008791924454575058,
+          "teethPx": 311
+        },
+        "tta": {
+          "iou": 0.6357197065519858,
+          "teethPx": 17421
+        },
+        "combined": {
+          "iou": 0.0,
+          "teethPx": 0
+        },
+        "tta-flip": {
+          "iou": 0.6364250147691788,
+          "teethPx": 17405
+        },
+        "roi-wide": {
+          "iou": 0.46495356824831446,
+          "teethPx": 13173,
+          "roiSide": 921
+        }
       }
     },
     {
       "image": "synthetic-11.jpg",
       "ok": true,
-      "iou": 0.38229056203605516,
-      "teethPx": 3419,
-      "timings": {
-        "preMs": 61.43474578857422,
-        "inferMs": 887.4900341033936,
-        "postMs": 19.678354263305664
+      "mouthWpx": 306.2,
+      "roiSide": 521,
+      "variants": {
+        "baseline": {
+          "iou": 0.38229056203605516,
+          "teethPx": 3419
+        },
+        "roi": {
+          "iou": 0.32708993251618235,
+          "teethPx": 2627
+        },
+        "tta": {
+          "iou": 0.4306464276367443,
+          "teethPx": 3924
+        },
+        "combined": {
+          "iou": 0.0017120844628334998,
+          "teethPx": 12
+        },
+        "tta-flip": {
+          "iou": 0.38492543329302703,
+          "teethPx": 3299
+        },
+        "roi-wide": {
+          "iou": 0.45202118042102546,
+          "teethPx": 4234,
+          "roiSide": 919
+        }
       }
     },
     {
       "image": "synthetic-12.jpg",
       "ok": true,
-      "iou": 0.653870761356366,
-      "teethPx": 26796,
-      "timings": {
-        "preMs": 156.599760055542,
-        "inferMs": 1125.779628753662,
-        "postMs": 23.331880569458008
+      "mouthWpx": 353.2,
+      "roiSide": 601,
+      "variants": {
+        "baseline": {
+          "iou": 0.653870761356366,
+          "teethPx": 26796
+        },
+        "roi": {
+          "iou": 0.0037469186524239934,
+          "teethPx": 465
+        },
+        "tta": {
+          "iou": 0.6429446386424068,
+          "teethPx": 24917
+        },
+        "combined": {
+          "iou": 0.0,
+          "teethPx": 0
+        },
+        "tta-flip": {
+          "iou": 0.6586242149846648,
+          "teethPx": 26709
+        },
+        "roi-wide": {
+          "iou": 0.5718339307048984,
+          "teethPx": 22551,
+          "roiSide": 1060
+        }
       }
     },
     {
       "image": "synthetic-13.jpg",
       "ok": true,
-      "iou": 0.6656952098346757,
-      "teethPx": 15059,
-      "timings": {
-        "preMs": 63.07816505432129,
-        "inferMs": 629.3208599090576,
-        "postMs": 52.72841453552246
+      "mouthWpx": 328.0,
+      "roiSide": 558,
+      "variants": {
+        "baseline": {
+          "iou": 0.6656952098346757,
+          "teethPx": 15059
+        },
+        "roi": {
+          "iou": 0.01234050200682921,
+          "teethPx": 523
+        },
+        "tta": {
+          "iou": 0.6191866527632951,
+          "teethPx": 14680
+        },
+        "combined": {
+          "iou": 0.0,
+          "teethPx": 0
+        },
+        "tta-flip": {
+          "iou": 0.6432849034005104,
+          "teethPx": 15180
+        },
+        "roi-wide": {
+          "iou": 0.4501834912636249,
+          "teethPx": 10100,
+          "roiSide": 984
+        }
       }
     },
     {
       "image": "synthetic-14.jpg",
       "ok": true,
-      "iou": 0.5812096029547553,
-      "teethPx": 16896,
-      "timings": {
-        "preMs": 56.980133056640625,
-        "inferMs": 1135.185718536377,
-        "postMs": 56.890249252319336
+      "mouthWpx": 347.4,
+      "roiSide": 591,
+      "variants": {
+        "baseline": {
+          "iou": 0.5812096029547553,
+          "teethPx": 16896
+        },
+        "roi": {
+          "iou": 0.0,
+          "teethPx": 0
+        },
+        "tta": {
+          "iou": 0.5727090238550955,
+          "teethPx": 16336
+        },
+        "combined": {
+          "iou": 0.0,
+          "teethPx": 0
+        },
+        "tta-flip": {
+          "iou": 0.5877992633517496,
+          "teethPx": 17134
+        },
+        "roi-wide": {
+          "iou": 0.3226833778508321,
+          "teethPx": 8397,
+          "roiSide": 1043
+        }
       }
     },
     {
       "image": "synthetic-15.jpg",
       "ok": true,
-      "iou": 0.5975903614457831,
-      "teethPx": 11442,
-      "timings": {
-        "preMs": 63.16661834716797,
-        "inferMs": 637.0303630828857,
-        "postMs": 37.548065185546875
+      "mouthWpx": 341.2,
+      "roiSide": 581,
+      "variants": {
+        "baseline": {
+          "iou": 0.5975903614457831,
+          "teethPx": 11442
+        },
+        "roi": {
+          "iou": 0.026809920674766542,
+          "teethPx": 452
+        },
+        "tta": {
+          "iou": 0.6041382446566621,
+          "teethPx": 11391
+        },
+        "combined": {
+          "iou": 0.0,
+          "teethPx": 0
+        },
+        "tta-flip": {
+          "iou": 0.6023449319213313,
+          "teethPx": 11409
+        },
+        "roi-wide": {
+          "iou": 0.5895295902883156,
+          "teethPx": 11176,
+          "roiSide": 1024
+        }
       }
     },
     {
       "image": "synthetic-16.jpg",
       "ok": true,
-      "iou": 0.6388442468798086,
-      "teethPx": 25273,
-      "timings": {
-        "preMs": 95.54481506347656,
-        "inferMs": 753.3173561096191,
-        "postMs": 20.898818969726562
+      "mouthWpx": 369.0,
+      "roiSide": 628,
+      "variants": {
+        "baseline": {
+          "iou": 0.6388442468798086,
+          "teethPx": 25273
+        },
+        "roi": {
+          "iou": 0.01937046004842615,
+          "teethPx": 1342
+        },
+        "tta": {
+          "iou": 0.6065699006875478,
+          "teethPx": 21508
+        },
+        "combined": {
+          "iou": 0.0,
+          "teethPx": 0
+        },
+        "tta-flip": {
+          "iou": 0.6398631308810949,
+          "teethPx": 25270
+        },
+        "roi-wide": {
+          "iou": 0.4366670485355329,
+          "teethPx": 14967,
+          "roiSide": 1108
+        }
       }
     }
   ],
