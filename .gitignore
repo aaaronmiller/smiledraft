@@ -12,5 +12,7 @@ __pycache__/
 # local-GPU test scripts (spike/wp-00c): outputs and caches stay local
 gpu-tests/out/
 gpu-tests/models/
+# local venvs (spike-scoped)
+.venv-wp00j/
 gpu-tests/.venv/
 spike/public/wasm/
