@@ -5,7 +5,7 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
 	plugins: [tailwindcss(), sveltekit()],
 	server: {
-		port: 5181,
+		port: 5184,
 		headers: {
 			// Cross-origin isolation: the segment worker's threaded WASM
 			// build needs SharedArrayBuffer (WP-06, SPEC-011). Same-origin
@@ -14,7 +14,7 @@ export default defineConfig({
 			'Cross-Origin-Embedder-Policy': 'require-corp'
 		}
 	},
-	preview: { port: 5181 },
+	preview: { port: 5184 },
 	test: {
 		include: ['tests/unit/**/*.test.ts']
 	}

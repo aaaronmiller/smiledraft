@@ -191,7 +191,7 @@ test.describe('SPEC-220 privacy', () => {
 		const offDevice: string[] = [];
 		await page.route('**/*', (route) => {
 			const url = new URL(route.request().url());
-			if (url.origin !== 'http://127.0.0.1:5181') offDevice.push(route.request().url());
+			if (url.origin !== 'http://127.0.0.1:5184') offDevice.push(route.request().url());
 			return route.continue();
 		});
 		await gotoHarness(page);
