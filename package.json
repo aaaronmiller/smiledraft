@@ -4,7 +4,7 @@
 	"version": "0.1.0",
 	"type": "module",
 	"scripts": {
-		"dev": "vite dev --port 5173",
+		"dev": "vite dev --port 5177",
 		"build": "vite build",
 		"preview": "vite preview",
 		"prepare": "svelte-kit sync || true",
@@ -14,7 +14,10 @@
 		"test:e2e": "bun x playwright test",
 		"eval": "bun scripts/eval.ts",
 		"trace": "bun scripts/trace.ts",
-		"format": "bun x prettier --write ."
+		"format": "bun x prettier --write .",
+		"eval:segment": "bun scripts/eval-segment.ts",
+		"gen:ort": "bun scripts/copy-ort-assets.ts",
+		"postinstall": "bun scripts/copy-ort-assets.ts"
 	},
 	"devDependencies": {
 		"@axe-core/playwright": "^4.10.0",
@@ -32,6 +35,7 @@
 		"globals": "^15.15.0",
 		"happy-dom": "^21.0.1",
 		"lefthook": "^1.12.0",
+		"onnxruntime-node": "1.18.0",
 		"piexifjs": "^1.0.6",
 		"prettier": "^3.6.0",
 		"prettier-plugin-svelte": "^3.4.0",
@@ -45,6 +49,7 @@
 		"vitest": "^3.2.0"
 	},
 	"dependencies": {
-		"heic-to": "^1.6.6"
+		"heic-to": "^1.6.6",
+		"onnxruntime-web": "1.18.0"
 	}
 }

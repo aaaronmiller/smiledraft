@@ -1,0 +1,400 @@
+{
+	"generatedAt": "2026-10-13T15:55:40.384Z",
+	"wp": "WP-06",
+	"clause": "SPEC-011",
+	"modelRevision": "easyportrait-fpn-fp-512@cc5e9ce1",
+	"imagesDir": "/home/hatch/workspace/repos/smiledraft/eval/images",
+	"photoCount": 32,
+	"labelledCount": 32,
+	"meanIou": 0.5374264815915594,
+	"baselineMeanIou16": 0.615,
+	"deltaVsBaseline16": -0.07757351840844062,
+	"meanInferMs": 1749.1284879062498,
+	"note": "Relative metric per decision 0022. Labels are agent-traced (self-consistency signal, not accuracy). Whole-image weights path; fusion with the WP-05 seed is not in this number (WP-05 in progress).",
+	"photos": [
+		{
+			"image": "synthetic-01.jpg",
+			"ok": true,
+			"iou": 0.6289558064965844,
+			"teethPx": 20188,
+			"timings": {
+				"decodeMs": 97.85694999999987,
+				"preprocessMs": 37.4962680000001,
+				"inferMs": 2365.972317,
+				"postMs": 188.7600679999996
+			}
+		},
+		{
+			"image": "synthetic-02.jpg",
+			"ok": true,
+			"iou": 0.5683361025397579,
+			"teethPx": 15281,
+			"timings": {
+				"decodeMs": 127.58058600000004,
+				"preprocessMs": 69.67227600000024,
+				"inferMs": 2417.9084589999993,
+				"postMs": 130.2571850000004
+			}
+		},
+		{
+			"image": "synthetic-03.jpg",
+			"ok": true,
+			"iou": 0.5752481949458483,
+			"teethPx": 23832,
+			"timings": {
+				"decodeMs": 27.980367999999544,
+				"preprocessMs": 11.334030000000894,
+				"inferMs": 1619.9344229999988,
+				"postMs": 102.78863600000113
+			}
+		},
+		{
+			"image": "synthetic-04.jpg",
+			"ok": true,
+			"iou": 0.7062849162011173,
+			"teethPx": 12053,
+			"timings": {
+				"decodeMs": 39.615599999999176,
+				"preprocessMs": 15.637351999999737,
+				"inferMs": 1778.2312949999996,
+				"postMs": 76.36625800000002
+			}
+		},
+		{
+			"image": "synthetic-05.jpg",
+			"ok": true,
+			"iou": 0.6697045211819153,
+			"teethPx": 22763,
+			"timings": {
+				"decodeMs": 36.00002099999983,
+				"preprocessMs": 14.495257000000493,
+				"inferMs": 1362.5205379999989,
+				"postMs": 114.2838380000012
+			}
+		},
+		{
+			"image": "synthetic-06.jpg",
+			"ok": true,
+			"iou": 0.6730737547366686,
+			"teethPx": 13657,
+			"timings": {
+				"decodeMs": 52.318505999999616,
+				"preprocessMs": 16.152326000001267,
+				"inferMs": 2100.8722199999993,
+				"postMs": 107.80248500000016
+			}
+		},
+		{
+			"image": "synthetic-07.jpg",
+			"ok": true,
+			"iou": 0.6200076594813437,
+			"teethPx": 26653,
+			"timings": {
+				"decodeMs": 30.029754999999568,
+				"preprocessMs": 16.23277600000074,
+				"inferMs": 1889.680617,
+				"postMs": 117.27869600000122
+			}
+		},
+		{
+			"image": "synthetic-08.jpg",
+			"ok": true,
+			"iou": 0.5440274893701177,
+			"teethPx": 29966,
+			"timings": {
+				"decodeMs": 34.58158099999855,
+				"preprocessMs": 16.185786000001826,
+				"inferMs": 1494.2638849999967,
+				"postMs": 101.92889500000092
+			}
+		},
+		{
+			"image": "synthetic-09.jpg",
+			"ok": true,
+			"iou": 0.6634359098618852,
+			"teethPx": 8962,
+			"timings": {
+				"decodeMs": 63.672396000001754,
+				"preprocessMs": 14.356277999999293,
+				"inferMs": 1684.0292929999996,
+				"postMs": 79.72564300000158
+			}
+		},
+		{
+			"image": "synthetic-10.jpg",
+			"ok": true,
+			"iou": 0.6363787306462995,
+			"teethPx": 18047,
+			"timings": {
+				"decodeMs": 28.953700000001845,
+				"preprocessMs": 16.790382999999565,
+				"inferMs": 1338.2836019999995,
+				"postMs": 94.69194799999968
+			}
+		},
+		{
+			"image": "synthetic-11.jpg",
+			"ok": true,
+			"iou": 0.3935801811401172,
+			"teethPx": 3454,
+			"timings": {
+				"decodeMs": 32.488117000000784,
+				"preprocessMs": 11.724366000002192,
+				"inferMs": 1491.7902299999987,
+				"postMs": 76.94355500000165
+			}
+		},
+		{
+			"image": "synthetic-12.jpg",
+			"ok": true,
+			"iou": 0.6394567843044836,
+			"teethPx": 25579,
+			"timings": {
+				"decodeMs": 40.31651299999794,
+				"preprocessMs": 16.27051300000312,
+				"inferMs": 1501.2759549999973,
+				"postMs": 98.4954089999992
+			}
+		},
+		{
+			"image": "synthetic-13.jpg",
+			"ok": true,
+			"iou": 0.6647463002114165,
+			"teethPx": 15121,
+			"timings": {
+				"decodeMs": 37.801955999999336,
+				"preprocessMs": 16.800960000000487,
+				"inferMs": 1411.949625000001,
+				"postMs": 97.14941800000088
+			}
+		},
+		{
+			"image": "synthetic-14.jpg",
+			"ok": true,
+			"iou": 0.5859967434287043,
+			"teethPx": 16738,
+			"timings": {
+				"decodeMs": 32.23257300000114,
+				"preprocessMs": 17.378947999997763,
+				"inferMs": 1533.1204949999992,
+				"postMs": 80.0012569999999
+			}
+		},
+		{
+			"image": "synthetic-15.jpg",
+			"ok": true,
+			"iou": 0.6021286231884058,
+			"teethPx": 11451,
+			"timings": {
+				"decodeMs": 30.00467800000115,
+				"preprocessMs": 15.39831299999787,
+				"inferMs": 1716.1664330000021,
+				"postMs": 103.03382399999828
+			}
+		},
+		{
+			"image": "synthetic-16.jpg",
+			"ok": true,
+			"iou": 0.6083115979829595,
+			"teethPx": 23592,
+			"timings": {
+				"decodeMs": 34.89696399999957,
+				"preprocessMs": 14.39258400000108,
+				"inferMs": 1430.177115999999,
+				"postMs": 101.67656700000225
+			}
+		},
+		{
+			"image": "synthetic-17.jpg",
+			"ok": true,
+			"iou": 0.44220905729394455,
+			"teethPx": 24020,
+			"timings": {
+				"decodeMs": 52.73904699999912,
+				"preprocessMs": 14.363348999999289,
+				"inferMs": 1407.8047110000007,
+				"postMs": 102.68788499999937
+			}
+		},
+		{
+			"image": "synthetic-18.jpg",
+			"ok": true,
+			"iou": 0.48868331791551034,
+			"teethPx": 19290,
+			"timings": {
+				"decodeMs": 31.597929999996268,
+				"preprocessMs": 16.255349999999453,
+				"inferMs": 1454.9890569999989,
+				"postMs": 97.01699899999949
+			}
+		},
+		{
+			"image": "synthetic-19.jpg",
+			"ok": true,
+			"iou": 0.6719386923202348,
+			"teethPx": 13297,
+			"timings": {
+				"decodeMs": 45.71197499999835,
+				"preprocessMs": 13.301956000002974,
+				"inferMs": 1721.6846989999976,
+				"postMs": 98.76131900000473
+			}
+		},
+		{
+			"image": "synthetic-20.jpg",
+			"ok": true,
+			"iou": 0.35568274734260014,
+			"teethPx": 11169,
+			"timings": {
+				"decodeMs": 32.13227200000256,
+				"preprocessMs": 14.700655999993614,
+				"inferMs": 1455.140084000006,
+				"postMs": 108.0346239999999
+			}
+		},
+		{
+			"image": "synthetic-21.jpg",
+			"ok": true,
+			"iou": 0.3668460395919063,
+			"teethPx": 23384,
+			"timings": {
+				"decodeMs": 33.80024699999922,
+				"preprocessMs": 16.05735299999651,
+				"inferMs": 1657.8482270000022,
+				"postMs": 202.82251600000018
+			}
+		},
+		{
+			"image": "synthetic-22.jpg",
+			"ok": true,
+			"iou": 0.6348838208134691,
+			"teethPx": 16987,
+			"timings": {
+				"decodeMs": 94.33534199999849,
+				"preprocessMs": 21.34188799999538,
+				"inferMs": 1766.8442760000034,
+				"postMs": 107.07450199999585
+			}
+		},
+		{
+			"image": "synthetic-23.jpg",
+			"ok": true,
+			"iou": 0.2816938110749186,
+			"teethPx": 3041,
+			"timings": {
+				"decodeMs": 83.10986500000581,
+				"preprocessMs": 27.463530999993964,
+				"inferMs": 1457.2171730000045,
+				"postMs": 98.3212579999963
+			}
+		},
+		{
+			"image": "synthetic-24.jpg",
+			"ok": true,
+			"iou": 0.6251130539644257,
+			"teethPx": 20410,
+			"timings": {
+				"decodeMs": 34.05472000000009,
+				"preprocessMs": 14.37994400000025,
+				"inferMs": 1367.0861339999974,
+				"postMs": 107.79536499999813
+			}
+		},
+		{
+			"image": "synthetic-25.jpg",
+			"ok": true,
+			"iou": 0.6497216060839256,
+			"teethPx": 16198,
+			"timings": {
+				"decodeMs": 41.06273299999884,
+				"preprocessMs": 16.30789999999979,
+				"inferMs": 1225.9327859999976,
+				"postMs": 99.29024200000276
+			}
+		},
+		{
+			"image": "synthetic-26.jpg",
+			"ok": true,
+			"iou": 0.593143265890047,
+			"teethPx": 15579,
+			"timings": {
+				"decodeMs": 34.519568000003346,
+				"preprocessMs": 14.343057999998564,
+				"inferMs": 1629.2756709999958,
+				"postMs": 107.02782200000365
+			}
+		},
+		{
+			"image": "synthetic-27.jpg",
+			"ok": true,
+			"iou": 0.2819727750424097,
+			"teethPx": 12360,
+			"timings": {
+				"decodeMs": 29.626949999998033,
+				"preprocessMs": 15.989550999998755,
+				"inferMs": 1820.3333390000043,
+				"postMs": 94.18878199999745
+			}
+		},
+		{
+			"image": "synthetic-28.jpg",
+			"ok": true,
+			"iou": 0.43492002418512615,
+			"teethPx": 21963,
+			"timings": {
+				"decodeMs": 32.58249899999646,
+				"preprocessMs": 14.309288000004017,
+				"inferMs": 1406.015142999997,
+				"postMs": 100.99368099999992
+			}
+		},
+		{
+			"image": "synthetic-29.jpg",
+			"ok": true,
+			"iou": 0.3583902809415338,
+			"teethPx": 1328,
+			"timings": {
+				"decodeMs": 29.015933000002406,
+				"preprocessMs": 16.28445400000055,
+				"inferMs": 1980.6756129999994,
+				"postMs": 78.07326099999773
+			}
+		},
+		{
+			"image": "synthetic-30.jpg",
+			"ok": true,
+			"iou": 0.28429728974573903,
+			"teethPx": 17738,
+			"timings": {
+				"decodeMs": 45.27793399999791,
+				"preprocessMs": 15.759976000001188,
+				"inferMs": 2634.733782999996,
+				"postMs": 160.92676100000244
+			}
+		},
+		{
+			"image": "synthetic-31.jpg",
+			"ok": true,
+			"iou": 0.5939195509822264,
+			"teethPx": 7498,
+			"timings": {
+				"decodeMs": 67.06787500000064,
+				"preprocessMs": 18.661252999998396,
+				"inferMs": 3178.2892219999994,
+				"postMs": 106.69215799999802
+			}
+		},
+		{
+			"image": "synthetic-32.jpg",
+			"ok": true,
+			"iou": 0.3545587620242576,
+			"teethPx": 22965,
+			"timings": {
+				"decodeMs": 88.6973549999966,
+				"preprocessMs": 24.21310100000119,
+				"inferMs": 2672.065192000002,
+				"postMs": 189.9657989999978
+			}
+		}
+	]
+}
