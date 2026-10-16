@@ -1,0 +1,140 @@
+{
+  "image": "synthetic-10.jpg",
+  "width": 1600,
+  "height": 1600,
+  "synthetic": true,
+  "labelledBy": "agent (Muse subagent): traced by eye from coordinate-grid mouth crops via the labelling helper",
+  "teeth": [
+    {
+      "arch": "upper",
+      "points": [
+        [
+          649,
+          928
+        ],
+        [
+          684,
+          918
+        ],
+        [
+          724,
+          913
+        ],
+        [
+          764,
+          911
+        ],
+        [
+          804,
+          912
+        ],
+        [
+          844,
+          916
+        ],
+        [
+          884,
+          922
+        ],
+        [
+          924,
+          932
+        ],
+        [
+          949,
+          944
+        ],
+        [
+          940,
+          962
+        ],
+        [
+          910,
+          974
+        ],
+        [
+          870,
+          981
+        ],
+        [
+          830,
+          984
+        ],
+        [
+          790,
+          983
+        ],
+        [
+          750,
+          979
+        ],
+        [
+          710,
+          971
+        ],
+        [
+          674,
+          958
+        ],
+        [
+          652,
+          944
+        ]
+      ]
+    },
+    {
+      "arch": "lower",
+      "points": [
+        [
+          699,
+          993
+        ],
+        [
+          739,
+          990
+        ],
+        [
+          779,
+          990
+        ],
+        [
+          819,
+          992
+        ],
+        [
+          859,
+          997
+        ],
+        [
+          896,
+          1005
+        ],
+        [
+          889,
+          1016
+        ],
+        [
+          852,
+          1021
+        ],
+        [
+          812,
+          1023
+        ],
+        [
+          772,
+          1022
+        ],
+        [
+          734,
+          1018
+        ],
+        [
+          704,
+          1008
+        ]
+      ]
+    }
+  ],
+  "notes": "Synthetic faces; agent-produced labels = self-consistency signal only, NOT a real accuracy claim."
+}

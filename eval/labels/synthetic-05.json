@@ -1,0 +1,136 @@
+{
+  "image": "synthetic-05.jpg",
+  "width": 1600,
+  "height": 1600,
+  "synthetic": true,
+  "labelledBy": "agent (Muse subagent): traced by eye from coordinate-grid mouth crops via the labelling helper",
+  "teeth": [
+    {
+      "arch": "upper",
+      "points": [
+        [
+          659,
+          1000
+        ],
+        [
+          694,
+          988
+        ],
+        [
+          734,
+          982
+        ],
+        [
+          774,
+          980
+        ],
+        [
+          814,
+          981
+        ],
+        [
+          854,
+          985
+        ],
+        [
+          894,
+          992
+        ],
+        [
+          929,
+          1003
+        ],
+        [
+          939,
+          1018
+        ],
+        [
+          927,
+          1040
+        ],
+        [
+          894,
+          1055
+        ],
+        [
+          854,
+          1063
+        ],
+        [
+          814,
+          1066
+        ],
+        [
+          774,
+          1065
+        ],
+        [
+          734,
+          1060
+        ],
+        [
+          694,
+          1050
+        ],
+        [
+          666,
+          1032
+        ]
+      ]
+    },
+    {
+      "arch": "lower",
+      "points": [
+        [
+          714,
+          1073
+        ],
+        [
+          754,
+          1070
+        ],
+        [
+          794,
+          1070
+        ],
+        [
+          834,
+          1073
+        ],
+        [
+          874,
+          1078
+        ],
+        [
+          894,
+          1085
+        ],
+        [
+          886,
+          1098
+        ],
+        [
+          849,
+          1104
+        ],
+        [
+          809,
+          1106
+        ],
+        [
+          769,
+          1105
+        ],
+        [
+          732,
+          1100
+        ],
+        [
+          716,
+          1088
+        ]
+      ]
+    }
+  ],
+  "notes": "Synthetic faces; agent-produced labels = self-consistency signal only, NOT a real accuracy claim."
+}

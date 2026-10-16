@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmileDraft WP-00 Spike</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #0F1E26; color: #EDE7DA; margin: 0; padding: 16px; }
+  h1 { font-size: 20px; }
+  .row { display: flex; gap: 16px; flex-wrap: wrap; }
+  .panel { background: #162A34; border: 1px solid #2C4755; border-radius: 10px; padding: 12px; }
+  canvas { max-width: 100%; border-radius: 8px; background: #0B171D; }
+  button { background: #E58C9B; color: #14242C; border: none; border-radius: 8px; padding: 10px 16px; font-size: 15px; cursor: pointer; }
+  button:disabled { opacity: 0.4; }
+  input[type=file] { font-size: 14px; }
+  label { display: block; margin: 8px 0; font-size: 14px; }
+  input[type=range] { width: 220px; }
+  table { border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+  td, th { border: 1px solid #2C4755; padding: 4px 8px; text-align: left; }
+  .ok { color: #8FD3C1; } .warn { color: #E5B45C; } .block { color: #E58C9B; }
+  #status { margin: 8px 0; min-height: 20px; }
+</style>
+</head>
+<body>
+<h1>SmileDraft WP-00 spike: teeth outline + size/spacing</h1>
+<div class="row">
+  <div class="panel">
+    <input type="file" id="file" accept="image/*">
+    <button id="run" disabled>Run pipeline</button>
+    <div id="status">Loading models…</div>
+  </div>
+  <div class="panel">
+    <label>Size <input type="range" id="size" min="-1" max="1" step="0.05" value="0"> <span id="sizeV">0</span></label>
+    <label>Spacing <input type="range" id="spacing" min="-1" max="1" step="0.05" value="0"> <span id="spacingV">0</span></label>
+    <label><input type="checkbox" id="overlay"> Show outline overlay</label>
+  </div>
+</div>
+<div class="row" style="margin-top:12px">
+  <div class="panel"><h3>Photo</h3><canvas id="photo"></canvas></div>
+  <div class="panel"><h3>Preview</h3><canvas id="preview"></canvas></div>
+</div>
+<div class="row" style="margin-top:12px">
+  <div class="panel"><h3>Quality gates</h3><div id="gates"></div></div>
+  <div class="panel"><h3>Timings (ms)</h3><div id="timings"></div></div>
+  <div class="panel"><h3>Outline stats</h3><div id="stats"></div></div>
+</div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
