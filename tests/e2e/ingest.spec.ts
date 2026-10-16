@@ -7,6 +7,7 @@
  * orientation -> worker HEIC conversion -> state machine) is exercised.
  */
 import { expect, test, type Page } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 import { join } from 'node:path';
 import sharp from 'sharp';
 
@@ -207,4 +208,22 @@ test('SPEC-210 the state attribute follows capture to loading to analysing', asy
 	expect(states).toContain('loading');
 	expect(states[states.length - 1]).toBe('analysing');
 	expect(states.indexOf('loading')).toBeLessThan(states.indexOf('analysing'));
+});
+
+test('SPEC-240 axe: zero violations on the capture and error screens', async ({ page }) => {
+	test.setTimeout(120_000);
+	await page.goto('/');
+	await page.getByRole('button', { name: 'Choose a photo' }).click();
+	await expect(page.getByTestId('capture-screen')).toBeVisible();
+	const captureResults = await new AxeBuilder({ page })
+		.withTags(['wcag2a', 'wcag2aa', 'wcag22a', 'wcag22aa'])
+		.analyze();
+	expect(captureResults.violations).toEqual([]);
+
+	await page.setInputFiles('[data-testid="file-input"]', join(FIXTURES, 'synthetic-corrupt.jpg'));
+	await expect(page.getByTestId('error-screen')).toBeVisible({ timeout: 30_000 });
+	const errorResults = await new AxeBuilder({ page })
+		.withTags(['wcag2a', 'wcag2aa', 'wcag22a', 'wcag22aa'])
+		.analyze();
+	expect(errorResults.violations).toEqual([]);
 });
