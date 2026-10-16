@@ -8,6 +8,7 @@ dist/
 .DS_Store
 eval/images/
 eval/models/
+eval/overlays-tlnm/
 tests/fixtures/private/
 test-results/
 playwright-report/
