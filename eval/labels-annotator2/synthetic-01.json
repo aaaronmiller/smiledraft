@@ -1,0 +1,129 @@
+{
+  "image": "synthetic-01.jpg",
+  "width": 1600,
+  "height": 1600,
+  "synthetic": true,
+  "labelledBy": "agent (Muse subagent): second independent annotator; traced by eye from coordinate-grid mouth crops; did not view eval/labels/ before tracing",
+  "teeth": [
+    {
+      "arch": "upper",
+      "points": [
+        [
+          652,
+          990
+        ],
+        [
+          700,
+          978
+        ],
+        [
+          745,
+          970
+        ],
+        [
+          790,
+          965
+        ],
+        [
+          835,
+          967
+        ],
+        [
+          880,
+          975
+        ],
+        [
+          920,
+          985
+        ],
+        [
+          955,
+          992
+        ],
+        [
+          940,
+          1010
+        ],
+        [
+          905,
+          1028
+        ],
+        [
+          865,
+          1040
+        ],
+        [
+          820,
+          1048
+        ],
+        [
+          775,
+          1048
+        ],
+        [
+          730,
+          1040
+        ],
+        [
+          695,
+          1028
+        ],
+        [
+          665,
+          1012
+        ]
+      ]
+    },
+    {
+      "arch": "lower",
+      "points": [
+        [
+          702,
+          1063
+        ],
+        [
+          740,
+          1062
+        ],
+        [
+          780,
+          1063
+        ],
+        [
+          820,
+          1062
+        ],
+        [
+          855,
+          1059
+        ],
+        [
+          868,
+          1058
+        ],
+        [
+          860,
+          1072
+        ],
+        [
+          820,
+          1082
+        ],
+        [
+          770,
+          1084
+        ],
+        [
+          720,
+          1080
+        ],
+        [
+          702,
+          1070
+        ]
+      ]
+    }
+  ],
+  "notes": "Synthetic faces; agent-produced labels = self-consistency signal only, NOT a real accuracy claim. See spike/eval/inter-annotator-agreement-wp00m.py for the comparison.",
+  "annotator2Convention": "annotator-2 (independent): traced by eye from coordinate-grid mouth crops (40px/20px absolute-1600-space grid, no access to the original labels). Convention: visible enamel band only (no gums, lips, tongue, mouth shadow); braces brackets treated as part of the tooth band (band outer boundary, not enamel-only notches); back molars included only where enamel is distinguishable from shadow; slivers traced as visible; bite edge = lowest visible enamel pixel."
+}

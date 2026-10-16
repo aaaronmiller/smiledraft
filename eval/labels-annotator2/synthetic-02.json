@@ -1,0 +1,113 @@
+{
+  "image": "synthetic-02.jpg",
+  "width": 1600,
+  "height": 1600,
+  "synthetic": true,
+  "labelledBy": "agent (Muse subagent): second independent annotator; traced by eye from coordinate-grid mouth crops; did not view eval/labels/ before tracing",
+  "teeth": [
+    {
+      "arch": "upper",
+      "points": [
+        [
+          608,
+          982
+        ],
+        [
+          650,
+          968
+        ],
+        [
+          700,
+          960
+        ],
+        [
+          760,
+          958
+        ],
+        [
+          820,
+          962
+        ],
+        [
+          860,
+          970
+        ],
+        [
+          875,
+          978
+        ],
+        [
+          865,
+          1000
+        ],
+        [
+          838,
+          1020
+        ],
+        [
+          795,
+          1031
+        ],
+        [
+          750,
+          1032
+        ],
+        [
+          708,
+          1025
+        ],
+        [
+          670,
+          1010
+        ],
+        [
+          635,
+          995
+        ]
+      ]
+    },
+    {
+      "arch": "lower",
+      "points": [
+        [
+          680,
+          1042
+        ],
+        [
+          720,
+          1042
+        ],
+        [
+          760,
+          1041
+        ],
+        [
+          795,
+          1040
+        ],
+        [
+          808,
+          1040
+        ],
+        [
+          800,
+          1052
+        ],
+        [
+          760,
+          1056
+        ],
+        [
+          720,
+          1055
+        ],
+        [
+          688,
+          1050
+        ]
+      ]
+    }
+  ],
+  "notes": "Synthetic faces; agent-produced labels = self-consistency signal only, NOT a real accuracy claim. See spike/eval/inter-annotator-agreement-wp00m.py for the comparison.",
+  "annotator2Convention": "annotator-2 (independent): traced by eye from coordinate-grid mouth crops (40px/20px absolute-1600-space grid, no access to the original labels). Convention: visible enamel band only (no gums, lips, tongue, mouth shadow); braces brackets treated as part of the tooth band (band outer boundary, not enamel-only notches); back molars included only where enamel is distinguishable from shadow; slivers traced as visible; bite edge = lowest visible enamel pixel."
+}
