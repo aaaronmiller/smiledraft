@@ -1,5 +1,5 @@
 // WP-00 spike main page: minimal UI over the pipeline.
-import { initPipeline, runPipeline, runToSeed, renderSamAlpha, renderVariant } from './pipeline/pipeline';
+import { initPipeline, runPipeline, runToSeed, renderSamAlpha, renderVariant, debugWarpInputs, debugRoiVariant } from './pipeline/pipeline';
 
 const MODEL_URL = new URL('model/face_landmarker.task', document.baseURI).href;
 const WASM_URL = new URL('wasm/', document.baseURI).href;
@@ -138,6 +138,8 @@ overlayChk.addEventListener('change', scheduleRender);
   runToSeed,
   renderSamAlpha,
   renderVariant,
+  debugWarp: debugWarpInputs,
+  debugRoiVariant,
   setImage: (url: string) => { currentUrl = url; },
 };
 

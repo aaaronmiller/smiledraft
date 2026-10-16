@@ -9,7 +9,7 @@ import { samRefine, fuseSamMask, initSam, samAvailable } from './sam';
 import { refineSeedOnly } from './refine';
 import { softMatte } from './matte';
 import { splitArches } from './arches';
-import { renderWarp, type WarpParams } from './warp';
+import { renderWarp, computeWarpDebug, type WarpParams, type WarpDebug } from './warp';
 import { imageDataToLab } from './lab';
 import type { PipelineResult, QualityGate } from './types';
 
@@ -385,6 +385,45 @@ function estimateNoise(roi: RoiResult): number {
   hp.sort((a, b) => a - b);
   const med = hp.length ? hp[Math.floor(hp.length / 2)] : 2;
   return Math.min(8, Math.max(1, med * 1.4826));
+}
+
+/** Diagnostic: warp precompute (measured gaps, alpha-constrained bottoms). */
+export async function debugWarpInputs(imageUrl: string): Promise<WarpDebug> {
+  const st = await getRunState(imageUrl);
+  const { imageData, mOpen } = st.roi;
+  return computeWarpDebug({
+    roiImage: imageData,
+    alpha: st.alphaRoi,
+    mOpen,
+    arch: st.result.arch,
+    divisions: st.result.divisions,
+    gumLab: st.result.seedStats.gumLab,
+    cavityLab: st.result.seedStats.cavityLab,
+    noiseSigma: 1,
+  });
+}
+
+/** Diagnostic: render the warped ROI at ROI resolution. */
+export async function debugRoiVariant(imageUrl: string, params: WarpParams): Promise<string> {
+  const st = await getRunState(imageUrl);
+  const { w: rw, h: rh, imageData, mOpen } = st.roi;
+  const warpedRoi = renderWarp(
+    {
+      roiImage: imageData,
+      alpha: st.alphaRoi,
+      mOpen,
+      arch: st.result.arch,
+      divisions: st.result.divisions,
+      gumLab: st.result.seedStats.gumLab,
+      cavityLab: st.result.seedStats.cavityLab,
+      noiseSigma: estimateNoise(st.roi),
+    },
+    params
+  );
+  const c = document.createElement('canvas');
+  c.width = rw; c.height = rh;
+  c.getContext('2d')!.putImageData(warpedRoi, 0, 0);
+  return c.toDataURL('image/png');
 }
 
 /**

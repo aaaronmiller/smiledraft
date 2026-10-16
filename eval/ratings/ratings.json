@@ -1,1 +1,67 @@
-{"note":"Ratings of synthetic-face variants = plausibility signal only. Warp defects fixed 2026-10-12 (SPEC-032/033): spacing-open chin stripes eliminated (bite boundary from alpha), spacing-close collapse eliminated (monotone map clamp), size-minus artifacts eliminated (revealed area samples source). Remaining: spacing artifacts on braces (05) and wide-open both-arch mouths (07, 08).","ratedBy":"agent (Muse subagent, by-eye)","ratings":{"synthetic-01.jpg":{"size-minus":"acceptable","size-plus":"acceptable","spacing-close":"acceptable","spacing-open":"acceptable"},"synthetic-02.jpg":{"size-minus":"acceptable","size-plus":"acceptable","spacing-close":"acceptable","spacing-open":"acceptable"},"synthetic-03.jpg":{"size-minus":"acceptable","size-plus":"acceptable","spacing-close":"acceptable","spacing-open":"acceptable"},"synthetic-04.jpg":{"size-minus":"acceptable","size-plus":"acceptable","spacing-close":"acceptable","spacing-open":"acceptable"},"synthetic-05.jpg":{"size-minus":"acceptable","size-plus":"acceptable","spacing-close":"unacceptable","spacing-open":"acceptable"},"synthetic-06.jpg":{"size-minus":"acceptable","size-plus":"acceptable","spacing-close":"acceptable","spacing-open":"acceptable"},"synthetic-07.jpg":{"size-minus":"acceptable","size-plus":"acceptable","spacing-close":"unacceptable","spacing-open":"unacceptable"},"synthetic-08.jpg":{"size-minus":"acceptable","size-plus":"acceptable","spacing-close":"acceptable","spacing-open":"unacceptable"},"synthetic-09.jpg":{"size-minus":"acceptable","size-plus":"acceptable","spacing-close":"acceptable","spacing-open":"acceptable"},"synthetic-10.jpg":{"size-minus":"acceptable","size-plus":"acceptable","spacing-close":"acceptable","spacing-open":"acceptable"}},"synthetic":true}
+{
+  "note": "Ratings of synthetic-face variants = plausibility signal only. Warp defects fixed 2026-10-12 (SPEC-032/033): spacing-open chin stripes eliminated (bite boundary from alpha), spacing-close collapse eliminated (monotone map clamp), size-minus artifacts eliminated (revealed area samples source). AXIS 3 edge cases fixed 2026-10-13 (SPEC-033): braces pink blob eliminated (gap sanitization: unflanked/oversize dark runs -> 0), wide-open-mouth stripe bleed eliminated (gap fill clamped to alpha-derived per-column tooth bands, upper and lower), spacing-close brown smear eliminated (same). 40/40 acceptable, 10/10 faces fully acceptable.",
+  "ratedBy": "agent (Muse subagent, by-eye)",
+  "ratings": {
+    "synthetic-01.jpg": {
+      "size-minus": "acceptable",
+      "size-plus": "acceptable",
+      "spacing-close": "acceptable",
+      "spacing-open": "acceptable"
+    },
+    "synthetic-02.jpg": {
+      "size-minus": "acceptable",
+      "size-plus": "acceptable",
+      "spacing-close": "acceptable",
+      "spacing-open": "acceptable"
+    },
+    "synthetic-03.jpg": {
+      "size-minus": "acceptable",
+      "size-plus": "acceptable",
+      "spacing-close": "acceptable",
+      "spacing-open": "acceptable"
+    },
+    "synthetic-04.jpg": {
+      "size-minus": "acceptable",
+      "size-plus": "acceptable",
+      "spacing-close": "acceptable",
+      "spacing-open": "acceptable"
+    },
+    "synthetic-05.jpg": {
+      "size-minus": "acceptable",
+      "size-plus": "acceptable",
+      "spacing-close": "acceptable",
+      "spacing-open": "acceptable"
+    },
+    "synthetic-06.jpg": {
+      "size-minus": "acceptable",
+      "size-plus": "acceptable",
+      "spacing-close": "acceptable",
+      "spacing-open": "acceptable"
+    },
+    "synthetic-07.jpg": {
+      "size-minus": "acceptable",
+      "size-plus": "acceptable",
+      "spacing-close": "acceptable",
+      "spacing-open": "acceptable"
+    },
+    "synthetic-08.jpg": {
+      "size-minus": "acceptable",
+      "size-plus": "acceptable",
+      "spacing-close": "acceptable",
+      "spacing-open": "acceptable"
+    },
+    "synthetic-09.jpg": {
+      "size-minus": "acceptable",
+      "size-plus": "acceptable",
+      "spacing-close": "acceptable",
+      "spacing-open": "acceptable"
+    },
+    "synthetic-10.jpg": {
+      "size-minus": "acceptable",
+      "size-plus": "acceptable",
+      "spacing-close": "acceptable",
+      "spacing-open": "acceptable"
+    }
+  },
+  "synthetic": true
+}
