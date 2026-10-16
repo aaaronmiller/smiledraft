@@ -1,0 +1,84 @@
+{
+  "image": "synthetic-31.jpg",
+  "width": 1600,
+  "height": 1600,
+  "synthetic": true,
+  "extension": "wp-00e",
+  "labelledBy": "agent (Muse subagent): traced by eye from coordinate-grid mouth crops (wp-00e extension set)",
+  "teeth": [
+    {
+      "arch": "upper",
+      "points": [
+        [
+          620,
+          985
+        ],
+        [
+          655,
+          980
+        ],
+        [
+          690,
+          977
+        ],
+        [
+          725,
+          975
+        ],
+        [
+          760,
+          975
+        ],
+        [
+          795,
+          977
+        ],
+        [
+          830,
+          980
+        ],
+        [
+          865,
+          985
+        ],
+        [
+          895,
+          990
+        ],
+        [
+          888,
+          1010
+        ],
+        [
+          852,
+          1017
+        ],
+        [
+          815,
+          1020
+        ],
+        [
+          778,
+          1021
+        ],
+        [
+          740,
+          1020
+        ],
+        [
+          703,
+          1016
+        ],
+        [
+          668,
+          1010
+        ],
+        [
+          638,
+          1000
+        ]
+      ]
+    }
+  ],
+  "notes": "Synthetic faces; agent-produced labels = self-consistency signal only, NOT a real accuracy claim. New in wp-00e (axis 2 extension set). gentle backlit smile; upper only, lower not visible"
+}

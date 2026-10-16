@@ -1,0 +1,84 @@
+{
+  "image": "synthetic-19.jpg",
+  "width": 1600,
+  "height": 1600,
+  "synthetic": true,
+  "extension": "wp-00e",
+  "labelledBy": "agent (Muse subagent): traced by eye from coordinate-grid mouth crops (wp-00e extension set)",
+  "teeth": [
+    {
+      "arch": "upper",
+      "points": [
+        [
+          790,
+          1055
+        ],
+        [
+          830,
+          1045
+        ],
+        [
+          870,
+          1040
+        ],
+        [
+          910,
+          1038
+        ],
+        [
+          950,
+          1038
+        ],
+        [
+          990,
+          1040
+        ],
+        [
+          1030,
+          1045
+        ],
+        [
+          1070,
+          1055
+        ],
+        [
+          1095,
+          1065
+        ],
+        [
+          1085,
+          1095
+        ],
+        [
+          1045,
+          1105
+        ],
+        [
+          1005,
+          1110
+        ],
+        [
+          965,
+          1112
+        ],
+        [
+          925,
+          1110
+        ],
+        [
+          885,
+          1105
+        ],
+        [
+          845,
+          1098
+        ],
+        [
+          810,
+          1085
+        ]
+      ]
+    }
+  ],
+  "notes": "Synthetic faces; agent-produced labels = self-consistency signal only, NOT a real accuracy claim. New in wp-00e (axis 2 extension set). clear ceramic braces upper, 3/4 angle; lower teeth not visible -> upper only"
+}

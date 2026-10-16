@@ -1,0 +1,48 @@
+{
+  "image": "synthetic-29.jpg",
+  "width": 1600,
+  "height": 1600,
+  "synthetic": true,
+  "extension": "wp-00e",
+  "labelledBy": "agent (Muse subagent): traced by eye from coordinate-grid mouth crops (wp-00e extension set)",
+  "teeth": [
+    {
+      "arch": "upper",
+      "points": [
+        [
+          750,
+          1020
+        ],
+        [
+          790,
+          1018
+        ],
+        [
+          830,
+          1020
+        ],
+        [
+          860,
+          1025
+        ],
+        [
+          855,
+          1038
+        ],
+        [
+          815,
+          1042
+        ],
+        [
+          775,
+          1042
+        ],
+        [
+          745,
+          1035
+        ]
+      ]
+    }
+  ],
+  "notes": "Synthetic faces; agent-produced labels = self-consistency signal only, NOT a real accuracy claim. New in wp-00e (axis 2 extension set). teeth barely visible behind lips; tiny upper sliver only (hard case)"
+}

@@ -1,0 +1,129 @@
+{
+  "image": "synthetic-30.jpg",
+  "width": 1600,
+  "height": 1600,
+  "synthetic": true,
+  "extension": "wp-00e",
+  "labelledBy": "agent (Muse subagent): traced by eye from coordinate-grid mouth crops (wp-00e extension set)",
+  "teeth": [
+    {
+      "arch": "upper",
+      "points": [
+        [
+          835,
+          1075
+        ],
+        [
+          870,
+          1065
+        ],
+        [
+          910,
+          1060
+        ],
+        [
+          950,
+          1058
+        ],
+        [
+          990,
+          1058
+        ],
+        [
+          1030,
+          1060
+        ],
+        [
+          1070,
+          1065
+        ],
+        [
+          1105,
+          1075
+        ],
+        [
+          1095,
+          1105
+        ],
+        [
+          1055,
+          1115
+        ],
+        [
+          1015,
+          1120
+        ],
+        [
+          975,
+          1122
+        ],
+        [
+          935,
+          1120
+        ],
+        [
+          895,
+          1115
+        ],
+        [
+          860,
+          1108
+        ]
+      ]
+    },
+    {
+      "arch": "lower",
+      "points": [
+        [
+          860,
+          1135
+        ],
+        [
+          900,
+          1130
+        ],
+        [
+          940,
+          1128
+        ],
+        [
+          980,
+          1128
+        ],
+        [
+          1020,
+          1132
+        ],
+        [
+          1055,
+          1140
+        ],
+        [
+          1045,
+          1158
+        ],
+        [
+          1005,
+          1162
+        ],
+        [
+          965,
+          1163
+        ],
+        [
+          925,
+          1160
+        ],
+        [
+          890,
+          1155
+        ],
+        [
+          865,
+          1148
+        ]
+      ]
+    }
+  ],
+  "notes": "Synthetic faces; agent-produced labels = self-consistency signal only, NOT a real accuracy claim. New in wp-00e (axis 2 extension set). 3/4 profile, crooked lower teeth; both arches"
+}
