@@ -45,6 +45,6 @@ export default ts.config(
 		extends: [ts.configs.disableTypeChecked]
 	},
 	{
-		ignores: ['build/', '.svelte-kit/', 'dist/', 'eval/', 'static/']
+		ignores: ['build/', '.svelte-kit/', 'dist/', 'eval/', 'static/', 'spike/']
 	}
 );
