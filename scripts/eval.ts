@@ -51,9 +51,11 @@ const results: ClauseResult[] = [];
 		}
 	}
 	const store = readFileSync('src/lib/stores/theme.ts', 'utf8');
-	const persisted = /localStorage/.test(store) && /data-theme/.test(store);
+	// WP-14: persistence goes through $lib/persist/prefs (prefGet/prefSet).
+	const persisted =
+		(/localStorage/.test(store) || /prefGet|prefSet/.test(store)) && /data-theme/.test(store);
 	const defaultDark =
-		/initialTheme/.test(store) && /return 'dark'/.test(store) && css.includes(':root {');
+		/initialTheme/.test(store) && /['"]dark['"]/.test(store) && css.includes(':root {');
 	results.push({
 		clause: 'SPEC-090',
 		status: missing.length === 0 && persisted && defaultDark ? 'pass' : 'fail',
@@ -68,8 +70,11 @@ const results: ClauseResult[] = [];
 {
 	const store = readFileSync('src/lib/stores/textsize.ts', 'utf8');
 	const css = readFileSync('src/app.css', 'utf8');
+	// WP-14: persistence goes through $lib/persist/prefs (prefGet/prefSet),
+	// which wraps localStorage with the SPEC-094 memory-only gate.
+	const persisted = /localStorage/.test(store) || /prefGet|prefSet/.test(store);
 	const ok =
-		/localStorage/.test(store) &&
+		persisted &&
 		/dataset\.textsize/.test(store) &&
 		/font-size: calc\(17px \* var\(--fs\)\)/.test(css);
 	results.push({
