@@ -55,6 +55,12 @@ jobs:
         with:
           bun-version: '1.4.2'
       - run: bun install --frozen-lockfile
+      - name: Download model weights (git-ignored)
+        run: |
+          mkdir -p static/models
+          curl -sL -o static/models/face_landmarker.task https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task
+          curl -sL -o static/models/easyportrait-fpn-fp-512.onnx https://huggingface.co/sadzip/EasyPortrait-ONNX/resolve/main/easyportrait-fpn-fp-512.onnx
+          ls -lh static/models/
       - run: bun x playwright install --with-deps ${{ matrix.browser }}
       - run: bun x playwright test --project=${{ matrix.browser }}
       - uses: actions/upload-artifact@v4
